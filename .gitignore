@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Production build outputs
+dist/
+dist-electron/
+release-app/
+electron/app/
+
+# Large installer downloads (files >100MB cannot be pushed to GitHub)
+public/downloads/
+downloads/
+*.zip
+*.exe
+
+# Logs
+*.log
+
+# Scratch test files
+scratch/
+scratch_*.cjs
+scratch_*.js
+scratch_*.png
+hulk_raw.png
+
+# Environment & OS files
+.env
+.env.local
+.DS_Store
+Thumbs.db

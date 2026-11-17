@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --orange-primary: #90B800;
+    --orange-secondary: #E1E100;
+    --text-primary: #111827;
+    --text-secondary: #4B5563;
+    --text-muted: #6B7280;
+    --border-subtle: #E5E7EB;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #111827;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom clean scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFFFFF;
+}
+::-webkit-scrollbar-thumb {
+  background: #D1D5DB;
+  border-radius: 9999px;
+  border: 2px solid #FFFFFF;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #90B800;
+}
+
+/* Luminous green & yellow glow utilities */
+.glow-orange-sm {
+  box-shadow: 0 0 25px -5px rgba(144, 184, 0, 0.35);
+}
+.glow-orange-md {
+  box-shadow: 0 0 50px -10px rgba(144, 184, 0, 0.45);
+}
+.glow-orange-lg {
+  box-shadow: 0 0 90px -15px rgba(225, 225, 0, 0.55);
+}
+
+.text-glow-orange {
+  text-shadow: 0 0 25px rgba(144, 184, 0, 0.45);
+}
+
+/* Natural pendulum swing animation keyframes for CSS fallback */
+@keyframes naturalSwing {
+  0% {
+    transform: rotate(4.5deg);
+  }
+  50% {
+    transform: rotate(-4.5deg);
+  }
+  100% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+.animate-natural-swing {
+  transform-origin: top center;
+  animation: naturalSwing 4.2s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 7s ease-in-out infinite;
+}
+
+/* Checkered background for charm creator preview */
+.bg-checkered {
+  background-image: 
+    linear-gradient(45deg, #E5E7EB 25%, transparent 25%), 
+    linear-gradient(-45deg, #E5E7EB 25%, transparent 25%), 
+    linear-gradient(45deg, transparent 75%, #E5E7EB 75%), 
+    linear-gradient(-45deg, transparent 75%, #E5E7EB 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+}
+
+/* Charm size range slider (Exact match to official Hangly / OrbitKeeps) */
+.charm-size-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  border-radius: 9999px;
+  height: 6px;
+}
+
+.charm-size-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #90B800;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border: none;
+  transition: transform 0.1s ease;
+}
+
+.charm-size-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.charm-size-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #90B800;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border: none;
+}
+
+/* Creator Studio slider */
+.creator-purple-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  border-radius: 9999px;
+  height: 5px;
+  background-color: #E5E7EB;
+}
+
+.creator-purple-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #90B800;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border: none;
+  transition: transform 0.1s ease;
+}
+
+.creator-purple-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.creator-purple-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #90B800;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border: none;
+}
+
+/* Hangly Appearance slider */
+.appearance-purple-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  border-radius: 9999px;
+  height: 5px;
+  background-color: #E5E7EB;
+}
+
+.appearance-purple-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #90B800;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border: 1.5px solid #FFFFFF;
+  transition: transform 0.1s ease;
+}
+
+.appearance-purple-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.appearance-purple-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background-color: #90B800;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border: 1.5px solid #FFFFFF;
+}
+
+/* Hangly Indigo Buttons (Transcription of HanglyButtons.cs) */
+.btn-hangly-primary {
+  height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  background-color: #8F7EFF;
+  color: #FFFFFF;
+  border: 1px solid #8F7EFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: background-color 100ms ease, border-color 100ms ease, transform 60ms ease;
+}
+.btn-hangly-primary:hover {
+  background-color: #9785FF;
+  border-color: #9785FF;
+}
+.btn-hangly-primary:active {
+  background-color: #8373EA;
+  border-color: #8373EA;
+  transform: scale(0.99);
+}
+
+.btn-hangly-secondary {
+  height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #E5E0DA;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: background-color 100ms ease, border-color 100ms ease, transform 60ms ease;
+}
+.btn-hangly-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+.btn-hangly-secondary:active {
+  background-color: rgba(255, 255, 255, 0.05);
+  transform: scale(0.99);
+}

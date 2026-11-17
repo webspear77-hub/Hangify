@@ -1,0 +1,201 @@
+import React, { useState, useEffect } from 'react';
+import { Navbar } from './components/Navbar/Navbar';
+import { HeroSection } from './components/Hero/HeroSection';
+import { StatisticsSection } from './components/Features/StatisticsSection';
+import { FeatureCards } from './components/Features/FeatureCards';
+import { CollectionCarousel } from './components/Collections/CollectionCarousel';
+import { RopeStudio } from './components/RopeStudio/RopeStudio';
+import { RealtimePhysicsShowcase } from './components/Physics/RealtimePhysicsShowcase';
+import { WhyOrbitKeepsSection } from './components/Features/WhyOrbitKeepsSection';
+import { SetupIntegrationSection } from './components/Features/SetupIntegrationSection';
+import { CommunityTrustSection } from './components/Features/CommunityTrustSection';
+import { AlwaysInMotionSection } from './components/Features/AlwaysInMotionSection';
+import { GrandCtaBanner } from './components/Features/GrandCtaBanner';
+import { Footer } from './components/Footer/Footer';
+import { DesktopDemoModal } from './components/Modals/DesktopDemoModal';
+import { CustomCharmModal } from './components/Modals/CustomCharmModal';
+import { DesktopOverlay } from './components/DesktopOverlay/DesktopOverlay';
+import { Monitor, Sparkles } from 'lucide-react';
+import { sound } from './utils/sound';
+
+export const App: React.FC = () => {
+  const isNative = typeof window !== 'undefined' && Boolean((window as any).orbitkeepsNative?.isNative);
+
+  // If running inside the installed Electron desktop software:
+  // It MUST ONLY open the desktop companion or overlay — NEVER the marketing website!
+  if (isNative) {
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const isOverlay = params?.get('overlay') === 'true' || params?.get('floating') === 'true';
+
+    if (isOverlay) {
+      return <DesktopOverlay />;
+    }
+
+    return (
+      <DesktopDemoModal
+        isOpen={true}
+        isStandalone={true}
+        isNativeApp={true}
+        onClose={() => {
+          (window as any).orbitkeepsNative?.closeCompanionWindow?.();
+        }}
+      />
+    );
+  }
+
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
+  const [isStandaloneApp, setIsStandaloneApp] = useState(false);
+  const [isOverlayMode, setIsOverlayMode] = useState(false);
+
+  // Check URL query parameters and hash for direct UI testing without download:
+  // Examples:
+  // - http://localhost:5173/?app=true
+  // - http://localhost:5173/?overlay=true
+  // - http://localhost:5173/?demo=true
+  // - http://localhost:5173/#app
+  // - http://localhost:5173/#demo
+  useEffect(() => {
+    const checkDirectUiLinks = () => {
+      const params = new URLSearchParams(window.location.search);
+      const hash = window.location.hash.toLowerCase();
+
+      if (
+        params.get('overlay') === 'true' ||
+        params.get('floating') === 'true' ||
+        hash === '#overlay' ||
+        hash === '#floating'
+      ) {
+        setIsOverlayMode(true);
+      } else if (
+        params.get('app') === 'true' ||
+        params.get('view') === 'app' ||
+        params.get('software') === 'true' ||
+        hash === '#app' ||
+        hash === '#software'
+      ) {
+        setIsStandaloneApp(true);
+      } else if (
+        params.get('demo') === 'true' ||
+        hash === '#demo' ||
+        hash === '#preview'
+      ) {
+        setIsDemoModalOpen(true);
+      }
+    };
+
+    checkDirectUiLinks();
+    window.addEventListener('hashchange', checkDirectUiLinks);
+    return () => window.removeEventListener('hashchange', checkDirectUiLinks);
+  }, []);
+
+  // If in transparent desktop overlay mode (hanging charm on Windows screen)
+  if (isOverlayMode) {
+    return <DesktopOverlay />;
+  }
+
+  // If in standalone software app mode (direct link testing)
+  if (isStandaloneApp) {
+    return (
+      <DesktopDemoModal
+        isOpen={true}
+        isStandalone={true}
+        onClose={() => {
+          sound.playClick();
+          setIsStandaloneApp(false);
+          if (window.location.hash === '#app' || window.location.hash === '#software') {
+            window.history.pushState(null, '', window.location.pathname);
+          }
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white text-[#111827] selection:bg-[#E1E100] selection:text-black font-sans relative overflow-x-hidden">
+      {/* Top Fixed / Sticky Navigation Bar */}
+      <Navbar
+        onOpenDemo={() => setIsDemoModalOpen(true)}
+        onOpenCustomModal={() => setIsCustomModalOpen(true)}
+        onOpenStandalone={() => setIsStandaloneApp(true)}
+      />
+
+      {/* Main Content Sections */}
+      <main>
+        {/* 1. Hero Section (Matching Screenshot 1) */}
+        <HeroSection onOpenDemo={() => setIsDemoModalOpen(true)} />
+
+        {/* 2. Features Introduction & 4 Statistics (Matching Screenshot 2) */}
+        <StatisticsSection />
+
+        {/* 3. Three Large Feature Cards (Matching Screenshot 3) */}
+        <FeatureCards
+          onOpenCustomModal={() => setIsCustomModalOpen(true)}
+          onOpenDemo={() => setIsDemoModalOpen(true)}
+        />
+
+        {/* 4. Collections Section & Carousel (Matching Screenshots 4 & 5) */}
+        <CollectionCarousel
+          onOpenDemo={() => setIsDemoModalOpen(true)}
+          onOpenCustomModal={() => setIsCustomModalOpen(true)}
+        />
+
+        {/* 5. Rope Studio Section (9 Materials & Live Physics Rig) */}
+        <RopeStudio />
+
+        {/* 6. Real-Time Rope Physics Showcase (Matching User Images 1 & 2) */}
+        <RealtimePhysicsShowcase />
+
+        {/* 7. Why OrbitKeeps Section (Matching User Reference Image) */}
+        <WhyOrbitKeepsSection />
+
+        {/* 8. Works With Your Setup (Desktop Integration Section) */}
+        <SetupIntegrationSection />
+
+        {/* 9. Community & Trust Section (Real people, Active development) */}
+        <CommunityTrustSection />
+
+        {/* 10. Always In Motion Section (Current Releases & Roadmap) */}
+        <AlwaysInMotionSection />
+
+        {/* 11. Grand Radiant Banner */}
+        <GrandCtaBanner onOpenDemo={() => setIsDemoModalOpen(true)} />
+      </main>
+
+      {/* Modern Light Clean Footer */}
+      <Footer />
+
+      {/* Floating Bottom-Right Direct Software UI Test Badge */}
+      <div className="fixed bottom-6 right-6 z-40">
+        <button
+          onClick={() => {
+            sound.playClick();
+            setIsStandaloneApp(true);
+          }}
+          className="group px-4 py-2.5 rounded-full bg-white/95 hover:bg-neutral-50 border border-[#90B800] hover:border-[#7A9C00] text-[#111827] text-xs font-semibold shadow-[0_10px_30px_rgba(144,184,0,0.25)] backdrop-blur-md flex items-center gap-2.5 transition-all hover:scale-105"
+        >
+          <div className="w-2 h-2 rounded-full bg-[#90B800] animate-ping" />
+          <Monitor size={14} className="text-[#90B800]" />
+          <span>Direct Software UI Test</span>
+          <span className="text-[10px] text-neutral-600 bg-neutral-100 px-1.5 py-0.5 rounded-md">
+            No Download
+          </span>
+        </button>
+      </div>
+
+      {/* Interactive Desktop Simulation Modal */}
+      <DesktopDemoModal
+        isOpen={isDemoModalOpen}
+        onClose={() => setIsDemoModalOpen(false)}
+      />
+
+      {/* Interactive Custom Charm Creator Modal */}
+      <CustomCharmModal
+        isOpen={isCustomModalOpen}
+        onClose={() => setIsCustomModalOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default App;
