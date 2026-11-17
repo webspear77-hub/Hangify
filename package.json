@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node -e \"import fs from 'fs'; fs.cpSync('dist', 'build', {recursive: true});\"",
     "start": "node server.js",
     "preview": "vite preview",
     "electron:start": "electron electron/main.cjs",

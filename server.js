@@ -5,8 +5,18 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const distDir = path.join(__dirname, 'dist');
-const port = process.env.PORT || 3000;
+
+// Intelligently find where the compiled files are located (dist, build, or root)
+function getServeDir() {
+  const dist = path.join(__dirname, 'dist');
+  if (fs.existsSync(path.join(dist, 'index.html'))) return dist;
+  const build = path.join(__dirname, 'build');
+  if (fs.existsSync(path.join(build, 'index.html'))) return build;
+  return __dirname;
+}
+
+const distDir = getServeDir();
+const port = process.env.PORT || process.env.NODE_PORT || 3000;
 
 const mimeTypes = {
   '.html': 'text/html; charset=UTF-8',
