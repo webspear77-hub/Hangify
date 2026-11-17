@@ -3,10 +3,11 @@
   "private": true,
   "version": "2.4.0",
   "type": "module",
-  "main": "electron/main.cjs",
+  "main": "server.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "start": "node server.js",
     "preview": "vite preview",
     "electron:start": "electron electron/main.cjs",
     "electron:pack": "npm run build && electron-builder --win --dir",
