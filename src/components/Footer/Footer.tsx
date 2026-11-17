@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
       { label: 'About', href: '#community' },
       { label: 'Privacy', href: '#privacy' },
       { label: 'More products', href: '#products' },
-      { label: 'OrbitKeeps Studio', href: '#creator-studio' },
+      { label: 'Hangify Studio', href: '#creator-studio' },
     ],
   ];
 
@@ -68,7 +68,7 @@ export const Footer: React.FC = () => {
                 <div className="w-2.5 h-2.5 rounded-full bg-[#90B800] shadow-[0_0_12px_#E1E100]" />
               </div>
               <span className="font-extrabold tracking-tight text-2xl text-neutral-900">
-                orbitkeeps<span className="text-[10px] text-neutral-400 ml-1">™</span>
+                Hangify<span className="text-[10px] text-neutral-400 ml-1">™</span>
               </span>
             </div>
 
@@ -126,7 +126,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom subtle copyright line */}
         <div className="pt-8 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4 text-[11px] text-neutral-400">
-          <span>© 2026 OrbitKeeps Inc. Built with love and real physics.</span>
+          <span>© 2026 Hangify Inc. Built with love and real physics.</span>
           <span>Crafted for macOS & Windows</span>
         </div>
 

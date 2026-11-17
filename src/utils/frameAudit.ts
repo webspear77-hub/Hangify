@@ -188,10 +188,10 @@ export class FrameAudit {
     } else if (!this.startupReported && sinceStart > FrameAudit.StartupSeconds) {
       this.startupReported = true;
       console.log(
-        `%c[OrbitKeeps Startup Audit]%c First frame at ${(this.firstFrameAt * 1000).toFixed(0)} ms, ` +
+        `%c[Hangify Startup Audit]%c First frame at ${(this.firstFrameAt * 1000).toFixed(0)} ms, ` +
           `${this.startupFrames} frames drawn in ${FrameAudit.StartupSeconds} s, ` +
           `worst frame ${this.startupWorst.toFixed(1)} ms at ${this.startupWorstAt.toFixed(2)} s`,
-        'color: #38bdf8; font-weight: bold;',
+        'color: #90B800; font-weight: bold;',
         'color: inherit;'
       );
     }
@@ -210,7 +210,7 @@ export class FrameAudit {
         .join(', ');
 
       console.warn(
-        `[OrbitKeeps Frame SPIKE] at ${sinceStart.toFixed(2)}s: work ${work.toFixed(1)}ms (budget ${FrameAudit.SpikeMs}ms, dt ${(interval * 1000).toFixed(1)}ms); ` +
+        `[Hangify Frame SPIKE] at ${sinceStart.toFixed(2)}s: work ${work.toFixed(1)}ms (budget ${FrameAudit.SpikeMs}ms, dt ${(interval * 1000).toFixed(1)}ms); ` +
           `breakdown: ${subBreakdown}; ${LiveObjects.report()}`
       );
     }
@@ -252,19 +252,20 @@ export const globalFrameAudit = new FrameAudit();
 
 // Global DevTools Interface for browser console testing
 if (typeof window !== 'undefined') {
-  (window as unknown as { OrbitKeepsAudit: object }).OrbitKeepsAudit = {
+  (window as unknown as { HangifyAudit: object; OrbitKeepsAudit: object }).HangifyAudit = {
     enable: () => {
       FrameAudit.setEnabled(true);
-      console.log('[OrbitKeeps Audit] Enabled. Spike detection & WeakRef leak tracking active.');
+      console.log('[Hangify Audit] Enabled. Spike detection & WeakRef leak tracking active.');
     },
     disable: () => {
       FrameAudit.setEnabled(false);
-      console.log('[OrbitKeeps Audit] Disabled.');
+      console.log('[Hangify Audit] Disabled.');
     },
     status: () => FrameAudit.isEnabled(),
-    report: () => console.log(`[OrbitKeeps Live Objects] ${LiveObjects.report()}`),
-    stats: () => console.log(`[OrbitKeeps Frame Stats] ${globalFrameAudit.take()}`),
+    report: () => console.log(`[Hangify Live Objects] ${LiveObjects.report()}`),
+    stats: () => console.log(`[Hangify Frame Stats] ${globalFrameAudit.take()}`),
     display: () => ({ hz: globalDisplayTiming.getHz(), periodMs: globalDisplayTiming.getPeriodMs() }),
     snapshot: () => globalFrameAudit.getSnapshot(),
   };
+  (window as unknown as { OrbitKeepsAudit: object }).OrbitKeepsAudit = (window as unknown as { HangifyAudit: object }).HangifyAudit;
 }

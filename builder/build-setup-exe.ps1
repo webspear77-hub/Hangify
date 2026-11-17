@@ -68,11 +68,14 @@ Move-Item $tempOut $outputExe -Force
 
 # Copy to dist/downloads as well
 Copy-Item $outputExe $distExe -Force
+Copy-Item $outputExe (Join-Path $workspace "public\downloads\Hangify-win-x64-Setup.exe") -Force
+Copy-Item $outputExe (Join-Path $workspace "dist\downloads\Hangify-win-x64-Setup.exe") -Force
 
 # Copy to user's Downloads folder so their installer is the updated version
-$userDownloads = "C:\Users\DYPIU\Downloads\OrbitKeeps-win-x64-Setup.exe"
+$userDownloads = "C:\Users\DYPIU\Downloads\Hangify-win-x64-Setup.exe"
 if (Test-Path (Split-Path $userDownloads)) {
     Copy-Item $outputExe $userDownloads -Force
+    Copy-Item $outputExe "C:\Users\DYPIU\Downloads\OrbitKeeps-win-x64-Setup.exe" -Force
     Write-Host "    Also copied to $userDownloads"
 }
 

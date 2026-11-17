@@ -1,5 +1,5 @@
 {
-  "name": "orbitkeeps-web",
+  "name": "hangify-web",
   "private": true,
   "version": "2.4.0",
   "type": "module",
@@ -13,8 +13,8 @@
     "electron:dist": "npm run build && electron-builder --win nsis"
   },
   "build": {
-    "appId": "com.orbitkeeps.desktop",
-    "productName": "ORBITKEEPS",
+    "appId": "com.hangify.desktop",
+    "productName": "HANGIFY",
     "directories": {
       "output": "dist-electron"
     },
@@ -28,7 +28,7 @@
         "dir"
       ],
       "icon": "public/app-icon.png",
-      "artifactName": "OrbitKeeps-Windows-${version}-Setup.${ext}"
+      "artifactName": "Hangify-Windows-${version}-Setup.${ext}"
     }
   },
   "dependencies": {

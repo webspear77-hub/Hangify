@@ -179,7 +179,7 @@ function createCompanionWindow() {
     height: winH,
     minWidth: 960,
     minHeight: 640,
-    title: 'ORBITKEEPS™ Desktop Companion',
+    title: 'HANGIFY™ Desktop Companion',
     icon: fs.existsSync(appIconPath) ? appIconPath : undefined,
     backgroundColor: '#FFFFFF',
     show: false,
@@ -301,11 +301,11 @@ function createTray() {
     }
 
     tray = new Tray(trayImage);
-    tray.setToolTip('ORBITKEEPS™ Desktop Companion');
+    tray.setToolTip('HANGIFY™ Desktop Companion');
 
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: 'Open OrbitKeeps Library (Ctrl+1)',
+        label: 'Open Hangify Library (Ctrl+1)',
         click: () => createCompanionWindow(),
       },
       {
@@ -321,7 +321,7 @@ function createTray() {
       },
       { type: 'separator' },
       {
-        label: 'Quit ORBITKEEPS™',
+        label: 'Quit HANGIFY™',
         click: () => {
           app.isQuitting = true;
           app.quit();

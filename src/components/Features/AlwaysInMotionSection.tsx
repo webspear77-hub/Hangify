@@ -9,7 +9,7 @@ export const AlwaysInMotionSection: React.FC = () => {
       os: 'macOS',
       date: 'OCTOBER 2026',
       badge: 'STABLE RELEASE',
-      version: 'OrbitKeeps 2.4.0 for Mac',
+      version: 'Hangify 2.4.0 for Mac',
       description:
         '161 curated charms, all 9 photographic rope textures, interactive Creator Studio with automated subject cut-out, and subtle physical haptics.',
       chips: ['Apple Silicon (M1–M4)', 'Intel 64-bit', 'Metal 3 GPU Acceleration'],
@@ -19,7 +19,7 @@ export const AlwaysInMotionSection: React.FC = () => {
       os: 'WINDOWS',
       date: 'OCTOBER 2026',
       badge: 'STABLE RELEASE',
-      version: 'OrbitKeeps 2.4.0 for Windows',
+      version: 'Hangify 2.4.0 for Windows',
       description:
         'The identical 161 charm library, all 9 rope styles, transparent drag-and-drop studio, and real-time pendulum physics with native high-DPI scaling.',
       chips: ['Windows 10 / 11 x64', 'Snapdragon ARM64', 'DirectX 12 Pipeline'],

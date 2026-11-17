@@ -514,7 +514,7 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({
 
             <div className="pt-4 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4">
               <span className="text-xs text-neutral-500">
-                Included with OrbitKeeps Desktop App
+                Included with Hangify Desktop App
               </span>
               <div className="flex gap-3">
                 <button

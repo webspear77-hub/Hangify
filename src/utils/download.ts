@@ -41,7 +41,7 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
     particleCount: 70,
     spread: 60,
     origin: { y: 0.7 },
-    colors: ['#FF7817', '#FF9B3D', '#FFE082', '#FFFFFF'],
+    colors: ['#90B800', '#E1E100', '#A3CF00', '#FFFFFF'],
   });
 
   let url: string;
@@ -53,15 +53,15 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
     case 'windows-portable':
     case 'windows-arm64':
       url = OFFICIAL_DOWNLOADS.windowsInstaller;
-      filename = 'OrbitKeeps-win-x64-Setup.exe';
+      filename = 'Hangify-win-x64-Setup.exe';
       break;
     case 'mac':
       url = OFFICIAL_DOWNLOADS.mac;
-      filename = 'OrbitKeeps-win-x64-Setup.exe';
+      filename = 'Hangify-win-x64-Setup.exe';
       break;
     default:
       url = OFFICIAL_DOWNLOADS.windowsInstaller;
-      filename = 'OrbitKeeps-win-x64-Setup.exe';
+      filename = 'Hangify-win-x64-Setup.exe';
   }
 
   // Trigger background download without navigating the page or opening a broken tab
@@ -82,3 +82,5 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
     options.onSuccess();
   }
 };
+
+export const downloadHangify = downloadOrbitKeeps;

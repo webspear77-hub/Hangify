@@ -24,7 +24,7 @@ export const WhyOrbitKeepsSection: React.FC = () => {
 
   return (
     <section
-      id="why-orbitkeeps"
+      id="why-hangify"
       className="relative py-24 sm:py-32 bg-white border-b border-neutral-200 overflow-hidden"
     >
       {/* Background ambient lighting */}
@@ -42,7 +42,7 @@ export const WhyOrbitKeepsSection: React.FC = () => {
           </div>
 
           <h2 className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-neutral-900 leading-tight">
-            Why OrbitKeeps<span className="text-[#90B800]">?</span>
+            Why Hangify<span className="text-[#90B800]">?</span>
           </h2>
         </div>
 

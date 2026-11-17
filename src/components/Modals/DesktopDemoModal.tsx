@@ -1022,7 +1022,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     setUpdateStatus(null);
     setTimeout(() => {
       setCheckingUpdate(false);
-      setUpdateStatus('OrbitKeeps v2.4.0 (Build 8) is the latest version. All channels synchronized.');
+      setUpdateStatus('Hangify v2.4.0 (Build 8) is the latest version. All channels synchronized.');
     }, 1200);
   };
 
@@ -1268,7 +1268,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-[#90B800] shadow-[0_0_8px_#E1E100] animate-pulse" />
               <span className="font-bold text-neutral-900 tracking-wide text-xs">
-                OrbitKeeps Desktop Companion
+                Hangify Desktop Companion
               </span>
               <span className="text-[10px] text-neutral-500 font-mono hidden sm:inline">
                 v2.4.0 (Windows & macOS Native)
@@ -1394,7 +1394,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
             <div className="p-3.5 space-y-1">
               <div className="px-3 py-2 mb-2 flex items-center gap-2 text-neutral-900 font-bold text-sm">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#90B800] shadow-[0_0_8px_#E1E100]" />
-                <span className="tracking-tight">OrbitKeeps</span>
+                <span className="tracking-tight">Hangify</span>
               </div>
 
               {[
@@ -1585,7 +1585,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
                 {/* Footer Credit */}
                 <div className="text-[9px] text-neutral-400 text-center uppercase tracking-wider font-semibold">
-                  CREATED BY @orbitkeeps.studio
+                  CREATED BY @hangify.studio
                 </div>
               </div>
             )}
@@ -3346,7 +3346,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
                   <p className="text-xs text-neutral-700 leading-relaxed">
                     If having a companion hanging from your screen brightened your day, consider chipping in{' '}
-                    <strong className="text-neutral-900 font-bold">{SupportCard.Amount}</strong> to keep OrbitKeeps free, open-source, and thriving.
+                    <strong className="text-neutral-900 font-bold">{SupportCard.Amount}</strong> to keep Hangify free, open-source, and thriving.
                   </p>
 
                   <button

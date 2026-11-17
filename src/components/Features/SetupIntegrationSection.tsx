@@ -16,7 +16,7 @@ export const SetupIntegrationSection: React.FC = () => {
       icon: Monitor,
       title: 'Multi-Display Harmony',
       description:
-        'Pin OrbitKeeps to your main workspace or secondary ultrawide monitor. Intelligently adapts to per-monitor DPI scaling, notch positions, and full-screen apps.',
+        'Pin Hangify to your main workspace or secondary ultrawide monitor. Intelligently adapts to per-monitor DPI scaling, notch positions, and full-screen apps.',
       statusText: 'Auto display detection',
     },
     {

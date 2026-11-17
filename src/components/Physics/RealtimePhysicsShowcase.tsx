@@ -319,7 +319,7 @@ export const RealtimePhysicsShowcase: React.FC = () => {
 
           {/* Explanatory Footer Text */}
           <p className="mt-7 text-center text-xs sm:text-[13px] text-neutral-500 max-w-2xl mx-auto leading-relaxed select-none">
-            A little taste of OrbitKeeps. The desktop apps bring full rope physics, multi-charm layouts, and all nine rope styles to macOS and Windows.
+            A little taste of Hangify. The desktop apps bring full rope physics, multi-charm layouts, and all nine rope styles to macOS and Windows.
           </p>
 
         </div>

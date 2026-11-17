@@ -64,7 +64,7 @@ namespace OrbitKeeps.Installer
 
         private void InitializeComponent()
         {
-            this.Text = "ORBITKEEPS™ Setup";
+            this.Text = "HANGIFY™ Setup";
             this.Size = new Size(520, 270);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -74,7 +74,7 @@ namespace OrbitKeeps.Installer
             this.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
 
             lblTitle = new Label();
-            lblTitle.Text = "ORBITKEEPS™";
+            lblTitle.Text = "HANGIFY™";
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.FromArgb(144, 184, 0); // #90B800
             lblTitle.Location = new Point(28, 22);
@@ -192,12 +192,12 @@ namespace OrbitKeeps.Installer
                 string appExe = Path.Combine(destDir, "OrbitKeeps.exe");
 
                 string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                string desktopLnk = Path.Combine(desktop, "OrbitKeeps.lnk");
-                CreateShortcut(desktopLnk, appExe, destDir, "ORBITKEEPS™ Desktop Companion");
+                string desktopLnk = Path.Combine(desktop, "Hangify.lnk");
+                CreateShortcut(desktopLnk, appExe, destDir, "HANGIFY™ Desktop Companion");
 
                 string startMenu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-                string startMenuLnk = Path.Combine(startMenu, "OrbitKeeps.lnk");
-                CreateShortcut(startMenuLnk, appExe, destDir, "ORBITKEEPS™ Desktop Companion");
+                string startMenuLnk = Path.Combine(startMenu, "Hangify.lnk");
+                CreateShortcut(startMenuLnk, appExe, destDir, "HANGIFY™ Desktop Companion");
 
                 // Step 4.5: Register in Windows Add/Remove Programs (Control Panel)
                 try
@@ -206,9 +206,9 @@ namespace OrbitKeeps.Installer
                     {
                         if (key != null)
                         {
-                            key.SetValue("DisplayName", "ORBITKEEPS™ Desktop Companion");
+                            key.SetValue("DisplayName", "HANGIFY™ Desktop Companion");
                             key.SetValue("DisplayVersion", "2.4.0");
-                            key.SetValue("Publisher", "OrbitKeeps");
+                            key.SetValue("Publisher", "Hangify");
                             key.SetValue("InstallLocation", destDir);
                             key.SetValue("DisplayIcon", appExe);
                             key.SetValue("UninstallString", "cmd /c taskkill /F /IM OrbitKeeps.exe >nul 2>&1 & rmdir /S /Q \"" + destDir + "\" & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OrbitKeeps\" /f");
@@ -221,7 +221,7 @@ namespace OrbitKeeps.Installer
                 catch { }
 
                 // Step 5: Finished
-                UpdateUI(100, "✓ Installation Complete!", "Launching ORBITKEEPS™ Desktop Companion...");
+                UpdateUI(100, "✓ Installation Complete!", "Launching HANGIFY™ Desktop Companion...");
                 Thread.Sleep(800);
 
                 // Launch OrbitKeeps

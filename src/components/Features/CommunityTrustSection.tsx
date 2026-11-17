@@ -12,7 +12,7 @@ export const CommunityTrustSection: React.FC = () => {
       badge: 'Active Ecosystem',
       value: '45,000+',
       label: 'Desktops in daily motion',
-      detail: 'Across 120+ countries, creators, designers, and developers keep an OrbitKeeps companion on their screen.',
+      detail: 'Across 120+ countries, creators, designers, and developers keep a Hangify companion on their screen.',
       indicatorColor: '#90B800',
       indicatorLabel: 'Live network active',
     },

@@ -63,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
 
           <div className="flex items-center gap-1.5">
             <span className="font-bold tracking-tight text-lg sm:text-xl text-neutral-900 group-hover:text-black transition-colors">
-              orbitkeeps
+              Hangify
             </span>
             <span className="text-[10px] text-neutral-400 font-medium tracking-widest relative -top-1">
               ™
@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
             className="group px-5 py-2 rounded-full bg-[#90B800] hover:bg-[#7D9F00] text-white transition-all duration-300 flex items-center gap-2 shadow-[0_4px_15px_rgba(144,184,0,0.35)]"
           >
             <span className="text-sm font-semibold">
-              Get OrbitKeeps
+              Get Hangify
             </span>
             <ArrowUpRight
               size={15}

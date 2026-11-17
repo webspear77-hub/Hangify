@@ -155,7 +155,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                     <Monitor size={15} className="text-[#90B800]" />
                     <div>
                       <div className="font-semibold text-neutral-900">Windows x64 Setup (.exe)</div>
-                      <div className="text-[10px] text-neutral-500">Direct OrbitKeeps Setup — no ZIP needed</div>
+                      <div className="text-[10px] text-neutral-500">Direct Hangify Setup — no ZIP needed</div>
                     </div>
                   </button>
                   <button

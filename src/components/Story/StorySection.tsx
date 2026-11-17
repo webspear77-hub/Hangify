@@ -26,7 +26,7 @@ export const StorySection: React.FC = () => {
           </h2>
 
           <p className="text-lg sm:text-2xl text-neutral-600 font-normal leading-relaxed pt-2">
-            OrbitKeeps turns meaningful memories, symbols, photographs and creative artwork into beautiful digital hanging companions.
+            Hangify turns meaningful memories, symbols, photographs and creative artwork into beautiful digital hanging companions.
           </p>
         </div>
 
@@ -53,10 +53,10 @@ export const StorySection: React.FC = () => {
               </blockquote>
               <div className="mt-6 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-[#90B800]/20 border border-[#90B800]/40 flex items-center justify-center text-xs font-bold text-[#6B8A00]">
-                  OK
+                  H
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-neutral-900 block">OrbitKeeps Collective</span>
+                  <span className="text-xs font-bold text-neutral-900 block">Hangify Collective</span>
                   <span className="text-[11px] text-neutral-500">Design & Engineering Lab</span>
                 </div>
               </div>
