@@ -8,6 +8,8 @@ import {
   Sliders,
   Sparkles,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Monitor,
   Apple,
   Volume2,
@@ -173,6 +175,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const categoryCarouselRef = useRef<HTMLDivElement | null>(null);
+  const categoryPillsRef = useRef<HTMLDivElement | null>(null);
   const [carouselScrollProgress, setCarouselScrollProgress] = useState(0);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(
     new Set(['hulkFist', 'spiderManSwinging', 'captainAmericaShield', 'pikachu', 'airJordan1Chicago'])
@@ -932,6 +935,124 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         setCarouselScrollProgress(Math.min(1, Math.max(0, scrollLeft / max)));
       }
     }
+  };
+
+  // Drag-to-scroll and mouse wheel scrolling for Category Carousel & Pills
+  const [isCarouselDragging, setIsCarouselDragging] = useState(false);
+  const carouselDragState = useRef({ isDown: false, startX: 0, scrollLeft: 0, hasDragged: false });
+
+  const [isPillsDragging, setIsPillsDragging] = useState(false);
+  const pillsDragState = useRef({ isDown: false, startX: 0, scrollLeft: 0, hasDragged: false });
+
+  // Wheel listener effect: converts vertical mouse wheel into horizontal scroll on both containers
+  useEffect(() => {
+    const carouselEl = categoryCarouselRef.current;
+    const pillsEl = categoryPillsRef.current;
+
+    const handleCarouselWheel = (e: WheelEvent) => {
+      if (e.deltaY !== 0 && carouselEl) {
+        e.preventDefault();
+        carouselEl.scrollLeft += e.deltaY * 1.25;
+      }
+    };
+
+    const handlePillsWheel = (e: WheelEvent) => {
+      if (e.deltaY !== 0 && pillsEl) {
+        e.preventDefault();
+        pillsEl.scrollLeft += e.deltaY * 1.15;
+      }
+    };
+
+    if (carouselEl) {
+      carouselEl.addEventListener('wheel', handleCarouselWheel, { passive: false });
+    }
+    if (pillsEl) {
+      pillsEl.addEventListener('wheel', handlePillsWheel, { passive: false });
+    }
+
+    return () => {
+      if (carouselEl) carouselEl.removeEventListener('wheel', handleCarouselWheel);
+      if (pillsEl) pillsEl.removeEventListener('wheel', handlePillsWheel);
+    };
+  }, [librarySubTab, activeTab]);
+
+  // Smooth scroll button helper functions
+  const scrollCarousel = (direction: 'left' | 'right') => {
+    sound.playClick();
+    if (categoryCarouselRef.current) {
+      const scrollDistance = 330;
+      categoryCarouselRef.current.scrollBy({
+        left: direction === 'left' ? -scrollDistance : scrollDistance,
+        behavior: 'smooth',
+      });
+    }
+  };
+
+  const scrollPills = (direction: 'left' | 'right') => {
+    sound.playClick();
+    if (categoryPillsRef.current) {
+      const scrollDistance = 220;
+      categoryPillsRef.current.scrollBy({
+        left: direction === 'left' ? -scrollDistance : scrollDistance,
+        behavior: 'smooth',
+      });
+    }
+  };
+
+  // Carousel mouse drag handlers
+  const handleCarouselMouseDown = (e: React.MouseEvent) => {
+    if (!categoryCarouselRef.current) return;
+    carouselDragState.current = {
+      isDown: true,
+      startX: e.pageX - categoryCarouselRef.current.offsetLeft,
+      scrollLeft: categoryCarouselRef.current.scrollLeft,
+      hasDragged: false,
+    };
+    setIsCarouselDragging(true);
+  };
+
+  const handleCarouselMouseMove = (e: React.MouseEvent) => {
+    if (!carouselDragState.current.isDown || !categoryCarouselRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - categoryCarouselRef.current.offsetLeft;
+    const walk = (x - carouselDragState.current.startX) * 1.5;
+    if (Math.abs(walk) > 4) {
+      carouselDragState.current.hasDragged = true;
+    }
+    categoryCarouselRef.current.scrollLeft = carouselDragState.current.scrollLeft - walk;
+  };
+
+  const handleCarouselMouseUp = () => {
+    carouselDragState.current.isDown = false;
+    setIsCarouselDragging(false);
+  };
+
+  // Pills mouse drag handlers
+  const handlePillsMouseDown = (e: React.MouseEvent) => {
+    if (!categoryPillsRef.current) return;
+    pillsDragState.current = {
+      isDown: true,
+      startX: e.pageX - categoryPillsRef.current.offsetLeft,
+      scrollLeft: categoryPillsRef.current.scrollLeft,
+      hasDragged: false,
+    };
+    setIsPillsDragging(true);
+  };
+
+  const handlePillsMouseMove = (e: React.MouseEvent) => {
+    if (!pillsDragState.current.isDown || !categoryPillsRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - categoryPillsRef.current.offsetLeft;
+    const walk = (x - pillsDragState.current.startX) * 1.4;
+    if (Math.abs(walk) > 4) {
+      pillsDragState.current.hasDragged = true;
+    }
+    categoryPillsRef.current.scrollLeft = pillsDragState.current.scrollLeft - walk;
+  };
+
+  const handlePillsMouseUp = () => {
+    pillsDragState.current.isDown = false;
+    setIsPillsDragging(false);
   };
 
   const latestCustomCharm = charmsCatalog.find(
@@ -1744,37 +1865,97 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       )}
                     </div>
 
-                    {/* Category Filter Pills */}
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                      {categories.map((cat) => {
-                        const isCatSelected =
-                          selectedCategory === cat ||
-                          (cat === 'Custom' && selectedCategory === 'Your Own Charms');
-                        return (
-                          <button
-                            key={cat}
-                            onClick={() => {
-                              sound.playClick();
-                              setSelectedCategory(cat);
-                            }}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                              isCatSelected
-                                ? 'bg-[#90B800] text-white shadow-sm'
-                                : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200 border border-neutral-200'
-                            }`}
-                          >
-                            {cat}
-                          </button>
-                        );
-                      })}
+                    {/* Category Filter Pills with Left/Right Scroll Buttons & Mouse Drag */}
+                    <div className="relative flex items-center gap-1.5 group/pills">
+                      <button
+                        type="button"
+                        onClick={() => scrollPills('left')}
+                        className="w-7 h-7 rounded-xl bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-600 hover:text-neutral-900 shadow-2xs flex items-center justify-center shrink-0 transition-all hover:scale-105 active:scale-95"
+                        title="Scroll categories left"
+                        aria-label="Scroll categories left"
+                      >
+                        <ChevronLeft size={14} />
+                      </button>
+
+                      <div
+                        ref={categoryPillsRef}
+                        onMouseDown={handlePillsMouseDown}
+                        onMouseMove={handlePillsMouseMove}
+                        onMouseUp={handlePillsMouseUp}
+                        onMouseLeave={handlePillsMouseUp}
+                        className={`flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none select-none scroll-smooth flex-1 ${
+                          isPillsDragging ? 'cursor-grabbing' : 'cursor-grab'
+                        }`}
+                      >
+                        {categories.map((cat) => {
+                          const isCatSelected =
+                            selectedCategory === cat ||
+                            (cat === 'Custom' && selectedCategory === 'Your Own Charms');
+                          return (
+                            <button
+                              key={cat}
+                              onClick={() => {
+                                if (pillsDragState.current.hasDragged) return;
+                                sound.playClick();
+                                setSelectedCategory(cat);
+                              }}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+                                isCatSelected
+                                  ? 'bg-[#90B800] text-white shadow-sm'
+                                  : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200 border border-neutral-200'
+                              }`}
+                            >
+                              {cat}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => scrollPills('right')}
+                        className="w-7 h-7 rounded-xl bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-600 hover:text-neutral-900 shadow-2xs flex items-center justify-center shrink-0 transition-all hover:scale-105 active:scale-95"
+                        title="Scroll categories right"
+                        aria-label="Scroll categories right"
+                      >
+                        <ChevronRight size={14} />
+                      </button>
                     </div>
 
                     {/* ================= CATEGORY CARDS FEED (CAROUSEL) ================= */}
-                    <div className="space-y-2 pt-1">
+                    <div className="space-y-2 pt-1 relative group/carousel">
+                      {/* Left Floating Navigation Arrow */}
+                      <button
+                        type="button"
+                        onClick={() => scrollCarousel('left')}
+                        className="absolute -left-2 sm:-left-3 top-[52px] -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-white/95 hover:bg-white text-neutral-700 hover:text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.15)] border border-neutral-200 flex items-center justify-center transition-all hover:scale-110 active:scale-95 backdrop-blur-sm"
+                        title="Previous category"
+                        aria-label="Previous category"
+                      >
+                        <ChevronLeft size={16} />
+                      </button>
+
+                      {/* Right Floating Navigation Arrow */}
+                      <button
+                        type="button"
+                        onClick={() => scrollCarousel('right')}
+                        className="absolute -right-2 sm:-right-3 top-[52px] -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-white/95 hover:bg-white text-neutral-700 hover:text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.15)] border border-neutral-200 flex items-center justify-center transition-all hover:scale-110 active:scale-95 backdrop-blur-sm"
+                        title="Next category"
+                        aria-label="Next category"
+                      >
+                        <ChevronRight size={16} />
+                      </button>
+
                       <div
                         ref={categoryCarouselRef}
                         onScroll={handleCategoryCarouselScroll}
-                        className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none select-none scroll-smooth"
+                        onMouseDown={handleCarouselMouseDown}
+                        onMouseMove={handleCarouselMouseMove}
+                        onMouseUp={handleCarouselMouseUp}
+                        onMouseLeave={handleCarouselMouseUp}
+                        className={`flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none select-none scroll-smooth px-1 ${
+                          isCarouselDragging ? 'cursor-grabbing' : 'cursor-grab'
+                        }`}
                       >
                         {CATEGORY_FEED_CARDS.map((card) => {
                           const isCustomCard = card.id === 'custom';
@@ -1787,6 +1968,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                             <div
                               key={card.id}
                               onClick={() => {
+                                if (carouselDragState.current.hasDragged) return;
                                 sound.playClick();
                                 setSelectedCategory(isCustomCard ? 'Custom' : card.categoryKey);
                               }}
@@ -1797,13 +1979,14 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                               }`}
                             >
                               {/* Left Thumbnail / Cluster */}
-                              <div className="w-16 h-16 shrink-0 relative flex items-center justify-center">
+                              <div className="w-16 h-16 shrink-0 relative flex items-center justify-center pointer-events-none">
                                 {isCustomCard ? (
                                   latestCustomCharm ? (
                                     <img
                                       src={latestCustomCharm.icon}
                                       alt="Custom"
-                                      className="max-h-14 max-w-14 object-contain rounded-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)]"
+                                      draggable={false}
+                                      className="max-h-14 max-w-14 object-contain rounded-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)] pointer-events-none select-none"
                                     />
                                   ) : (
                                     <div className="w-12 h-12 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-[#90B800] shadow-inner">
@@ -1814,19 +1997,22 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                                   <img
                                     src={getAssetUrl(card.icons[0])}
                                     alt={card.name}
-                                    className="max-h-14 max-w-14 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)]"
+                                    draggable={false}
+                                    className="max-h-14 max-w-14 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)] pointer-events-none select-none"
                                   />
                                 ) : card.icons.length === 2 ? (
                                   <div className="relative w-full h-full flex items-center justify-center">
                                     <img
                                       src={getAssetUrl(card.icons[1])}
                                       alt=""
-                                      className="absolute left-1 bottom-1 w-11 h-11 object-contain z-10 -rotate-6 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)]"
+                                      draggable={false}
+                                      className="absolute left-1 bottom-1 w-11 h-11 object-contain z-10 -rotate-6 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
                                     />
                                     <img
                                       src={getAssetUrl(card.icons[0])}
                                       alt=""
-                                      className="relative z-20 w-12 h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)]"
+                                      draggable={false}
+                                      className="relative z-20 w-12 h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)] pointer-events-none select-none"
                                     />
                                   </div>
                                 ) : (
@@ -1834,24 +2020,27 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                                     <img
                                       src={getAssetUrl(card.icons[0])}
                                       alt=""
-                                      className="absolute left-0 bottom-1 w-10 h-10 object-contain z-10 -rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)]"
+                                      draggable={false}
+                                      className="absolute left-0 bottom-1 w-10 h-10 object-contain z-10 -rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
                                     />
                                     <img
                                       src={getAssetUrl(card.icons[1])}
                                       alt=""
-                                      className="relative z-20 w-12 h-12 object-contain -translate-y-0.5 filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)]"
+                                      draggable={false}
+                                      className="relative z-20 w-12 h-12 object-contain -translate-y-0.5 filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)] pointer-events-none select-none"
                                     />
                                     <img
                                       src={getAssetUrl(card.icons[2])}
                                       alt=""
-                                      className="absolute right-0 bottom-1 w-10 h-10 object-contain z-10 rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)]"
+                                      draggable={false}
+                                      className="absolute right-0 bottom-1 w-10 h-10 object-contain z-10 rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
                                     />
                                   </div>
                                 )}
                               </div>
 
                               {/* Right Info: Title, Count, Description */}
-                              <div className="flex-1 min-w-0 flex flex-col justify-center">
+                              <div className="flex-1 min-w-0 flex flex-col justify-center select-none">
                                 <h4 className="font-bold text-neutral-900 text-sm sm:text-base leading-tight tracking-tight truncate">
                                   {card.name}
                                 </h4>
@@ -1867,9 +2056,33 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         })}
                       </div>
 
-                      {/* Subtle Horizontal Scroll Indicator */}
-                      <div className="flex justify-center pt-1 pb-1">
-                        <div className="w-28 h-1 bg-neutral-200 rounded-full overflow-hidden relative">
+                      {/* Subtle Horizontal Scroll Indicator with Quick Navigation Buttons */}
+                      <div className="flex items-center justify-center gap-3 pt-1 pb-1">
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel('left')}
+                          className="w-6 h-6 rounded-full bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-600 hover:text-neutral-900 shadow-2xs flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                          title="Previous category"
+                          aria-label="Scroll carousel left"
+                        >
+                          <ChevronLeft size={13} />
+                        </button>
+
+                        <div
+                          className="w-28 h-1.5 bg-neutral-200 rounded-full overflow-hidden relative cursor-pointer"
+                          onClick={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const clickX = e.clientX - rect.left;
+                            const pct = clickX / rect.width;
+                            if (categoryCarouselRef.current) {
+                              const { scrollWidth, clientWidth } = categoryCarouselRef.current;
+                              categoryCarouselRef.current.scrollTo({
+                                left: pct * (scrollWidth - clientWidth),
+                                behavior: 'smooth',
+                              });
+                            }
+                          }}
+                        >
                           <div
                             className="h-full w-9 bg-[#90B800] rounded-full transition-all duration-75"
                             style={{
@@ -1877,6 +2090,16 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                             }}
                           />
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel('right')}
+                          className="w-6 h-6 rounded-full bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-600 hover:text-neutral-900 shadow-2xs flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                          title="Next category"
+                          aria-label="Scroll carousel right"
+                        >
+                          <ChevronRight size={13} />
+                        </button>
                       </div>
                     </div>
 
