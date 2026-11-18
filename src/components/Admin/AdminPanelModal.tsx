@@ -10,6 +10,7 @@ import {
   Download,
   Users,
   Eye,
+  EyeOff,
   TrendingUp,
   ShieldCheck,
   Check,
@@ -36,8 +37,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
   // Auth state
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authToken, setAuthToken] = useState<string | null>(null);
-  const [username, setUsername] = useState('admin');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -224,7 +226,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
         setIsAuthenticated(true);
         localStorage.setItem('hangify_admin_token', mockToken);
       } else {
-        setAuthError('Invalid credentials. Default: admin / HangifyAdmin@2026');
+        setAuthError('Invalid username or password.');
       }
     } finally {
       setIsLoggingIn(false);
@@ -488,21 +490,25 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                   <label htmlFor={adminPasswordId} className="block text-xs font-bold text-neutral-300 uppercase tracking-wider mb-1.5">
                     Password
                   </label>
-                  <input
-                    id={adminPasswordId}
-                    type="password"
-                    value={password}
-                    placeholder="Enter password"
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#0E1308] border border-neutral-700 text-white focus:outline-none focus:border-[#90B800] text-sm"
-                    required
-                  />
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#0E1308]/60 border border-white/5 text-[11px] text-neutral-400">
-                  <p className="font-semibold text-[#E1E100] mb-0.5">🔑 Default Credentials:</p>
-                  <p>Username: <code className="text-white">admin</code></p>
-                  <p>Password: <code className="text-white">HangifyAdmin@2026</code></p>
+                  <div className="relative">
+                    <input
+                      id={adminPasswordId}
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      placeholder="Enter admin password"
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full px-4 py-3 rounded-2xl bg-[#0E1308] border border-neutral-700 text-white focus:outline-none focus:border-[#90B800] text-sm pr-11"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white transition-colors"
+                      title={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 <button
