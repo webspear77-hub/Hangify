@@ -9,6 +9,20 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [secretClicks, setSecretClicks] = useState(0);
+
+  // Secret Admin Portal trigger (3 quick clicks on copyright text)
+  const handleSecretAdminTrigger = () => {
+    const next = secretClicks + 1;
+    if (next >= 3) {
+      sound.playChime();
+      onOpenAdmin?.();
+      setSecretClicks(0);
+    } else {
+      setSecretClicks(next);
+      setTimeout(() => setSecretClicks(0), 1500);
+    }
+  };
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,22 +144,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
 
         {/* Bottom subtle copyright line */}
         <div className="pt-8 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4 text-[11px] text-neutral-400">
-          <span>© 2026 Hangify Inc. Built with love and real physics.</span>
-          <div className="flex items-center gap-4">
-            {onOpenAdmin && (
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onOpenAdmin();
-                }}
-                className="hover:text-[#90B800] text-neutral-500 font-semibold flex items-center gap-1 transition-colors"
-              >
-                <ShieldCheck size={13} className="text-[#90B800]" />
-                Admin Portal
-              </button>
-            )}
-            <span>Crafted for macOS & Windows</span>
-          </div>
+          <span
+            onClick={handleSecretAdminTrigger}
+            title="Hangify"
+            className="select-none cursor-default hover:text-neutral-500 transition-colors"
+          >
+            © 2026 Hangify Inc. Built with love and real physics.
+          </span>
+          <span>Crafted for macOS & Windows</span>
         </div>
 
       </div>

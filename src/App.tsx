@@ -71,7 +71,9 @@ export const App: React.FC = () => {
 
       if (
         params.get('admin') === 'true' ||
-        params.get('panel') === 'admin' ||
+        params.get('portal') === 'admin' ||
+        params.get('owner') === 'true' ||
+        hash === '#secret-admin' ||
         hash === '#admin' ||
         hash === '#panel'
       ) {
@@ -102,7 +104,21 @@ export const App: React.FC = () => {
 
     checkDirectUiLinks();
     window.addEventListener('hashchange', checkDirectUiLinks);
-    return () => window.removeEventListener('hashchange', checkDirectUiLinks);
+
+    // Secret Owner Shortcut: Press Ctrl + Shift + A (or Cmd + Shift + A) to open Admin Portal
+    const handleSecretKeyCombination = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        sound.playChime();
+        setIsAdminOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleSecretKeyCombination);
+
+    return () => {
+      window.removeEventListener('hashchange', checkDirectUiLinks);
+      window.removeEventListener('keydown', handleSecretKeyCombination);
+    };
   }, []);
 
   // If in transparent desktop overlay mode (hanging charm on Windows screen)
@@ -182,19 +198,7 @@ export const App: React.FC = () => {
       <Footer onOpenAdmin={() => setIsAdminOpen(true)} />
 
       {/* Floating Bottom-Right Direct Software UI Test Badge */}
-      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2">
-        <button
-          onClick={() => {
-            sound.playClick();
-            setIsAdminOpen(true);
-          }}
-          className="px-3 py-2.5 rounded-full bg-neutral-900 hover:bg-black text-white text-xs font-bold border border-[#90B800]/50 shadow-lg flex items-center gap-1.5 transition-all hover:scale-105"
-          title="Admin & Analytics Portal"
-        >
-          <ShieldCheck size={14} className="text-[#E1E100]" />
-          <span className="hidden sm:inline">Admin</span>
-        </button>
-
+      <div className="fixed bottom-6 right-6 z-40">
         <button
           onClick={() => {
             sound.playClick();
@@ -216,7 +220,11 @@ export const App: React.FC = () => {
         isOpen={isAdminOpen}
         onClose={() => {
           setIsAdminOpen(false);
-          if (window.location.hash === '#admin' || window.location.hash === '#panel') {
+          if (
+            window.location.hash === '#secret-admin' ||
+            window.location.hash === '#admin' ||
+            window.location.hash === '#panel'
+          ) {
             window.history.pushState(null, '', window.location.pathname);
           }
         }}
