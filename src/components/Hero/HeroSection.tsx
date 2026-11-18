@@ -44,7 +44,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
             <div className="flex items-center gap-2.5">
               <span className="w-6 h-[1.5px] bg-[#90B800]" />
               <span className="text-xs sm:text-[13px] font-semibold tracking-[0.2em] uppercase text-[#7A9C00]">
-                A LITTLE LUCK. A LOT OF PERSONALITY.
+                HANGIFY™ — OFFICIAL 3D DESKTOP CHARMS
               </span>
             </div>
 
@@ -57,7 +57,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
 
             {/* Description */}
             <p className="text-base sm:text-lg text-[#4B5563] max-w-lg leading-relaxed font-normal">
-              Hang beautiful digital charms that gently swing on your screen. A tiny delight, just for you.
+              Hangify lets you hang beautiful 3D digital charms that gently swing on your screen with real-time rope physics. 160+ collectible charms and custom companions.
             </p>
 
             {/* CTA Buttons */}

@@ -1,0 +1,30 @@
+# ========================================================
+# HANGIFY™ Official Search Engine Robots Policy
+# https://dainty-lightskyblue-gull-75.hostingersite.com/
+# ========================================================
+
+User-agent: *
+Allow: /
+Allow: /assets/
+Allow: /charms/
+Allow: /ropes/
+Allow: /downloads/
+
+# Protect internal APIs and admin scripts from search indexing
+Disallow: /api/
+Disallow: /uploads/
+
+# Googlebot specific directives
+User-agent: Googlebot
+Allow: /
+Allow: /*.js
+Allow: /*.css
+Allow: /*.svg
+Allow: /*.png
+
+# Bingbot
+User-agent: Bingbot
+Allow: /
+
+# Canonical XML Sitemap
+Sitemap: https://dainty-lightskyblue-gull-75.hostingersite.com/sitemap.xml
