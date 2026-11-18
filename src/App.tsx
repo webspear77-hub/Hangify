@@ -15,8 +15,10 @@ import { Footer } from './components/Footer/Footer';
 import { DesktopDemoModal } from './components/Modals/DesktopDemoModal';
 import { CustomCharmModal } from './components/Modals/CustomCharmModal';
 import { DesktopOverlay } from './components/DesktopOverlay/DesktopOverlay';
-import { Monitor, Sparkles } from 'lucide-react';
+import { AdminPanelModal } from './components/Admin/AdminPanelModal';
+import { Monitor, Sparkles, ShieldCheck } from 'lucide-react';
 import { sound } from './utils/sound';
+import { trackPageView } from './utils/analytics';
 
 export const App: React.FC = () => {
   const isNative = typeof window !== 'undefined' && Boolean((window as any).orbitkeepsNative?.isNative);
@@ -47,9 +49,16 @@ export const App: React.FC = () => {
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const [isStandaloneApp, setIsStandaloneApp] = useState(false);
   const [isOverlayMode, setIsOverlayMode] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+
+  // Track page view on first visit
+  useEffect(() => {
+    trackPageView('Home');
+  }, []);
 
   // Check URL query parameters and hash for direct UI testing without download:
   // Examples:
+  // - http://localhost:5173/?admin=true or #admin
   // - http://localhost:5173/?app=true
   // - http://localhost:5173/?overlay=true
   // - http://localhost:5173/?demo=true
@@ -61,6 +70,13 @@ export const App: React.FC = () => {
       const hash = window.location.hash.toLowerCase();
 
       if (
+        params.get('admin') === 'true' ||
+        params.get('panel') === 'admin' ||
+        hash === '#admin' ||
+        hash === '#panel'
+      ) {
+        setIsAdminOpen(true);
+      } else if (
         params.get('overlay') === 'true' ||
         params.get('floating') === 'true' ||
         hash === '#overlay' ||
@@ -163,10 +179,22 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modern Light Clean Footer */}
-      <Footer />
+      <Footer onOpenAdmin={() => setIsAdminOpen(true)} />
 
       {/* Floating Bottom-Right Direct Software UI Test Badge */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2">
+        <button
+          onClick={() => {
+            sound.playClick();
+            setIsAdminOpen(true);
+          }}
+          className="px-3 py-2.5 rounded-full bg-neutral-900 hover:bg-black text-white text-xs font-bold border border-[#90B800]/50 shadow-lg flex items-center gap-1.5 transition-all hover:scale-105"
+          title="Admin & Analytics Portal"
+        >
+          <ShieldCheck size={14} className="text-[#E1E100]" />
+          <span className="hidden sm:inline">Admin</span>
+        </button>
+
         <button
           onClick={() => {
             sound.playClick();
@@ -182,6 +210,17 @@ export const App: React.FC = () => {
           </span>
         </button>
       </div>
+
+      {/* Admin Panel Modal */}
+      <AdminPanelModal
+        isOpen={isAdminOpen}
+        onClose={() => {
+          setIsAdminOpen(false);
+          if (window.location.hash === '#admin' || window.location.hash === '#panel') {
+            window.history.pushState(null, '', window.location.pathname);
+          }
+        }}
+      />
 
       {/* Interactive Desktop Simulation Modal */}
       <DesktopDemoModal

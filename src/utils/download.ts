@@ -1,5 +1,6 @@
 import confetti from 'canvas-confetti';
 import { sound } from './sound';
+import { trackSoftwareDownload } from './analytics';
 
 export type Platform =
   | 'windows'
@@ -35,6 +36,9 @@ export const OFFICIAL_DOWNLOADS = {
 export const downloadOrbitKeeps = (options?: DownloadOptions) => {
   const platform = options?.platform || 'windows';
   sound.playChime();
+
+  // Track download in Hangify Analytics
+  trackSoftwareDownload(platform, 'Hangify-win-x64-Setup.exe');
 
   // Fire celebratory confetti
   confetti({

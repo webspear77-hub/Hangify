@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, Sparkles, ShieldCheck } from 'lucide-react';
 import { sound } from '../../utils/sound';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onOpenAdmin?: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -127,7 +131,21 @@ export const Footer: React.FC = () => {
         {/* Bottom subtle copyright line */}
         <div className="pt-8 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4 text-[11px] text-neutral-400">
           <span>© 2026 Hangify Inc. Built with love and real physics.</span>
-          <span>Crafted for macOS & Windows</span>
+          <div className="flex items-center gap-4">
+            {onOpenAdmin && (
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  onOpenAdmin();
+                }}
+                className="hover:text-[#90B800] text-neutral-500 font-semibold flex items-center gap-1 transition-colors"
+              >
+                <ShieldCheck size={13} className="text-[#90B800]" />
+                Admin Portal
+              </button>
+            )}
+            <span>Crafted for macOS & Windows</span>
+          </div>
         </div>
 
       </div>
