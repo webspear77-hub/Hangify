@@ -9,6 +9,7 @@ import { RealtimePhysicsShowcase } from './components/Physics/RealtimePhysicsSho
 import { WhyOrbitKeepsSection } from './components/Features/WhyOrbitKeepsSection';
 import { SetupIntegrationSection } from './components/Features/SetupIntegrationSection';
 import { CommunityTrustSection } from './components/Features/CommunityTrustSection';
+import { CreatorShowcaseSection } from './components/Features/CreatorShowcaseSection';
 import { AlwaysInMotionSection } from './components/Features/AlwaysInMotionSection';
 import { GrandCtaBanner } from './components/Features/GrandCtaBanner';
 import { Footer } from './components/Footer/Footer';
@@ -186,6 +187,9 @@ export const App: React.FC = () => {
 
         {/* 9. Community & Trust Section (Real people, Active development) */}
         <CommunityTrustSection />
+
+        {/* 9.5 Creator Showcase Section - Mr. Vinodkumar Jain */}
+        <CreatorShowcaseSection onOpenDemo={() => setIsDemoModalOpen(true)} />
 
         {/* 10. Always In Motion Section (Current Releases & Roadmap) */}
         <AlwaysInMotionSection />
