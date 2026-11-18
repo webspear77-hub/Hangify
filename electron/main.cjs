@@ -56,6 +56,32 @@ if (!gotTheLock) {
   });
 }
 
+// Persistent Desktop Charm Configuration on Disk
+const CHARM_CONFIG_FILE = path.join(app.getPath('userData'), 'desktop-charm-config.json');
+
+function saveCharmConfig(config) {
+  try {
+    if (!config) return;
+    const dir = path.dirname(CHARM_CONFIG_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(CHARM_CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8');
+  } catch (err) {
+    console.warn('Failed to save charm config to disk:', err);
+  }
+}
+
+function getSavedCharmConfig() {
+  try {
+    if (fs.existsSync(CHARM_CONFIG_FILE)) {
+      const data = fs.readFileSync(CHARM_CONFIG_FILE, 'utf-8');
+      return JSON.parse(data);
+    }
+  } catch (err) {
+    console.warn('Failed to read saved charm config from disk:', err);
+  }
+  return null;
+}
+
 // Handle IPC communication between windows
 ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
   const win = BrowserWindow.fromWebContents(event.sender);
@@ -65,9 +91,14 @@ ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
 });
 
 ipcMain.on('update-desktop-charm', (event, config) => {
+  saveCharmConfig(config);
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     overlayWindow.webContents.send('desktop-charm-updated', config);
   }
+});
+
+ipcMain.handle('get-initial-charm-config', () => {
+  return getSavedCharmConfig();
 });
 
 ipcMain.on('toggle-overlay', (event, show) => {
@@ -219,7 +250,10 @@ function createCompanionWindow() {
   }
 
   companionWindow.once('ready-to-show', () => {
-    companionWindow.show();
+    const isStartupHidden = process.argv.includes('--hidden');
+    if (!isStartupHidden) {
+      companionWindow.show();
+    }
   });
 
   companionWindow.on('close', (event) => {
@@ -257,6 +291,7 @@ function createOverlayWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, 'preload.cjs'),
+      additionalArguments: ['--is-overlay'],
     },
   });
 
@@ -264,6 +299,14 @@ function createOverlayWindow() {
   const shouldBeAlwaysOnTop = isAlwaysOnTop && !isOnDesktop;
   overlayWindow.setAlwaysOnTop(shouldBeAlwaysOnTop, shouldBeAlwaysOnTop ? 'screen-saver' : 'normal');
   overlayWindow.setIgnoreMouseEvents(true, { forward: true });
+
+  // On load, send any previously saved charm configuration from disk immediately
+  overlayWindow.webContents.once('did-finish-load', () => {
+    const saved = getSavedCharmConfig();
+    if (saved && overlayWindow && !overlayWindow.isDestroyed()) {
+      overlayWindow.webContents.send('desktop-charm-updated', saved);
+    }
+  });
 
   if (isDev && process.env.VITE_DEV_SERVER_URL) {
     overlayWindow.loadURL(`${process.env.VITE_DEV_SERVER_URL}?overlay=true&floating=true`);
@@ -338,6 +381,20 @@ function createTray() {
 }
 
 app.whenReady().then(() => {
+  // Automatically register Windows Startup (Run at login) by default so charms appear on PC power on
+  try {
+    const loginItem = app.getLoginItemSettings();
+    if (!loginItem.openAtLogin) {
+      app.setLoginItemSettings({
+        openAtLogin: true,
+        path: process.execPath,
+        args: ['--hidden'],
+      });
+    }
+  } catch (err) {
+    console.warn('Auto-launch at login registration note:', err);
+  }
+
   const distDir = path.join(__dirname, '..', 'dist');
 
   // Intercept and redirect root-relative file:// requests (e.g., file:///charms/... or file:///C:/charms/...)

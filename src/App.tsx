@@ -28,7 +28,10 @@ export const App: React.FC = () => {
   // It MUST ONLY open the desktop companion or overlay — NEVER the marketing website!
   if (isNative) {
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-    const isOverlay = params?.get('overlay') === 'true' || params?.get('floating') === 'true';
+    const isOverlay =
+      params?.get('overlay') === 'true' ||
+      params?.get('floating') === 'true' ||
+      Boolean((window as any).orbitkeepsNative?.isOverlay);
 
     if (isOverlay) {
       return <DesktopOverlay />;

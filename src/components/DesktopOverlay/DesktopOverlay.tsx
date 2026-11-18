@@ -178,6 +178,19 @@ export const DesktopOverlay: React.FC = () => {
 
     window.addEventListener('storage', handleStorage);
 
+    // Immediately query persistent disk config from native app (across PC reboots/shutdowns)
+    if (native && native.getInitialCharmConfig) {
+      native.getInitialCharmConfig().then((diskConfig: any) => {
+        if (diskConfig && diskConfig.charmIds && diskConfig.charmIds.length > 0) {
+          setConfig((prev) => ({ ...prev, ...diskConfig }));
+          try {
+            localStorage.setItem('orbitkeeps_desktop_config', JSON.stringify(diskConfig));
+          } catch {}
+          setSwingKey((k) => k + 1);
+        }
+      }).catch(() => {});
+    }
+
     // Listen to native IPC messages if available
     if (native && native.onDesktopCharmUpdated) {
       native.onDesktopCharmUpdated((newConfig: Partial<DesktopCharmConfig>) => {

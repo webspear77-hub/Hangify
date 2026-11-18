@@ -7,6 +7,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('orbitkeepsNative', {
   isNative: true,
+  isOverlay: process.argv.includes('--is-overlay'),
   platform: process.platform,
   version: '2.4.0',
 
@@ -18,6 +19,11 @@ contextBridge.exposeInMainWorld('orbitkeepsNative', {
   // Notify overlay window that charm selection has changed
   updateDesktopCharm: (config) => {
     ipcRenderer.send('update-desktop-charm', config);
+  },
+
+  // Get initial saved charm configuration on startup across PC reboots
+  getInitialCharmConfig: () => {
+    return ipcRenderer.invoke('get-initial-charm-config');
   },
 
   // Listen in overlay window for charm updates from companion window

@@ -349,13 +349,35 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     }
   });
 
-  // Query native system login item settings on start
+  // Query native system login item settings and persistent charm config on start
   useEffect(() => {
     const native = (window as any).orbitkeepsNative;
     if (native && native.getLaunchAtLogin) {
       native.getLaunchAtLogin().then((val: boolean) => {
         if (typeof val === 'boolean') {
           setLaunchAtLogin(val);
+        }
+      }).catch(() => {});
+    }
+
+    if (native && native.getInitialCharmConfig) {
+      native.getInitialCharmConfig().then((cfg: any) => {
+        if (cfg && cfg.charmIds && cfg.charmIds.length > 0) {
+          setSlotCharmIds((prev) => {
+            const merged = [...prev];
+            cfg.charmIds.forEach((id: string, idx: number) => {
+              if (idx < merged.length) merged[idx] = id;
+            });
+            return merged;
+          });
+          if (cfg.ropeLength) setRopeLengthPx(cfg.ropeLength);
+          if (cfg.ropeWidth) setRopeWidthPx(cfg.ropeWidth);
+          if (cfg.ropeStyle) setSelectedRopeStyle(cfg.ropeStyle);
+          if (cfg.scale) setCharmSizePercent(Math.round(cfg.scale * 100));
+          if (cfg.anchorXRatio) setHorizontalPosPercent(Math.round(cfg.anchorXRatio * 100));
+          if (cfg.verticalOffset !== undefined) setVerticalOffsetPx(cfg.verticalOffset);
+          if (cfg.opacity !== undefined) setCharmOpacity(cfg.opacity);
+          if (cfg.glow) setGlowIntensity(cfg.glow);
         }
       }).catch(() => {});
     }
