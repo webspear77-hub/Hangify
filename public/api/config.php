@@ -20,12 +20,12 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // -------------------------------------------------------------
-// MySQL Database Credentials (Configure in Hostinger phpMyAdmin)
+// MySQL Database Credentials (Configured with Hostinger phpMyAdmin)
 // -------------------------------------------------------------
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'u835254770_hangify'); // Replace with your Hostinger DB name if created
-define('DB_USER', 'u835254770_hangify'); // Replace with your Hostinger DB user if created
-define('DB_PASS', '');                   // Replace with your Hostinger DB password
+define('DB_NAME', 'u835254770_Hangify');
+define('DB_USER', 'u835254770_HangifyAdmin');
+define('DB_PASS', 'HangifyAdmin@2026');
 
 // Local JSON storage directory (automatic fallback if MySQL is not yet configured)
 define('DATA_DIR', __DIR__ . '/data');
