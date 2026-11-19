@@ -1,5 +1,5 @@
 # ----------------------------------------------------------------------
-# Hangify - Universal Apache .htaccess for Hostinger
+# Hangify - Apache .htaccess for Hostinger
 # ----------------------------------------------------------------------
 
 DirectoryIndex index.html index.php
@@ -8,28 +8,23 @@ DirectoryIndex index.html index.php
   RewriteEngine On
   RewriteBase /
 
-  # Case-insensitive resolution for assets directory on Linux hosting
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^assets/(.*)$ Assets/$1 [NC]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^Assets/(.*)$ assets/$1 [NC]
-
-  # Normalize unicode accented charm URLs to clean files
-  RewriteRule ^charms/Nazar.*Boncu.*\.svg$ charms/Nazar\ Boncugu.svg [NC]
-  RewriteRule ^charms/Avengers/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC]
-  RewriteRule ^charms/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC]
-  RewriteRule ^charms/P.*nchang.*Ji.*\.svg$ charms/panchang-jie.svg [NC]
+  # Normalize unicode accented charm URLs
+  RewriteRule ^charms/Nazar.*Boncu.*\.svg$ charms/Nazar\ Boncugu.svg [NC,L]
+  RewriteRule ^charms/Avengers/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC,L]
+  RewriteRule ^charms/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC,L]
+  RewriteRule ^charms/P.*nchang.*Ji.*\.svg$ charms/panchang-jie.svg [NC,L]
 
   # Direct downloads
-  RewriteCond downloads/$1 -f
-  RewriteRule ^downloads/(.*)$ downloads/$1 [L]
-  RewriteCond public/downloads/$1 -f
-  RewriteRule ^downloads/(.*)$ public/downloads/$1 [L]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^downloads/(.*)$ - [L]
 
-  # Fallback for SPA routing
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . index.html [L]
+  # Serve existing physical files directly (JS, CSS, images, wasm, etc.)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Fallback for React SPA client-side routing
+  RewriteRule ^ index.html [L]
 </IfModule>
 
 # MIME Types for WebAssembly, JSON, Vector and 3D Assets
@@ -38,6 +33,8 @@ DirectoryIndex index.html index.php
   AddType application/json .json
   AddType image/svg+xml .svg .svgz
   AddType image/webp .webp
+  AddType text/javascript .js .mjs
+  AddType text/css .css
   AddEncoding gzip .svgz
 </IfModule>
 
