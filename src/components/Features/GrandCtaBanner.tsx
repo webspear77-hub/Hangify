@@ -23,7 +23,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
   };
 
   return (
-    <section className="relative py-16 sm:py-24 bg-white px-4 sm:px-8 overflow-hidden">
+    <section id="download" className="relative py-16 sm:py-24 bg-white px-4 sm:px-8 overflow-hidden">
       <div className="max-w-7xl mx-auto">
         
         {/* ================= GRAND RADIANT LIME & YELLOW BANNER ================= */}

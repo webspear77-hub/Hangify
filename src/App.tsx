@@ -202,7 +202,11 @@ export const App: React.FC = () => {
       </main>
 
       {/* Modern Light Clean Footer */}
-      <Footer onOpenAdmin={() => setIsAdminOpen(true)} />
+      <Footer
+        onOpenAdmin={() => setIsAdminOpen(true)}
+        onOpenCustomModal={() => setIsCustomModalOpen(true)}
+        onOpenDemo={() => setIsDemoModalOpen(true)}
+      />
 
       {/* Floating Bottom-Right Direct Software UI Test Badge */}
       <div className="fixed bottom-6 right-6 z-40">

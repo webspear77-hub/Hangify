@@ -1,15 +1,33 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Check, Sparkles, ShieldCheck } from 'lucide-react';
 import { sound } from '../../utils/sound';
+import { FooterInfoModal, FooterModalTab } from '../Modals/FooterInfoModal';
 
 interface FooterProps {
   onOpenAdmin?: () => void;
+  onOpenCustomModal?: () => void;
+  onOpenDemo?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
+interface FooterLinkItem {
+  label: string;
+  href?: string;
+  modalTab?: FooterModalTab;
+  action?: 'custom-charm' | 'demo' | 'download';
+}
+
+export const Footer: React.FC<FooterProps> = ({
+  onOpenAdmin,
+  onOpenCustomModal,
+  onOpenDemo,
+}) => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [secretClicks, setSecretClicks] = useState(0);
+
+  // Informational Documentation Modal state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<FooterModalTab>('faq');
 
   // Secret Admin Portal trigger (3 quick clicks on copyright text)
   const handleSecretAdminTrigger = () => {
@@ -35,14 +53,40 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
     }, 3500);
   };
 
-  const linkRows = [
+  const handleLinkClick = (e: React.MouseEvent, item: FooterLinkItem) => {
+    e.preventDefault();
+    sound.playClick();
+
+    if (item.action === 'custom-charm') {
+      onOpenCustomModal?.();
+      return;
+    }
+    if (item.action === 'demo') {
+      onOpenDemo?.();
+      return;
+    }
+    if (item.modalTab) {
+      setModalTab(item.modalTab);
+      setIsModalOpen(true);
+      return;
+    }
+    if (item.href) {
+      const targetId = item.href.replace('#', '');
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
+  const linkRows: FooterLinkItem[][] = [
     [
       { label: 'Features', href: '#features' },
       { label: 'macOS', href: '#releases' },
       { label: 'Windows', href: '#releases' },
       { label: 'Windows ARM64', href: '#releases' },
-      { label: 'Creator Studio', href: '#features' },
-      { label: 'Collection guide', href: '#collections' },
+      { label: 'Creator Studio', action: 'custom-charm' },
+      { label: 'Collection guide', modalTab: 'collection-guide' },
       { label: 'Rope styles', href: '#rope-studio' },
     ],
     [
@@ -51,19 +95,19 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
       { label: 'Collections', href: '#collections' },
       { label: 'Charms', href: '#collections' },
       { label: 'Download', href: '#download' },
-      { label: 'Install', href: '#download' },
-      { label: 'Changelog', href: '#releases' },
+      { label: 'Install', modalTab: 'install' },
+      { label: 'Changelog', modalTab: 'changelog' },
       { label: 'Stats', href: '#community' },
-      { label: 'Roadmap', href: '#releases' },
+      { label: 'Roadmap', modalTab: 'roadmap' },
     ],
     [
-      { label: 'Compare', href: '#why-orbitkeeps' },
-      { label: 'FAQ', href: '#faq' },
-      { label: 'Guides', href: '#guides' },
-      { label: 'About', href: '#community' },
-      { label: 'Privacy', href: '#privacy' },
-      { label: 'More products', href: '#products' },
-      { label: 'Hangify Studio', href: '#creator-studio' },
+      { label: 'Compare', href: '#why-hangify' },
+      { label: 'FAQ', modalTab: 'faq' },
+      { label: 'Guides', modalTab: 'guides' },
+      { label: 'About', href: '#creator' },
+      { label: 'Privacy', modalTab: 'privacy' },
+      { label: 'More products', modalTab: 'products' },
+      { label: 'Hangify Studio', action: 'custom-charm' },
     ],
   ];
 
@@ -102,9 +146,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               {linkRows[0].map((item) => (
                 <a
                   key={item.label}
-                  href={item.href}
-                  onClick={() => sound.playClick()}
-                  className="hover:text-[#90B800] transition-colors"
+                  href={item.href || '#'}
+                  onClick={(e) => handleLinkClick(e, item)}
+                  className="hover:text-[#90B800] transition-colors cursor-pointer"
                 >
                   {item.label}
                 </a>
@@ -116,9 +160,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               {linkRows[1].map((item) => (
                 <a
                   key={item.label}
-                  href={item.href}
-                  onClick={() => sound.playClick()}
-                  className="hover:text-[#90B800] transition-colors"
+                  href={item.href || '#'}
+                  onClick={(e) => handleLinkClick(e, item)}
+                  className="hover:text-[#90B800] transition-colors cursor-pointer"
                 >
                   {item.label}
                 </a>
@@ -130,9 +174,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
               {linkRows[2].map((item) => (
                 <a
                   key={item.label}
-                  href={item.href}
-                  onClick={() => sound.playClick()}
-                  className="hover:text-[#90B800] transition-colors"
+                  href={item.href || '#'}
+                  onClick={(e) => handleLinkClick(e, item)}
+                  className="hover:text-[#90B800] transition-colors cursor-pointer"
                 >
                   {item.label}
                 </a>
@@ -155,6 +199,15 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdmin }) => {
         </div>
 
       </div>
+
+      {/* Comprehensive Knowledge Base & Documentation Modal */}
+      <FooterInfoModal
+        isOpen={isModalOpen}
+        initialTab={modalTab}
+        onClose={() => setIsModalOpen(false)}
+        onOpenCustomModal={onOpenCustomModal}
+        onOpenDemo={onOpenDemo}
+      />
     </footer>
   );
 };

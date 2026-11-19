@@ -25,8 +25,10 @@ export const WhyOrbitKeepsSection: React.FC = () => {
   return (
     <section
       id="why-hangify"
+      data-alias-id="why-orbitkeeps"
       className="relative py-24 sm:py-32 bg-white border-b border-neutral-200 overflow-hidden"
     >
+      <div id="why-orbitkeeps" className="absolute -top-20" />
       {/* Background ambient lighting */}
       <div className="absolute right-1/4 top-1/3 w-[500px] h-[500px] rounded-full bg-[#E1E100]/10 blur-[160px] pointer-events-none" />
 
