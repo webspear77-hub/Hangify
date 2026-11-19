@@ -199,18 +199,16 @@ namespace OrbitKeeps.Installer
                 string startMenuLnk = Path.Combine(startMenu, "Hangify.lnk");
                 CreateShortcut(startMenuLnk, appExe, destDir, "HANGIFY™ Desktop Companion");
 
-                // Step 4.2: Register Windows Startup (Startup folder + Registry Run keys)
+                // Step 4.2: Register Windows Startup (Startup folder shortcut + Registry Run keys)
                 try
                 {
                     string startupDir = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
                     if (Directory.Exists(startupDir))
                     {
+                        string appPath = Path.Combine(destDir, "resources", "app");
+                        string startupArgs = "\"" + appPath + "\" --hidden --startup";
                         string startupLnk = Path.Combine(startupDir, "Hangify.lnk");
-                        CreateShortcut(startupLnk, appExe, destDir, "HANGIFY Desktop Auto-Start", "--hidden --startup");
-
-                        string vbsPath = Path.Combine(startupDir, "HangifyStartup.vbs");
-                        string vbsContent = "Set WshShell = CreateObject(\"WScript.Shell\")\r\nWshShell.Run \"\"\"" + appExe + "\"\" --hidden --startup\", 0, False\r\n";
-                        File.WriteAllText(vbsPath, vbsContent);
+                        CreateShortcut(startupLnk, appExe, destDir, "HANGIFY Desktop Auto-Start", startupArgs);
                     }
                 }
                 catch { }
@@ -221,8 +219,10 @@ namespace OrbitKeeps.Installer
                     {
                         if (runKey != null)
                         {
-                            runKey.SetValue("HANGIFY", "\"" + appExe + "\" --hidden --startup");
-                            runKey.SetValue("OrbitKeeps", "\"" + appExe + "\" --hidden --startup");
+                            string appPath = Path.Combine(destDir, "resources", "app");
+                            string runCmd = "\"" + appExe + "\" \"" + appPath + "\" --hidden --startup";
+                            runKey.SetValue("HANGIFY", runCmd);
+                            runKey.SetValue("OrbitKeeps", runCmd);
                         }
                     }
                 }
@@ -240,7 +240,7 @@ namespace OrbitKeeps.Installer
                             key.SetValue("Publisher", "Hangify");
                             key.SetValue("InstallLocation", destDir);
                             key.SetValue("DisplayIcon", appExe);
-                            key.SetValue("UninstallString", "cmd /c taskkill /F /IM OrbitKeeps.exe >nul 2>&1 & del /f \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Hangify.lnk\" >nul 2>&1 & del /f \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\HangifyStartup.vbs\" >nul 2>&1 & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"HANGIFY\" /f >nul 2>&1 & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"OrbitKeeps\" /f >nul 2>&1 & rmdir /S /Q \"" + destDir + "\" & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OrbitKeeps\" /f");
+                            key.SetValue("UninstallString", "cmd /c taskkill /F /IM OrbitKeeps.exe >nul 2>&1 & del /f \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Hangify.lnk\" >nul 2>&1 & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"HANGIFY\" /f >nul 2>&1 & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"OrbitKeeps\" /f >nul 2>&1 & rmdir /S /Q \"" + destDir + "\" & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OrbitKeeps\" /f");
                             key.SetValue("NoModify", 1, Microsoft.Win32.RegistryValueKind.DWord);
                             key.SetValue("NoRepair", 1, Microsoft.Win32.RegistryValueKind.DWord);
                             key.SetValue("EstimatedSize", 180000, Microsoft.Win32.RegistryValueKind.DWord);

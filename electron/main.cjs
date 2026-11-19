@@ -14,12 +14,26 @@ const path = require('path');
 const fs = require('fs');
 const url = require('url');
 
+function debugLog(...args) {
+  try {
+    const msg = `[${new Date().toISOString()}] ${args.join(' ')}\n`;
+    fs.appendFileSync(path.join(__dirname, 'app-debug.log'), msg);
+    if (app && app.isReady && app.isReady()) {
+      fs.appendFileSync(path.join(app.getPath('userData'), 'app-debug.log'), msg);
+    }
+  } catch {}
+}
+
+debugLog('Process started. PID:', process.pid, 'Argv:', process.argv.join(' '));
+
 process.on('uncaughtException', (err) => {
+  debugLog('Uncaught Exception:', err.stack || err);
   try {
     fs.appendFileSync(path.join(__dirname, 'crash.log'), `[${new Date().toISOString()}] Uncaught Exception: ${err.stack || err}\n`);
   } catch {}
 });
 process.on('unhandledRejection', (reason) => {
+  debugLog('Unhandled Rejection:', reason && (reason.stack || reason));
   try {
     fs.appendFileSync(path.join(__dirname, 'crash.log'), `[${new Date().toISOString()}] Unhandled Rejection: ${reason && (reason.stack || reason)}\n`);
   } catch {}
@@ -39,9 +53,12 @@ const appIconPath = path.join(__dirname, '..', 'public', 'app-icon.png');
 // Ensure single running instance
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
+  debugLog('Single instance lock FAILED. Another instance is already running! Quitting.');
   app.quit();
 } else {
+  debugLog('Single instance lock ACQUIRED successfully.');
   app.on('second-instance', () => {
+    debugLog('second-instance event received.');
     // Window may be hidden (user clicked X — we hide to tray), so always show it first
     if (companionWindow && !companionWindow.isDestroyed()) {
       if (!companionWindow.isVisible()) companionWindow.show();
@@ -56,8 +73,14 @@ if (!gotTheLock) {
   });
 }
 
-// Persistent Desktop Charm Configuration on Disk
-const CHARM_CONFIG_FILE = path.join(app.getPath('userData'), 'desktop-charm-config.json');
+// Persistent Desktop Charm Configuration on Disk (evaluated lazily after app is ready)
+function getCharmConfigFile() {
+  try {
+    return path.join(app.getPath('userData'), 'desktop-charm-config.json');
+  } catch {
+    return path.join(process.env.APPDATA || '', 'ORBITKEEPS', 'desktop-charm-config.json');
+  }
+}
 
 const DEFAULT_DISK_CONFIG = {
   charmIds: ['hulkFist'],
@@ -81,18 +104,21 @@ const DEFAULT_DISK_CONFIG = {
 function saveCharmConfig(config) {
   try {
     if (!config) return;
-    const dir = path.dirname(CHARM_CONFIG_FILE);
+    const configFile = getCharmConfigFile();
+    const dir = path.dirname(configFile);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(CHARM_CONFIG_FILE, JSON.stringify(config, null, 2), 'utf-8');
+    fs.writeFileSync(configFile, JSON.stringify(config, null, 2), 'utf-8');
+    debugLog('Saved charm config to disk successfully:', configFile);
   } catch (err) {
-    console.warn('Failed to save charm config to disk:', err);
+    debugLog('Failed to save charm config to disk:', err);
   }
 }
 
 function getSavedCharmConfig() {
   try {
-    if (fs.existsSync(CHARM_CONFIG_FILE)) {
-      let data = fs.readFileSync(CHARM_CONFIG_FILE, 'utf-8');
+    const configFile = getCharmConfigFile();
+    if (fs.existsSync(configFile)) {
+      let data = fs.readFileSync(configFile, 'utf-8');
       if (data && data.charCodeAt(0) === 0xFEFF) {
         data = data.slice(1);
       }
@@ -103,14 +129,15 @@ function getSavedCharmConfig() {
       }
     }
   } catch (err) {
-    console.warn('Failed to read saved charm config from disk:', err);
+    debugLog('Failed to read saved charm config from disk:', err);
   }
   return DEFAULT_DISK_CONFIG;
 }
 
 function ensureCharmConfigExists() {
   try {
-    if (!fs.existsSync(CHARM_CONFIG_FILE)) {
+    const configFile = getCharmConfigFile();
+    if (!fs.existsSync(configFile)) {
       saveCharmConfig(DEFAULT_DISK_CONFIG);
     }
   } catch {}
@@ -123,6 +150,10 @@ function registerStartupHelper(enable = true) {
   if (process.platform !== 'win32') return;
 
   const exePath = process.execPath;
+  const appDir = path.dirname(exePath);
+  const appPath = path.join(appDir, 'resources', 'app');
+  const appArg = fs.existsSync(appPath) ? ` \\"${appPath}\\"` : '';
+  const appArgVbs = fs.existsSync(appPath) ? ` ""${appPath}""` : '';
   const { exec } = require('child_process');
 
   if (enable) {
@@ -131,7 +162,7 @@ function registerStartupHelper(enable = true) {
       app.setLoginItemSettings({
         openAtLogin: true,
         path: exePath,
-        args: ['--hidden', '--startup'],
+        args: fs.existsSync(appPath) ? [appPath, '--hidden', '--startup'] : ['--hidden', '--startup'],
       });
     } catch (err) {
       console.warn('app.setLoginItemSettings note:', err);
@@ -140,8 +171,8 @@ function registerStartupHelper(enable = true) {
     // 2. Direct Windows Registry Run Key (HKCU\Software\Microsoft\Windows\CurrentVersion\Run)
     // Guarantees execution upon Windows user login / system power on
     try {
-      const regCmd1 = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /t REG_SZ /d "\\"${exePath}\\" --hidden --startup" /f`;
-      const regCmd2 = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "OrbitKeeps" /t REG_SZ /d "\\"${exePath}\\" --hidden --startup" /f`;
+      const regCmd1 = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /t REG_SZ /d "\\"${exePath}\\"${appArg} --hidden --startup" /f`;
+      const regCmd2 = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "OrbitKeeps" /t REG_SZ /d "\\"${exePath}\\"${appArg} --hidden --startup" /f`;
       exec(`${regCmd1} & ${regCmd2}`, (err) => {
         if (err) console.warn('Registry Run key registration note:', err.message);
       });
@@ -149,16 +180,18 @@ function registerStartupHelper(enable = true) {
       console.warn('Registry setup error:', err);
     }
 
-    // 3. Windows Startup Folder VBScript runner (silently runs in background without black command window)
+    // 3. Windows Startup Folder Native Shortcut (.lnk)
     try {
       const startupDir = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
       if (fs.existsSync(startupDir)) {
-        const vbsPath = path.join(startupDir, 'HangifyStartup.vbs');
-        const vbsContent = `Set WshShell = CreateObject("WScript.Shell")\r\nWshShell.Run """${exePath}"" --hidden --startup", 0, False\r\n`;
-        fs.writeFileSync(vbsPath, vbsContent, 'utf-8');
+        const lnkPath = path.join(startupDir, 'Hangify.lnk');
+        const psCmd = `powershell -NoProfile -Command "$ws=New-Object -ComObject WScript.Shell; $s=$ws.CreateShortcut('${lnkPath.replace(/'/g, "''")}'); $s.TargetPath='${exePath.replace(/'/g, "''")}'; $s.Arguments='${fs.existsSync(appPath) ? appPath.replace(/'/g, "''") + " " : ""}--hidden --startup'; $s.WorkingDirectory='${appDir.replace(/'/g, "''")}'; $s.Save()"`;
+        exec(psCmd, (err) => {
+          if (err) console.warn('Startup shortcut registration note:', err.message);
+        });
       }
     } catch (err) {
-      console.warn('Startup folder runner note:', err);
+      console.warn('Startup folder shortcut note:', err);
     }
   } else {
     try {
@@ -172,10 +205,6 @@ function registerStartupHelper(enable = true) {
 
     try {
       const startupDir = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
-      const vbsPath = path.join(startupDir, 'HangifyStartup.vbs');
-      if (fs.existsSync(vbsPath)) {
-        fs.unlinkSync(vbsPath);
-      }
       const lnkPath = path.join(startupDir, 'Hangify.lnk');
       if (fs.existsSync(lnkPath)) {
         fs.unlinkSync(lnkPath);
@@ -347,6 +376,14 @@ function createCompanionWindow() {
     }
   }
 
+  companionWindow.on('closed', () => {
+    debugLog('companionWindow closed event fired');
+    companionWindow = null;
+  });
+  companionWindow.webContents.on('render-process-gone', (event, details) => {
+    debugLog('companionWindow render-process-gone:', JSON.stringify(details));
+  });
+
   companionWindow.once('ready-to-show', () => {
     const isStartupHidden = process.argv.includes('--hidden') || process.argv.includes('--startup') || process.argv.includes('--background');
     if (!isStartupHidden) {
@@ -392,6 +429,14 @@ function createOverlayWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       additionalArguments: ['--is-overlay'],
     },
+  });
+
+  overlayWindow.on('closed', () => {
+    debugLog('overlayWindow closed event fired');
+    overlayWindow = null;
+  });
+  overlayWindow.webContents.on('render-process-gone', (event, details) => {
+    debugLog('overlayWindow render-process-gone:', JSON.stringify(details));
   });
 
   overlayWindow.setMenu(null);
@@ -480,6 +525,7 @@ function createTray() {
 }
 
 app.whenReady().then(() => {
+  debugLog('app.whenReady() resolved successfully!');
   // Ensure default configuration exists on disk and register Windows startup
   ensureCharmConfigExists();
   registerStartupHelper(true);
@@ -528,9 +574,19 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => {
+  debugLog('app before-quit fired. isQuitting=', app.isQuitting);
   app.isQuitting = true;
 });
 
+app.on('will-quit', () => {
+  debugLog('app will-quit fired.');
+});
+
+app.on('quit', (e, code) => {
+  debugLog('app quit fired with exit code:', code);
+});
+
 app.on('window-all-closed', () => {
+  debugLog('app window-all-closed fired.');
   // Keep process alive in notification tray like macOS / native Windows tray apps
 });

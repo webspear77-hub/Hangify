@@ -51,26 +51,25 @@ foreach ($d in $dirs) {
 }
 
 Write-Host "==> Step 5: Registering Windows Registry Run keys (HKCU\...\Run)..."
-& reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "HANGIFY" /t REG_SZ /d "`"$exePath`" --hidden --startup" /f
-& reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "OrbitKeeps" /t REG_SZ /d "`"$exePath`" --hidden --startup" /f
+& reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "HANGIFY" /t REG_SZ /d "`"$exePath`" `"$installedApp`" --hidden --startup" /f
+& reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "OrbitKeeps" /t REG_SZ /d "`"$exePath`" `"$installedApp`" --hidden --startup" /f
 
 Write-Host "==> Step 6: Creating Windows Startup Folder items..."
 $startupDir = [System.IO.Path]::Combine($env:APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup')
 if (Test-Path $startupDir) {
-    $vbsPath = Join-Path $startupDir "HangifyStartup.vbs"
-    $vbsContent = "Set WshShell = CreateObject(`"WScript.Shell`")`r`nWshShell.Run `"`"`"$exePath`"`" --hidden --startup`", 0, False`r`n"
-    [System.IO.File]::WriteAllText($vbsPath, $vbsContent, [System.Text.Encoding]::UTF8)
+    # Remove any old vbs script
+    Remove-Item (Join-Path $startupDir "HangifyStartup.vbs") -Force -ErrorAction SilentlyContinue
 
     $wsh = New-Object -ComObject WScript.Shell
     $shortcut = $wsh.CreateShortcut((Join-Path $startupDir "Hangify.lnk"))
     $shortcut.TargetPath = $exePath
-    $shortcut.Arguments = "--hidden --startup"
+    $shortcut.Arguments = "`"$installedApp`" --hidden --startup"
     $shortcut.WorkingDirectory = $installedDir
     $shortcut.Description = "HANGIFY Desktop Auto-Start"
     $shortcut.Save()
 }
 
 Write-Host "==> Step 7: Launching upgraded OrbitKeeps with new engine..."
-Start-Process -FilePath $exePath -WorkingDirectory $installedDir
+Start-Process -FilePath $exePath -ArgumentList $installedApp -WorkingDirectory $installedDir
 
 Write-Host "==> SUCCESS! Upgraded installed app & registered Windows Startup!"
