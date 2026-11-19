@@ -1,62 +1,55 @@
 # ----------------------------------------------------------------------
-# Hangify - Universal Apache .htaccess for Hostinger Git Deployment
-# Seamlessly bridges public/ (static assets) and dist/ (compiled app)
-# Works directly in /public_html without needing root directory change!
+# Hangify - Official Hostinger SPA Configuration
 # ----------------------------------------------------------------------
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # 1. Security: Block web access to source code, configs, and repository files
-  RewriteRule ^(\.git|src|electron|builder|node_modules|\.env|\.gitignore|package\.json|package-lock\.json|tsconfig.*\.json|vite\.config\.ts) - [F,L]
+  # Case-insensitive resolution for assets directory on Linux hosting
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^assets/(.*)$ Assets/$1 [NC,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^Assets/(.*)$ assets/$1 [NC,L]
 
-  # 2. Direct Downloads: allow files in /downloads/ or /public/downloads/ to be downloaded directly
-  RewriteCond %{DOCUMENT_ROOT}/downloads/$1 -f
-  RewriteRule ^downloads/(.*)$ downloads/$1 [L]
-  RewriteCond %{DOCUMENT_ROOT}/public/downloads/$1 -f
-  RewriteRule ^downloads/(.*)$ public/downloads/$1 [L]
-
-  # 3. Normalize accented charm URLs to clean ASCII files
+  # Normalize unicode accented charm URLs to standard clean ASCII files
   RewriteRule ^charms/Nazar.*Boncu.*\.svg$ charms/Nazar\ Boncugu.svg [NC]
   RewriteRule ^charms/Avengers/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC]
   RewriteRule ^charms/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC]
   RewriteRule ^charms/P.*nchang.*Ji.*\.svg$ charms/panchang-jie.svg [NC]
 
-  # 4. Compiled Application Bundles (JS & CSS in dist/Assets/)
-  # Handles both root /Assets/ and nested /route/Assets/
-  RewriteCond %{DOCUMENT_ROOT}/dist/Assets/$1 -f
-  RewriteRule ^(?:.*/)?[Aa]ssets/(.*)$ dist/Assets/$1 [L]
-
-  # 5. Static Asset Directories (charms, ropes, connectors, mediapipe, api in public/)
-  # Handles both root /charms/ and nested /route/charms/
-  RewriteCond %{DOCUMENT_ROOT}/public/charms/$1 -f
-  RewriteRule ^(?:.*/)?charms/(.*)$ public/charms/$1 [L]
-
-  RewriteCond %{DOCUMENT_ROOT}/public/ropes/$1 -f
-  RewriteRule ^(?:.*/)?ropes/(.*)$ public/ropes/$1 [L]
-
-  RewriteCond %{DOCUMENT_ROOT}/public/connectors/$1 -f
-  RewriteRule ^(?:.*/)?connectors/(.*)$ public/connectors/$1 [L]
-
-  RewriteCond %{DOCUMENT_ROOT}/public/mediapipe/$1 -f
-  RewriteRule ^(?:.*/)?mediapipe/(.*)$ public/mediapipe/$1 [L]
-
-  RewriteCond %{DOCUMENT_ROOT}/public/api/$1 -f
-  RewriteRule ^(?:.*/)?api/(.*)$ public/api/$1 [L]
-
-  # 6. Common Root Static Assets (favicon, robots, sitemap, icons in public/)
-  RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
-  RewriteRule ^(favicon\.(?:ico|png|svg)|app-icon\.png|robots\.txt|sitemap\.xml|creator-vinodkumar-jain\.jpg|CreatorUPIQR\.(?:png|svg))$ public/$1 [L]
-
-  # 7. Homepage & SPA Routes: serve dist/index.html
-  RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
-  RewriteRule ^$ dist/index.html [L]
-
-  RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
+  # Route charms, ropes, connectors, mediapipe, api to public/
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . dist/index.html [L]
+  RewriteCond %{REQUEST_URI} ^/charms/
+  RewriteRule ^charms/(.*)$ public/charms/$1 [NC,L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} ^/ropes/
+  RewriteRule ^ropes/(.*)$ public/ropes/$1 [NC,L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} ^/connectors/
+  RewriteRule ^connectors/(.*)$ public/connectors/$1 [NC,L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} ^/mediapipe/
+  RewriteRule ^mediapipe/(.*)$ public/mediapipe/$1 [NC,L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} ^/api/
+  RewriteRule ^api/(.*)$ public/api/$1 [NC,L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} ^/downloads/
+  RewriteRule ^downloads/(.*)$ public/downloads/$1 [NC,L]
+
+  # Serve existing files and directories directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Route all other URLs to index.html for React SPA
+  RewriteRule ^ index.html [L]
 </IfModule>
 
 # MIME Types for WebAssembly, JSON, Vector and 3D Assets
@@ -68,7 +61,7 @@
   AddEncoding gzip .svgz
 </IfModule>
 
-# Caching Rules: Instant HTML refreshes, cached static assets
+# Enable Browser Caching
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresDefault "access plus 1 month"
