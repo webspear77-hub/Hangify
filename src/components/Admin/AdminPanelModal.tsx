@@ -9,6 +9,7 @@ import {
   Trash2,
   Download,
   Users,
+  User,
   Eye,
   EyeOff,
   TrendingUp,
@@ -23,10 +24,16 @@ import {
   Tag,
   DollarSign,
   AlertCircle,
+  Award,
+  Image as ImageIcon,
+  Camera,
+  CheckCircle2,
 } from 'lucide-react';
 import { sound } from '../../utils/sound';
 import { dynamicCatalog, DynamicCategory, DynamicCharm, CATALOG_UPDATE_EVENT } from '../../utils/dynamicCatalog';
 import { getLocalStats } from '../../utils/analytics';
+import { useCreatorProfile, CreatorProfile, DEFAULT_CREATOR_PROFILE } from '../../utils/creatorProfile';
+import { getAssetUrl } from '../../utils/assetUrl';
 
 interface AdminPanelModalProps {
   isOpen: boolean;
@@ -44,7 +51,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Tabs
-  const [activeTab, setActiveTab] = useState<'analytics' | 'charms' | 'categories' | 'settings'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'charms' | 'categories' | 'creator' | 'settings'>('analytics');
+
+  // Creator & Founder Profile
+  const {
+    profile: liveCreatorProfile,
+    updateProfile: updateCreatorProfile,
+    resetProfile: resetCreatorProfile,
+    isLoading: isCreatorLoading,
+  } = useCreatorProfile();
+  const [creatorForm, setCreatorForm] = useState<CreatorProfile>(liveCreatorProfile);
+  const [creatorMsg, setCreatorMsg] = useState<{ type: 'success' | 'error' | ''; text: string }>({ type: '', text: '' });
+  const [isUploadingCreatorPhoto, setIsUploadingCreatorPhoto] = useState(false);
+  const [creatorDirectUrl, setCreatorDirectUrl] = useState('');
 
   // Analytics data
   const [stats, setStats] = useState<any>(null);
@@ -395,6 +414,107 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
     }
   };
 
+  // Sync creator form when live profile updates
+  useEffect(() => {
+    setCreatorForm(liveCreatorProfile);
+  }, [liveCreatorProfile]);
+
+  // Handle Creator Photo Upload from Device
+  const handleCreatorPhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setCreatorMsg({ type: 'error', text: 'Please select a valid image file (JPG, PNG, WebP, SVG).' });
+      return;
+    }
+
+    setIsUploadingCreatorPhoto(true);
+    setCreatorMsg({ type: '', text: '' });
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const fallbackLocalRead = (imgFile: File) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const result = event.target?.result as string;
+        sound.playChime();
+        setCreatorForm((prev) => ({ ...prev, photoUrl: result, avatarUrl: result }));
+        setCreatorMsg({
+          type: 'success',
+          text: 'Photo selected from your device! Click "Save Changes" below to publish it live.',
+        });
+        setIsUploadingCreatorPhoto(false);
+      };
+      reader.onerror = () => {
+        setCreatorMsg({ type: 'error', text: 'Failed to read image from device.' });
+        setIsUploadingCreatorPhoto(false);
+      };
+      reader.readAsDataURL(imgFile);
+    };
+
+    fetch('/api/upload.php', {
+      method: 'POST',
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      body: formData,
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.url) {
+          sound.playChime();
+          setCreatorForm((prev) => ({ ...prev, photoUrl: data.url, avatarUrl: data.url }));
+          setCreatorMsg({
+            type: 'success',
+            text: 'Image uploaded to server successfully! Click "Save Changes" below to publish it live.',
+          });
+          setIsUploadingCreatorPhoto(false);
+        } else {
+          fallbackLocalRead(file);
+        }
+      })
+      .catch(() => {
+        fallbackLocalRead(file);
+      });
+  };
+
+  const handleApplyCreatorDirectUrl = () => {
+    if (!creatorDirectUrl.trim()) return;
+    sound.playClick();
+    setCreatorForm((prev) => ({ ...prev, photoUrl: creatorDirectUrl.trim(), avatarUrl: creatorDirectUrl.trim() }));
+    setCreatorMsg({ type: 'success', text: 'Image URL applied to preview! Click "Save Changes" below to publish.' });
+  };
+
+  // Save Creator Profile
+  const handleSaveCreatorProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreatorMsg({ type: '', text: '' });
+    try {
+      await updateCreatorProfile(creatorForm, authToken);
+      sound.playChime();
+      setCreatorMsg({
+        type: 'success',
+        text: 'Creator & Founder profile saved successfully! The website has been updated live.',
+      });
+    } catch (err: any) {
+      sound.playClick();
+      setCreatorMsg({ type: 'error', text: err?.message || 'Failed to save creator profile.' });
+    }
+  };
+
+  // Reset Creator Profile
+  const handleResetCreatorProfile = async () => {
+    if (!window.confirm('Reset Creator & Founder photo and info back to the original default?')) return;
+    try {
+      const def = await resetCreatorProfile(authToken);
+      setCreatorForm(def);
+      setCreatorDirectUrl('');
+      sound.playChime();
+      setCreatorMsg({ type: 'success', text: 'Reset to original default photo & biography.' });
+    } catch {
+      setCreatorMsg({ type: 'error', text: 'Failed to reset creator profile.' });
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -577,6 +697,21 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
               >
                 <FolderPlus className="w-4 h-4" />
                 <span>Categories</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  setActiveTab('creator');
+                }}
+                className={`flex-1 md:flex-none flex items-center gap-2.5 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-left ${
+                  activeTab === 'creator'
+                    ? 'bg-[#90B800] text-black shadow-lg shadow-[#90B800]/20'
+                    : 'text-neutral-300 hover:bg-white/5'
+                }`}
+              >
+                <Award className="w-4 h-4" />
+                <span>Creator & Founder</span>
               </button>
 
               <button
@@ -965,6 +1100,289 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                         </div>
                       );
                     })}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB: CREATOR & FOUNDER PROFILE */}
+              {activeTab === 'creator' && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-black text-white flex items-center gap-2">
+                        <Award className="w-5 h-5 text-[#E1E100]" />
+                        Creator & Founder Profile
+                      </h2>
+                      <p className="text-xs text-neutral-400">
+                        Upload custom portrait photo from your device, edit biography, and customize the website's Founder section.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleResetCreatorProfile}
+                        className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white text-xs font-semibold border border-white/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Reset Default
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Feedback Message */}
+                  {creatorMsg.text && (
+                    <div
+                      className={`p-3.5 rounded-2xl text-xs flex items-center gap-2.5 ${
+                        creatorMsg.type === 'success'
+                          ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                          : 'bg-red-500/15 border border-red-500/30 text-red-300'
+                      }`}
+                    >
+                      {creatorMsg.type === 'success' ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+                      )}
+                      <span>{creatorMsg.text}</span>
+                    </div>
+                  )}
+
+                  {/* 2-Column Responsive Editor */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    {/* LEFT: Live 3D-styled Card Preview */}
+                    <div className="lg:col-span-5 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-400">
+                          Live Homepage Preview
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#90B800]/20 text-[#B2DC10] border border-[#90B800]/30">
+                          Real-time
+                        </span>
+                      </div>
+
+                      {/* Card Frame */}
+                      <div className="relative rounded-[28px] overflow-hidden border border-white/15 bg-gradient-to-b from-neutral-900 to-black shadow-2xl">
+                        {/* Portrait Image */}
+                        <div className="relative aspect-[4/5] w-full overflow-hidden bg-neutral-950">
+                          <img
+                            src={getAssetUrl(creatorForm.photoUrl) || '/creator-vinodkumar-jain.jpg'}
+                            alt={creatorForm.name}
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = '/creator-vinodkumar-jain.jpg';
+                            }}
+                            className="w-full h-full object-cover object-top"
+                          />
+
+                          {/* Edge Vignette */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30 pointer-events-none" />
+
+                          {/* Top-Left Status Badge */}
+                          <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 border border-white/20 backdrop-blur-md shadow-md">
+                            <Award size={12} className="text-[#E1E100]" />
+                            <span className="text-[11px] font-semibold text-white tracking-wide">
+                              Creator & Founder
+                            </span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#90B800]" />
+                          </div>
+
+                          {/* Top-Right Badge */}
+                          <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md shadow-md">
+                            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                            <span className="text-[10px] font-medium text-cyan-200 truncate max-w-[120px]">
+                              {creatorForm.badge}
+                            </span>
+                          </div>
+
+                          {/* Bottom Card Identity */}
+                          <div className="absolute bottom-4 left-4 right-4 p-4 rounded-xl bg-black/80 border border-white/15 backdrop-blur-md">
+                            <div className="flex items-center gap-1.5">
+                              <h4 className="text-base font-bold text-white tracking-tight truncate">
+                                {creatorForm.name}
+                              </h4>
+                              <CheckCircle2 size={15} className="text-[#90B800] shrink-0" />
+                            </div>
+                            <p className="text-[11px] text-[#B2DC10] font-semibold truncate mt-0.5">
+                              {creatorForm.title}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Small Avatar Quote Preview */}
+                      <div className="p-3.5 rounded-2xl bg-[#141C0C] border border-[#90B800]/20 flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full overflow-hidden border border-[#90B800] bg-neutral-900 shrink-0">
+                          <img
+                            src={getAssetUrl(creatorForm.photoUrl) || '/creator-vinodkumar-jain.jpg'}
+                            alt={creatorForm.name}
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src = '/creator-vinodkumar-jain.jpg';
+                            }}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="overflow-hidden">
+                          <div className="text-xs font-bold text-white truncate">{creatorForm.name}</div>
+                          <div className="text-[10px] text-neutral-400 truncate italic">“{creatorForm.quote}”</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* RIGHT: Photo Upload & Form Controls */}
+                    <div className="lg:col-span-7 space-y-5">
+                      {/* Photo Upload Card */}
+                      <div className="p-5 rounded-2xl bg-[#141C0C] border border-[#90B800]/30 space-y-4">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <Camera className="w-4 h-4 text-[#90B800]" />
+                            Founder Photo (Upload from Device)
+                          </label>
+                          {creatorForm.photoUrl !== '/creator-vinodkumar-jain.jpg' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCreatorForm((prev) => ({
+                                  ...prev,
+                                  photoUrl: '/creator-vinodkumar-jain.jpg',
+                                  avatarUrl: '/creator-vinodkumar-jain.jpg',
+                                }));
+                                sound.playClick();
+                              }}
+                              className="text-[11px] text-neutral-400 hover:text-white underline cursor-pointer"
+                            >
+                              Use default photo
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Dropzone Upload Button */}
+                        <div className="relative border-2 border-dashed border-[#90B800]/40 hover:border-[#90B800] rounded-2xl p-6 transition-colors bg-black/30 text-center group cursor-pointer">
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                            onChange={handleCreatorPhotoSelect}
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                            disabled={isUploadingCreatorPhoto}
+                          />
+
+                          <div className="flex flex-col items-center justify-center space-y-2 pointer-events-none">
+                            <div className="w-12 h-12 rounded-2xl bg-[#90B800]/20 border border-[#90B800]/40 flex items-center justify-center text-[#E1E100] group-hover:scale-110 transition-transform">
+                              {isUploadingCreatorPhoto ? (
+                                <RefreshCw className="w-6 h-6 animate-spin text-[#90B800]" />
+                              ) : (
+                                <Upload className="w-6 h-6 text-[#90B800]" />
+                              )}
+                            </div>
+                            <div className="text-sm font-bold text-white">
+                              {isUploadingCreatorPhoto ? 'Reading photo...' : 'Click to Upload from Device'}
+                            </div>
+                            <p className="text-[11px] text-neutral-400">
+                              JPG, PNG, WebP or SVG • Max 10MB • Automatically crops & adapts
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Or Direct URL Input */}
+                        <div className="pt-2 border-t border-white/5 space-y-2">
+                          <label className="text-[11px] font-semibold text-neutral-400">
+                            Or paste image URL (hosted externally / on server):
+                          </label>
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              placeholder="https://... or /uploads/my-photo.jpg"
+                              value={creatorDirectUrl}
+                              onChange={(e) => setCreatorDirectUrl(e.target.value)}
+                              className="flex-1 px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800]"
+                            />
+                            <button
+                              type="button"
+                              onClick={handleApplyCreatorDirectUrl}
+                              className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                            >
+                              Apply URL
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Founder Info Form */}
+                      <form onSubmit={handleSaveCreatorProfile} className="space-y-4">
+                        <div className="p-5 rounded-2xl bg-[#141C0C] border border-[#90B800]/20 space-y-4">
+                          <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <User className="w-4 h-4 text-[#90B800]" />
+                            Founder Information & Biography
+                          </h3>
+
+                          <div>
+                            <label className="block text-xs font-bold text-neutral-300 mb-1">
+                              Creator / Founder Full Name *
+                            </label>
+                            <input
+                              type="text"
+                              value={creatorForm.name}
+                              onChange={(e) => setCreatorForm({ ...creatorForm, name: e.target.value })}
+                              placeholder="e.g. Mr. Vinodkumar Jain"
+                              required
+                              className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-neutral-300 mb-1">
+                              Title & Designation *
+                            </label>
+                            <input
+                              type="text"
+                              value={creatorForm.title}
+                              onChange={(e) => setCreatorForm({ ...creatorForm, title: e.target.value })}
+                              placeholder="e.g. Founder & Visionary Creator • Hangify™"
+                              required
+                              className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-neutral-300 mb-1">
+                              Status / Engine Badge
+                            </label>
+                            <input
+                              type="text"
+                              value={creatorForm.badge}
+                              onChange={(e) => setCreatorForm({ ...creatorForm, badge: e.target.value })}
+                              placeholder="e.g. Hangify Physics Core"
+                              className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-neutral-300 mb-1">
+                              Founder's Message / Quote *
+                            </label>
+                            <textarea
+                              rows={4}
+                              value={creatorForm.quote}
+                              onChange={(e) => setCreatorForm({ ...creatorForm, quote: e.target.value })}
+                              placeholder="Founder philosophy or message shown on the website..."
+                              required
+                              className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800] resize-none"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Save Button */}
+                        <div className="flex items-center gap-3 pt-2">
+                          <button
+                            type="submit"
+                            disabled={isCreatorLoading || isUploadingCreatorPhoto}
+                            className="flex-1 py-3 px-6 rounded-2xl bg-gradient-to-r from-[#90B800] to-[#B2DC10] text-black font-black text-sm tracking-wide hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-[#90B800]/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>Save Profile & Publish Live</span>
+                          </button>
+                        </div>
+                      </form>
+                    </div>
                   </div>
                 </div>
               )}

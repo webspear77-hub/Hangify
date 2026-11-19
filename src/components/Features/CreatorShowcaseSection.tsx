@@ -1,12 +1,15 @@
 import React, { useState, useRef } from 'react';
 import { Sparkles, Shield, Cpu, Heart, Award, ArrowUpRight, CheckCircle2, Quote } from 'lucide-react';
 import { sound } from '../../utils/sound';
+import { useCreatorProfile } from '../../utils/creatorProfile';
+import { getAssetUrl } from '../../utils/assetUrl';
 
 interface CreatorShowcaseSectionProps {
   onOpenDemo?: () => void;
 }
 
 export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ onOpenDemo }) => {
+  const { profile, resolvedPhotoUrl } = useCreatorProfile();
   const cardRef = useRef<HTMLDivElement>(null);
   const [rotate, setRotate] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
@@ -95,7 +98,7 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight max-w-4xl">
             Created by{' '}
             <span className="bg-gradient-to-r from-white via-[#E1E100] to-[#90B800] bg-clip-text text-transparent">
-              Mr. Vinodkumar Jain
+              {profile.name}
             </span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-neutral-400 font-medium max-w-2xl">
@@ -130,8 +133,11 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                 {/* Portrait Image */}
                 <div className="relative aspect-[4/5] sm:aspect-[16/14] lg:aspect-[4/5] w-full overflow-hidden bg-neutral-950">
                   <img
-                    src="/creator-vinodkumar-jain.jpg"
-                    alt="Mr. Vinodkumar Jain - Founder & Creator of Hangify"
+                    src={resolvedPhotoUrl || '/creator-vinodkumar-jain.jpg'}
+                    alt={`${profile.name} - ${profile.title}`}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = '/creator-vinodkumar-jain.jpg';
+                    }}
                     className="w-full h-full object-cover object-top transition-transform duration-700 ease-out"
                     style={{
                       transform: isHovered ? 'scale(1.04)' : 'scale(1.0)',
@@ -170,7 +176,7 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                   >
                     <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
                     <span className="text-[11px] font-medium text-cyan-200">
-                      Hangify Physics Core
+                      {profile.badge}
                     </span>
                   </div>
 
@@ -183,12 +189,12 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                            Mr. Vinodkumar Jain
+                            {profile.name}
                           </h3>
                           <CheckCircle2 size={18} className="text-[#90B800] fill-[#90B800]/20 flex-shrink-0" />
                         </div>
                         <p className="text-xs sm:text-sm text-[#B2DC10] font-semibold mt-0.5">
-                          Founder & Visionary Creator • Hangify™
+                          {profile.title}
                         </p>
                       </div>
 
@@ -267,19 +273,22 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                   A Word from the Creator
                 </div>
                 <p className="text-lg sm:text-xl text-neutral-200 font-medium leading-relaxed italic">
-                  “Modern desktop interfaces became static, flat rectangles. I wanted to bring tactile physics, living swing motion, and emotional warmth back to your screen. Hangify was built to be cherished every single day.”
+                  {profile.quote}
                 </p>
                 <div className="pt-2 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full overflow-hidden border border-[#90B800]">
+                  <div className="w-10 h-10 rounded-full overflow-hidden border border-[#90B800] bg-neutral-900 flex-shrink-0">
                     <img
-                      src="/creator-vinodkumar-jain.jpg"
-                      alt="Vinodkumar Jain"
+                      src={resolvedPhotoUrl || '/creator-vinodkumar-jain.jpg'}
+                      alt={profile.name}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = '/creator-vinodkumar-jain.jpg';
+                      }}
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-white">Mr. Vinodkumar Jain</div>
-                    <div className="text-xs text-neutral-400">Founder & Lead Creator, Hangify</div>
+                    <div className="text-sm font-bold text-white">{profile.name}</div>
+                    <div className="text-xs text-neutral-400">{profile.title}</div>
                   </div>
                 </div>
               </div>
