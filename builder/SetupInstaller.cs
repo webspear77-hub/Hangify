@@ -199,6 +199,35 @@ namespace OrbitKeeps.Installer
                 string startMenuLnk = Path.Combine(startMenu, "Hangify.lnk");
                 CreateShortcut(startMenuLnk, appExe, destDir, "HANGIFY™ Desktop Companion");
 
+                // Step 4.2: Register Windows Startup (Startup folder + Registry Run keys)
+                try
+                {
+                    string startupDir = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
+                    if (Directory.Exists(startupDir))
+                    {
+                        string startupLnk = Path.Combine(startupDir, "Hangify.lnk");
+                        CreateShortcut(startupLnk, appExe, destDir, "HANGIFY Desktop Auto-Start", "--hidden --startup");
+
+                        string vbsPath = Path.Combine(startupDir, "HangifyStartup.vbs");
+                        string vbsContent = "Set WshShell = CreateObject(\"WScript.Shell\")\r\nWshShell.Run \"\"\"" + appExe + "\"\" --hidden --startup\", 0, False\r\n";
+                        File.WriteAllText(vbsPath, vbsContent);
+                    }
+                }
+                catch { }
+
+                try
+                {
+                    using (Microsoft.Win32.RegistryKey runKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
+                    {
+                        if (runKey != null)
+                        {
+                            runKey.SetValue("HANGIFY", "\"" + appExe + "\" --hidden --startup");
+                            runKey.SetValue("OrbitKeeps", "\"" + appExe + "\" --hidden --startup");
+                        }
+                    }
+                }
+                catch { }
+
                 // Step 4.5: Register in Windows Add/Remove Programs (Control Panel)
                 try
                 {
@@ -211,7 +240,7 @@ namespace OrbitKeeps.Installer
                             key.SetValue("Publisher", "Hangify");
                             key.SetValue("InstallLocation", destDir);
                             key.SetValue("DisplayIcon", appExe);
-                            key.SetValue("UninstallString", "cmd /c taskkill /F /IM OrbitKeeps.exe >nul 2>&1 & rmdir /S /Q \"" + destDir + "\" & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OrbitKeeps\" /f");
+                            key.SetValue("UninstallString", "cmd /c taskkill /F /IM OrbitKeeps.exe >nul 2>&1 & del /f \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Hangify.lnk\" >nul 2>&1 & del /f \"%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\HangifyStartup.vbs\" >nul 2>&1 & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"HANGIFY\" /f >nul 2>&1 & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\" /v \"OrbitKeeps\" /f >nul 2>&1 & rmdir /S /Q \"" + destDir + "\" & reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OrbitKeeps\" /f");
                             key.SetValue("NoModify", 1, Microsoft.Win32.RegistryValueKind.DWord);
                             key.SetValue("NoRepair", 1, Microsoft.Win32.RegistryValueKind.DWord);
                             key.SetValue("EstimatedSize", 180000, Microsoft.Win32.RegistryValueKind.DWord);
@@ -247,7 +276,7 @@ namespace OrbitKeeps.Installer
             }
         }
 
-        private void CreateShortcut(string linkPath, string targetPath, string workingDir, string description)
+        private void CreateShortcut(string linkPath, string targetPath, string workingDir, string description, string arguments = "")
         {
             try
             {
@@ -259,6 +288,10 @@ namespace OrbitKeeps.Installer
                 shortcutType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { targetPath });
                 shortcutType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { workingDir });
                 shortcutType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { description });
+                if (!string.IsNullOrEmpty(arguments))
+                {
+                    shortcutType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { arguments });
+                }
                 shortcutType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
             }
             catch { }

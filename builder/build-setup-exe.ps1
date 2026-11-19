@@ -28,14 +28,20 @@ $cscArgs = @(
     "/target:winexe",
     "/platform:x64",
     "/optimize+",
-    "/win32icon:$iconPath",
     "/r:System.Windows.Forms.dll",
     "/r:System.Drawing.dll",
     "/r:System.IO.Compression.dll",
     "/r:System.IO.Compression.FileSystem.dll",
-    "/out:$stubExe",
-    $stubCs
+    "/out:$stubExe"
 )
+if (Test-Path $iconPath) {
+    $bytes = [System.IO.File]::ReadAllBytes($iconPath)
+    # Check for valid ICO header (00 00 01 00)
+    if ($bytes.Length -gt 4 -and $bytes[0] -eq 0 -and $bytes[1] -eq 0 -and $bytes[2] -eq 1 -and $bytes[3] -eq 0) {
+        $cscArgs += "/win32icon:$iconPath"
+    }
+}
+$cscArgs += $stubCs
 
 & $csc $cscArgs
 if ($LASTEXITCODE -ne 0) {

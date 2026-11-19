@@ -136,8 +136,9 @@ function registerStartupHelper(enable = true) {
     // 2. Direct Windows Registry Run Key (HKCU\Software\Microsoft\Windows\CurrentVersion\Run)
     // Guarantees execution upon Windows user login / system power on
     try {
-      const regCmd = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /t REG_SZ /d "\\"${exePath}\\" --hidden --startup" /f`;
-      exec(regCmd, (err) => {
+      const regCmd1 = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /t REG_SZ /d "\\"${exePath}\\" --hidden --startup" /f`;
+      const regCmd2 = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "OrbitKeeps" /t REG_SZ /d "\\"${exePath}\\" --hidden --startup" /f`;
+      exec(`${regCmd1} & ${regCmd2}`, (err) => {
         if (err) console.warn('Registry Run key registration note:', err.message);
       });
     } catch (err) {
@@ -161,7 +162,7 @@ function registerStartupHelper(enable = true) {
     } catch {}
 
     try {
-      const regDelCmd = `reg delete "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /f`;
+      const regDelCmd = `reg delete "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /f & reg delete "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "OrbitKeeps" /f`;
       exec(regDelCmd, () => {});
     } catch {}
 
@@ -170,6 +171,10 @@ function registerStartupHelper(enable = true) {
       const vbsPath = path.join(startupDir, 'HangifyStartup.vbs');
       if (fs.existsSync(vbsPath)) {
         fs.unlinkSync(vbsPath);
+      }
+      const lnkPath = path.join(startupDir, 'Hangify.lnk');
+      if (fs.existsSync(lnkPath)) {
+        fs.unlinkSync(lnkPath);
       }
     } catch {}
   }
