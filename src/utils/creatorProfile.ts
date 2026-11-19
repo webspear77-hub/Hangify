@@ -1,6 +1,27 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getAssetUrl } from './assetUrl';
 
+export type SocialPlatform =
+  | 'instagram'
+  | 'linkedin'
+  | 'github'
+  | 'x'
+  | 'youtube'
+  | 'discord'
+  | 'telegram'
+  | 'website'
+  | 'email'
+  | 'custom';
+
+export interface SocialLink {
+  id: string;
+  platform: SocialPlatform;
+  label: string;
+  url: string;
+  customIcon?: string;
+  enabled: boolean;
+}
+
 export interface CreatorProfile {
   name: string;
   title: string;
@@ -8,8 +29,33 @@ export interface CreatorProfile {
   badge: string;
   photoUrl: string;
   avatarUrl?: string;
+  socialLinks: SocialLink[];
   updatedAt?: number;
 }
+
+export const DEFAULT_SOCIAL_LINKS: SocialLink[] = [
+  {
+    id: 'social_instagram',
+    platform: 'instagram',
+    label: 'Instagram',
+    url: 'https://instagram.com',
+    enabled: true,
+  },
+  {
+    id: 'social_linkedin',
+    platform: 'linkedin',
+    label: 'LinkedIn',
+    url: 'https://linkedin.com',
+    enabled: true,
+  },
+  {
+    id: 'social_github',
+    platform: 'github',
+    label: 'GitHub',
+    url: 'https://github.com/webspear77-hub/Hangify',
+    enabled: true,
+  },
+];
 
 export const DEFAULT_CREATOR_PROFILE: CreatorProfile = {
   name: 'Mr. Vinodkumar Jain',
@@ -19,6 +65,7 @@ export const DEFAULT_CREATOR_PROFILE: CreatorProfile = {
   badge: 'Hangify Physics Core',
   photoUrl: '/creator-vinodkumar-jain.jpg',
   avatarUrl: '/creator-vinodkumar-jain.jpg',
+  socialLinks: DEFAULT_SOCIAL_LINKS,
   updatedAt: Date.now(),
 };
 
@@ -34,12 +81,18 @@ export function getStoredCreatorProfile(): CreatorProfile {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const socialLinks = Array.isArray(parsed.socialLinks)
+        ? parsed.socialLinks
+        : Array.isArray(parsed.social_links)
+        ? parsed.social_links
+        : DEFAULT_SOCIAL_LINKS;
+
       return {
         ...DEFAULT_CREATOR_PROFILE,
         ...parsed,
-        // Ensure photoUrl is valid non-empty string
         photoUrl: parsed.photoUrl || parsed.photo_url || DEFAULT_CREATOR_PROFILE.photoUrl,
         avatarUrl: parsed.avatarUrl || parsed.avatar_url || parsed.photoUrl || DEFAULT_CREATOR_PROFILE.photoUrl,
+        socialLinks: socialLinks.length > 0 ? socialLinks : DEFAULT_SOCIAL_LINKS,
       };
     }
   } catch {
@@ -59,6 +112,7 @@ export async function saveCreatorProfile(
   const next: CreatorProfile = {
     ...current,
     ...updated,
+    socialLinks: updated.socialLinks || current.socialLinks || DEFAULT_SOCIAL_LINKS,
     updatedAt: Date.now(),
   };
 
@@ -88,19 +142,28 @@ export async function saveCreatorProfile(
         badge: next.badge,
         photo_url: next.photoUrl,
         avatar_url: next.avatarUrl || next.photoUrl,
+        social_links: next.socialLinks,
       }),
     });
     if (res.ok) {
       const data = await res.json();
       if (data.success && data.creator) {
+        const c = data.creator;
+        const serverLinks = Array.isArray(c.social_links)
+          ? c.social_links
+          : Array.isArray(c.socialLinks)
+          ? c.socialLinks
+          : next.socialLinks;
+
         const serverProfile: CreatorProfile = {
-          name: data.creator.name,
-          title: data.creator.title,
-          quote: data.creator.quote,
-          badge: data.creator.badge,
-          photoUrl: data.creator.photo_url,
-          avatarUrl: data.creator.avatar_url || data.creator.photo_url,
-          updatedAt: data.creator.updated_at,
+          name: c.name,
+          title: c.title,
+          quote: c.quote,
+          badge: c.badge,
+          photoUrl: c.photo_url || c.photoUrl,
+          avatarUrl: c.avatar_url || c.avatarUrl || c.photo_url,
+          socialLinks: serverLinks,
+          updatedAt: c.updated_at,
         };
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(serverProfile));
@@ -140,14 +203,22 @@ export function useCreatorProfile() {
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.creator && isMounted) {
+            const c = data.creator;
+            const serverLinks = Array.isArray(c.social_links)
+              ? c.social_links
+              : Array.isArray(c.socialLinks)
+              ? c.socialLinks
+              : DEFAULT_SOCIAL_LINKS;
+
             const serverProfile: CreatorProfile = {
-              name: data.creator.name,
-              title: data.creator.title,
-              quote: data.creator.quote,
-              badge: data.creator.badge,
-              photoUrl: data.creator.photo_url,
-              avatarUrl: data.creator.avatar_url || data.creator.photo_url,
-              updatedAt: data.creator.updated_at,
+              name: c.name,
+              title: c.title,
+              quote: c.quote,
+              badge: c.badge,
+              photoUrl: c.photo_url || c.photoUrl,
+              avatarUrl: c.avatar_url || c.avatarUrl || c.photo_url,
+              socialLinks: serverLinks,
+              updatedAt: c.updated_at,
             };
             setProfile(serverProfile);
             try {

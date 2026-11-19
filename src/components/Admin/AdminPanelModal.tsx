@@ -28,12 +28,36 @@ import {
   Image as ImageIcon,
   Camera,
   CheckCircle2,
+  Share2,
+  Globe,
+  Mail,
+  Send,
 } from 'lucide-react';
 import { sound } from '../../utils/sound';
 import { dynamicCatalog, DynamicCategory, DynamicCharm, CATALOG_UPDATE_EVENT } from '../../utils/dynamicCatalog';
 import { getLocalStats } from '../../utils/analytics';
-import { useCreatorProfile, CreatorProfile, DEFAULT_CREATOR_PROFILE } from '../../utils/creatorProfile';
+import {
+  useCreatorProfile,
+  CreatorProfile,
+  DEFAULT_CREATOR_PROFILE,
+  SocialLink,
+  SocialPlatform,
+  DEFAULT_SOCIAL_LINKS,
+} from '../../utils/creatorProfile';
 import { getAssetUrl } from '../../utils/assetUrl';
+
+const AVAILABLE_PLATFORMS: { value: SocialPlatform; label: string; placeholder: string }[] = [
+  { value: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/your_handle' },
+  { value: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/your_profile' },
+  { value: 'github', label: 'GitHub', placeholder: 'https://github.com/your_username' },
+  { value: 'x', label: 'X (formerly Twitter)', placeholder: 'https://x.com/your_handle' },
+  { value: 'youtube', label: 'YouTube', placeholder: 'https://youtube.com/@channel' },
+  { value: 'discord', label: 'Discord Server / Profile', placeholder: 'https://discord.gg/your_invite' },
+  { value: 'telegram', label: 'Telegram', placeholder: 'https://t.me/your_username' },
+  { value: 'website', label: 'Website / Portfolio', placeholder: 'https://yourportfolio.com' },
+  { value: 'email', label: 'Email Address', placeholder: 'mailto:contact@domain.com' },
+  { value: 'custom', label: 'Custom Social Link', placeholder: 'https://...' },
+];
 
 interface AdminPanelModalProps {
   isOpen: boolean;
@@ -64,6 +88,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
   const [creatorMsg, setCreatorMsg] = useState<{ type: 'success' | 'error' | ''; text: string }>({ type: '', text: '' });
   const [isUploadingCreatorPhoto, setIsUploadingCreatorPhoto] = useState(false);
   const [creatorDirectUrl, setCreatorDirectUrl] = useState('');
+  const [isAddSocialOpen, setIsAddSocialOpen] = useState(false);
+  const [newSocialPlatform, setNewSocialPlatform] = useState<SocialPlatform>('instagram');
+  const [newSocialLabel, setNewSocialLabel] = useState('');
+  const [newSocialUrl, setNewSocialUrl] = useState('');
 
   // Analytics data
   const [stats, setStats] = useState<any>(null);
@@ -512,6 +540,141 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
       setCreatorMsg({ type: 'success', text: 'Reset to original default photo & biography.' });
     } catch {
       setCreatorMsg({ type: 'error', text: 'Failed to reset creator profile.' });
+    }
+  };
+
+  // Social link management handlers
+  const handleUpdateSocialUrl = (id: string, url: string) => {
+    setCreatorForm((prev) => ({
+      ...prev,
+      socialLinks: (prev.socialLinks || DEFAULT_SOCIAL_LINKS).map((link) =>
+        link.id === id ? { ...link, url } : link
+      ),
+    }));
+  };
+
+  const handleToggleSocialEnabled = (id: string) => {
+    sound.playClick();
+    setCreatorForm((prev) => ({
+      ...prev,
+      socialLinks: (prev.socialLinks || DEFAULT_SOCIAL_LINKS).map((link) =>
+        link.id === id ? { ...link, enabled: !link.enabled } : link
+      ),
+    }));
+  };
+
+  const handleDeleteSocialLink = (id: string) => {
+    sound.playClick();
+    setCreatorForm((prev) => ({
+      ...prev,
+      socialLinks: (prev.socialLinks || DEFAULT_SOCIAL_LINKS).filter((link) => link.id !== id),
+    }));
+  };
+
+  const handleAddSocialLink = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!newSocialUrl.trim()) {
+      setCreatorMsg({ type: 'error', text: 'Please enter a valid URL for the social link.' });
+      return;
+    }
+    const label =
+      newSocialLabel.trim() ||
+      (newSocialPlatform.charAt(0).toUpperCase() + newSocialPlatform.slice(1));
+    const newLink: SocialLink = {
+      id: `social_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      platform: newSocialPlatform,
+      label,
+      url: newSocialUrl.trim(),
+      enabled: true,
+    };
+    sound.playChime();
+    setCreatorForm((prev) => ({
+      ...prev,
+      socialLinks: [...(prev.socialLinks || DEFAULT_SOCIAL_LINKS), newLink],
+    }));
+    setNewSocialUrl('');
+    setNewSocialLabel('');
+    setIsAddSocialOpen(false);
+    setCreatorMsg({
+      type: 'success',
+      text: `Added ${label} icon! Click "Save Profile & Publish Live" to publish it live to the website.`,
+    });
+  };
+
+  const handleRestoreDefaultSocials = () => {
+    sound.playClick();
+    setCreatorForm((prev) => ({
+      ...prev,
+      socialLinks: DEFAULT_SOCIAL_LINKS,
+    }));
+    setCreatorMsg({
+      type: 'success',
+      text: 'Restored default social media icons (Instagram, LinkedIn, GitHub).',
+    });
+  };
+
+  const renderPlatformBadge = (platform: SocialPlatform) => {
+    switch (platform) {
+      case 'instagram':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-pink-500/15 text-pink-400 border border-pink-500/30">
+            Instagram
+          </span>
+        );
+      case 'linkedin':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">
+            LinkedIn
+          </span>
+        );
+      case 'github':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-200/15 text-neutral-200 border border-white/20">
+            GitHub
+          </span>
+        );
+      case 'x':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-800 text-white border border-neutral-600">
+            X / Twitter
+          </span>
+        );
+      case 'youtube':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+            YouTube
+          </span>
+        );
+      case 'discord':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+            Discord
+          </span>
+        );
+      case 'telegram':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30">
+            Telegram
+          </span>
+        );
+      case 'website':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#90B800]/15 text-[#B2DC10] border border-[#90B800]/30">
+            Website
+          </span>
+        );
+      case 'email':
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            Email
+          </span>
+        );
+      default:
+        return (
+          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-700 text-neutral-300 border border-neutral-600">
+            Custom
+          </span>
+        );
     }
   };
 
@@ -1226,6 +1389,45 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                           <div className="text-[10px] text-neutral-400 truncate italic">“{creatorForm.quote}”</div>
                         </div>
                       </div>
+
+                      {/* Mini Live Social Icons Preview */}
+                      <div className="p-4 rounded-2xl bg-[#141C0C] border border-[#90B800]/20 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
+                            <Share2 className="w-3.5 h-3.5 text-[#90B800]" />
+                            Live Motion Icons Preview
+                          </span>
+                          <span className="text-[10px] font-semibold text-[#B2DC10] px-2 py-0.5 rounded-full bg-[#90B800]/15">
+                            {(creatorForm.socialLinks || DEFAULT_SOCIAL_LINKS).filter((l) => l.enabled && l.url).length} Active
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-neutral-400">
+                          Visitors will see these motion icons centered below the founder card:
+                        </p>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {(creatorForm.socialLinks || DEFAULT_SOCIAL_LINKS).map((link) => {
+                            const isLive = link.enabled && !!link.url;
+                            return (
+                              <div
+                                key={link.id}
+                                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 border transition-all ${
+                                  isLive
+                                    ? 'bg-black/60 border-[#90B800]/40 text-white shadow-sm'
+                                    : 'bg-black/20 border-white/5 text-neutral-500 opacity-50'
+                                }`}
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    isLive ? 'bg-[#90B800] animate-pulse' : 'bg-neutral-600'
+                                  }`}
+                                />
+                                <span>{link.label}</span>
+                                {isLive && <ExternalLink size={10} className="text-neutral-400" />}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
 
                     {/* RIGHT: Photo Upload & Form Controls */}
@@ -1367,6 +1569,218 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                               required
                               className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800] resize-none"
                             />
+                          </div>
+                        </div>
+
+                        {/* Social Media Links & Motion Icons Card */}
+                        <div className="p-5 rounded-2xl bg-[#141C0C] border border-[#90B800]/20 space-y-4">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/5">
+                            <div>
+                              <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <Share2 className="w-4 h-4 text-[#90B800]" />
+                                Social Media Links & Motion Icons
+                              </h3>
+                              <p className="text-[11px] text-neutral-400 mt-0.5">
+                                Motion icons shown below the founder section on the website. Add links for redirection or create new custom icons.
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setIsAddSocialOpen(!isAddSocialOpen);
+                                  sound.playClick();
+                                }}
+                                className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#90B800]/25 to-[#B2DC10]/25 hover:from-[#90B800]/40 hover:to-[#B2DC10]/40 text-[#E1E100] border border-[#90B800]/40 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>{isAddSocialOpen ? 'Close Form' : '+ Add Social Icon'}</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Add New Social Link Form */}
+                          {isAddSocialOpen && (
+                            <div className="p-4 rounded-2xl bg-black/50 border border-[#90B800]/40 space-y-3.5 animate-in fade-in slide-in-from-top-2 duration-200">
+                              <div className="text-xs font-bold text-white flex items-center justify-between">
+                                <span className="flex items-center gap-1.5">
+                                  <Sparkles className="w-3.5 h-3.5 text-[#E1E100]" />
+                                  Create & Configure New Social Media Icon
+                                </span>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                                    Platform / Brand *
+                                  </label>
+                                  <select
+                                    value={newSocialPlatform}
+                                    onChange={(e) => {
+                                      const plat = e.target.value as SocialPlatform;
+                                      setNewSocialPlatform(plat);
+                                      const found = AVAILABLE_PLATFORMS.find((p) => p.value === plat);
+                                      if (found) {
+                                        setNewSocialLabel(found.label);
+                                      }
+                                    }}
+                                    className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800]"
+                                  >
+                                    {AVAILABLE_PLATFORMS.map((p) => (
+                                      <option key={p.value} value={p.value}>
+                                        {p.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                                    Display Name / Label
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={newSocialLabel}
+                                    onChange={(e) => setNewSocialLabel(e.target.value)}
+                                    placeholder={
+                                      AVAILABLE_PLATFORMS.find((p) => p.value === newSocialPlatform)?.label ||
+                                      'e.g. Instagram'
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800]"
+                                  />
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                                  Destination Account URL * (Visitors redirect to this link on click)
+                                </label>
+                                <input
+                                  type="url"
+                                  value={newSocialUrl}
+                                  onChange={(e) => setNewSocialUrl(e.target.value)}
+                                  placeholder={
+                                    AVAILABLE_PLATFORMS.find((p) => p.value === newSocialPlatform)?.placeholder ||
+                                    'https://...'
+                                  }
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800]"
+                                />
+                              </div>
+
+                              <div className="flex items-center justify-end gap-2 pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setIsAddSocialOpen(false)}
+                                  className="px-3.5 py-1.5 rounded-xl text-neutral-400 hover:text-white text-xs font-semibold cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleAddSocialLink}
+                                  className="px-4 py-2 rounded-xl bg-[#90B800] text-black font-black text-xs hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                  <span>Add Icon to List</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Configured Social Media Links Roster */}
+                          <div className="space-y-2.5">
+                            {(!creatorForm.socialLinks || creatorForm.socialLinks.length === 0) ? (
+                              <div className="p-4 rounded-xl bg-black/20 border border-white/5 text-center text-xs text-neutral-400">
+                                No social links configured yet. Click "+ Add Social Icon" above to add Instagram, LinkedIn, GitHub, or custom links.
+                              </div>
+                            ) : (
+                              creatorForm.socialLinks.map((item) => (
+                                <div
+                                  key={item.id}
+                                  className={`p-3 sm:p-3.5 rounded-xl border transition-all ${
+                                    item.enabled
+                                      ? 'bg-black/40 border-white/10 hover:border-[#90B800]/40 shadow-sm'
+                                      : 'bg-black/15 border-white/5 opacity-60'
+                                  }`}
+                                >
+                                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+                                    {/* Platform Indicator */}
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      {renderPlatformBadge(item.platform)}
+                                      <span className="text-xs font-bold text-white truncate max-w-[110px]">
+                                        {item.label}
+                                      </span>
+                                    </div>
+
+                                    {/* Editable Account Link Input */}
+                                    <div className="flex-1 flex items-center gap-1.5 min-w-0">
+                                      <input
+                                        type="text"
+                                        value={item.url}
+                                        onChange={(e) => handleUpdateSocialUrl(item.id, e.target.value)}
+                                        placeholder="https://..."
+                                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0E1308] border border-neutral-700 text-white text-xs focus:outline-none focus:border-[#90B800] truncate"
+                                      />
+                                      {item.url && (
+                                        <a
+                                          href={item.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          title={`Test ${item.label} link in new tab`}
+                                          className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-400 hover:text-white transition-colors shrink-0"
+                                        >
+                                          <ExternalLink className="w-3.5 h-3.5" />
+                                        </a>
+                                      )}
+                                    </div>
+
+                                    {/* Visibility Toggle & Delete */}
+                                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleToggleSocialEnabled(item.id)}
+                                        title={item.enabled ? 'Click to hide this icon from the website' : 'Click to display this icon on the website'}
+                                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                                          item.enabled
+                                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                                            : 'bg-neutral-800 border-neutral-700 text-neutral-400'
+                                        }`}
+                                      >
+                                        <span
+                                          className={`w-1.5 h-1.5 rounded-full ${
+                                            item.enabled ? 'bg-emerald-400 animate-pulse' : 'bg-neutral-500'
+                                          }`}
+                                        />
+                                        <span>{item.enabled ? 'Visible' : 'Hidden'}</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteSocialLink(item.id)}
+                                        title={`Delete ${item.label} icon`}
+                                        className="p-1.5 rounded-lg hover:bg-red-500/20 text-neutral-500 hover:text-red-400 transition-colors cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+
+                          {/* Quick Restore Defaults */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/5">
+                            <span className="text-[11px] text-neutral-400">
+                              Links are updated live and sync with MySQL + JSON fallback.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleRestoreDefaultSocials}
+                              className="text-[11px] text-[#B2DC10] hover:text-[#E1E100] underline font-medium cursor-pointer shrink-0"
+                            >
+                              Reset to Default Socials (IG, LinkedIn, GitHub)
+                            </button>
                           </div>
                         </div>
 

@@ -3,6 +3,7 @@ import { Sparkles, Shield, Cpu, Heart, Award, ArrowUpRight, CheckCircle2, Quote 
 import { sound } from '../../utils/sound';
 import { useCreatorProfile } from '../../utils/creatorProfile';
 import { getAssetUrl } from '../../utils/assetUrl';
+import { CreatorSocialBar } from './CreatorSocialBar';
 
 interface CreatorShowcaseSectionProps {
   onOpenDemo?: () => void;
@@ -354,6 +355,9 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
           </div>
 
         </div>
+
+        {/* Centered Motion Social Media Hub */}
+        <CreatorSocialBar socialLinks={profile.socialLinks} />
 
       </div>
     </section>

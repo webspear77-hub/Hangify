@@ -18,6 +18,30 @@ function requireAdminAuth() {
     }
 }
 
+$defaultSocialLinks = [
+    [
+        'id' => 'social_instagram',
+        'platform' => 'instagram',
+        'label' => 'Instagram',
+        'url' => 'https://instagram.com',
+        'enabled' => true,
+    ],
+    [
+        'id' => 'social_linkedin',
+        'platform' => 'linkedin',
+        'label' => 'LinkedIn',
+        'url' => 'https://linkedin.com',
+        'enabled' => true,
+    ],
+    [
+        'id' => 'social_github',
+        'platform' => 'github',
+        'label' => 'GitHub',
+        'url' => 'https://github.com/webspear77-hub/Hangify',
+        'enabled' => true,
+    ],
+];
+
 $defaultProfile = [
     'name' => 'Mr. Vinodkumar Jain',
     'title' => 'Founder & Visionary Creator • Hangify™',
@@ -25,6 +49,7 @@ $defaultProfile = [
     'badge' => 'Hangify Physics Core',
     'photo_url' => '/creator-vinodkumar-jain.jpg',
     'avatar_url' => '/creator-vinodkumar-jain.jpg',
+    'social_links' => $defaultSocialLinks,
     'updated_at' => time(),
 ];
 
@@ -83,6 +108,11 @@ if ($method === 'POST') {
         jsonResponse(['success' => false, 'message' => 'Founder photo URL cannot be empty'], 400);
     }
 
+    $socialLinks = $input['social_links'] ?? $input['socialLinks'] ?? $defaultProfile['social_links'];
+    if (!is_array($socialLinks)) {
+        $socialLinks = $defaultProfile['social_links'];
+    }
+
     $updated = [
         'name' => $name,
         'title' => $title,
@@ -90,6 +120,7 @@ if ($method === 'POST') {
         'badge' => $badge,
         'photo_url' => $photoUrl,
         'avatar_url' => $avatarUrl,
+        'social_links' => $socialLinks,
         'updated_at' => time(),
     ];
 
