@@ -59,6 +59,25 @@ if (!gotTheLock) {
 // Persistent Desktop Charm Configuration on Disk
 const CHARM_CONFIG_FILE = path.join(app.getPath('userData'), 'desktop-charm-config.json');
 
+const DEFAULT_DISK_CONFIG = {
+  charmIds: ['hulkFist'],
+  ropeLength: 105,
+  ropeWidth: 8.5,
+  ropeStyle: 'thread',
+  scale: 1.45,
+  anchorXRatio: 0.88,
+  visible: true,
+  verticalOffset: 0,
+  opacity: 100,
+  glow: 'off',
+  isElastic: false,
+  mouseInteraction: 'reactive',
+  swingOnLaunch: true,
+  alwaysOnTop: true,
+  onTheDesktop: false,
+  autoHideFullscreen: false,
+};
+
 function saveCharmConfig(config) {
   try {
     if (!config) return;
@@ -74,12 +93,86 @@ function getSavedCharmConfig() {
   try {
     if (fs.existsSync(CHARM_CONFIG_FILE)) {
       const data = fs.readFileSync(CHARM_CONFIG_FILE, 'utf-8');
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      if (parsed && Array.isArray(parsed.charmIds) && parsed.charmIds.length > 0) {
+        return parsed;
+      }
     }
   } catch (err) {
     console.warn('Failed to read saved charm config from disk:', err);
   }
-  return null;
+  return DEFAULT_DISK_CONFIG;
+}
+
+function ensureCharmConfigExists() {
+  try {
+    if (!fs.existsSync(CHARM_CONFIG_FILE)) {
+      saveCharmConfig(DEFAULT_DISK_CONFIG);
+    }
+  } catch {}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Windows Auto-Start Registration (Triple-Layer Defense: LoginItem + Registry + Startup Folder)
+// ─────────────────────────────────────────────────────────────────────────────
+function registerStartupHelper(enable = true) {
+  if (process.platform !== 'win32') return;
+
+  const exePath = process.execPath;
+  const { exec } = require('child_process');
+
+  if (enable) {
+    // 1. Electron Native LoginItem API
+    try {
+      app.setLoginItemSettings({
+        openAtLogin: true,
+        path: exePath,
+        args: ['--hidden', '--startup'],
+      });
+    } catch (err) {
+      console.warn('app.setLoginItemSettings note:', err);
+    }
+
+    // 2. Direct Windows Registry Run Key (HKCU\Software\Microsoft\Windows\CurrentVersion\Run)
+    // Guarantees execution upon Windows user login / system power on
+    try {
+      const regCmd = `reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /t REG_SZ /d "\\"${exePath}\\" --hidden --startup" /f`;
+      exec(regCmd, (err) => {
+        if (err) console.warn('Registry Run key registration note:', err.message);
+      });
+    } catch (err) {
+      console.warn('Registry setup error:', err);
+    }
+
+    // 3. Windows Startup Folder VBScript runner (silently runs in background without black command window)
+    try {
+      const startupDir = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
+      if (fs.existsSync(startupDir)) {
+        const vbsPath = path.join(startupDir, 'HangifyStartup.vbs');
+        const vbsContent = `Set WshShell = CreateObject("WScript.Shell")\r\nWshShell.Run """${exePath}"" --hidden --startup", 0, False\r\n`;
+        fs.writeFileSync(vbsPath, vbsContent, 'utf-8');
+      }
+    } catch (err) {
+      console.warn('Startup folder runner note:', err);
+    }
+  } else {
+    try {
+      app.setLoginItemSettings({ openAtLogin: false });
+    } catch {}
+
+    try {
+      const regDelCmd = `reg delete "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run" /v "HANGIFY" /f`;
+      exec(regDelCmd, () => {});
+    } catch {}
+
+    try {
+      const startupDir = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
+      const vbsPath = path.join(startupDir, 'HangifyStartup.vbs');
+      if (fs.existsSync(vbsPath)) {
+        fs.unlinkSync(vbsPath);
+      }
+    } catch {}
+  }
 }
 
 // Handle IPC communication between windows
@@ -172,11 +265,7 @@ ipcMain.on('set-on-desktop', (event, enable) => {
 
 ipcMain.on('set-launch-at-login', (event, enable) => {
   try {
-    app.setLoginItemSettings({
-      openAtLogin: Boolean(enable),
-      path: process.execPath,
-      args: ['--hidden'],
-    });
+    registerStartupHelper(Boolean(enable));
   } catch (err) {
     console.warn('Failed to set login item settings:', err);
   }
@@ -186,7 +275,7 @@ ipcMain.handle('get-launch-at-login', () => {
   try {
     return app.getLoginItemSettings().openAtLogin;
   } catch {
-    return false;
+    return true;
   }
 });
 
@@ -250,7 +339,7 @@ function createCompanionWindow() {
   }
 
   companionWindow.once('ready-to-show', () => {
-    const isStartupHidden = process.argv.includes('--hidden');
+    const isStartupHidden = process.argv.includes('--hidden') || process.argv.includes('--startup') || process.argv.includes('--background');
     if (!isStartupHidden) {
       companionWindow.show();
     }
@@ -286,6 +375,7 @@ function createOverlayWindow() {
     hasShadow: false,
     resizable: false,
     focusable: false,
+    show: true,
     backgroundColor: '#00000000',
     webPreferences: {
       nodeIntegration: false,
@@ -381,19 +471,9 @@ function createTray() {
 }
 
 app.whenReady().then(() => {
-  // Automatically register Windows Startup (Run at login) by default so charms appear on PC power on
-  try {
-    const loginItem = app.getLoginItemSettings();
-    if (!loginItem.openAtLogin) {
-      app.setLoginItemSettings({
-        openAtLogin: true,
-        path: process.execPath,
-        args: ['--hidden'],
-      });
-    }
-  } catch (err) {
-    console.warn('Auto-launch at login registration note:', err);
-  }
+  // Ensure default configuration exists on disk and register Windows startup
+  ensureCharmConfigExists();
+  registerStartupHelper(true);
 
   const distDir = path.join(__dirname, '..', 'dist');
 

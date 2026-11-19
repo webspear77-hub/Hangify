@@ -86,7 +86,7 @@ const DEFAULT_CONFIG: DesktopCharmConfig = {
   swingOnLaunch: true,
   alwaysOnTop: true,
   onTheDesktop: false,
-  autoHideFullscreen: true,
+  autoHideFullscreen: false,
 };
 
 export const DesktopOverlay: React.FC = () => {
@@ -293,23 +293,19 @@ export const DesktopOverlay: React.FC = () => {
   const [isFullscreenActive, setIsFullscreenActive] = useState(false);
   useEffect(() => {
     const checkFullscreen = () => {
-      const isFs = Boolean(
-        document.fullscreenElement ||
-        (window as any).fullScreen ||
-        (window.innerWidth >= screen.width && window.innerHeight >= screen.height && window.screenTop === 0)
-      );
+      // Only hide if an element within this document explicitly requested HTML fullscreen
+      const isFs = Boolean(document.fullscreenElement);
       setIsFullscreenActive(isFs);
     };
 
     document.addEventListener('fullscreenchange', checkFullscreen);
-    window.addEventListener('resize', checkFullscreen);
     return () => {
       document.removeEventListener('fullscreenchange', checkFullscreen);
-      window.removeEventListener('resize', checkFullscreen);
     };
   }, []);
 
-  if (!config.visible || (config.autoHideFullscreen && isFullscreenActive)) return null;
+  if (config.visible === false) return null;
+  if (config.autoHideFullscreen && isFullscreenActive) return null;
 
   return (
     <div
