@@ -1,18 +1,25 @@
 # Dependencies
 node_modules/
 
-# Production build outputs
-dist/
+# Local electron build caches and unpacks
 build/
 dist-electron/
 release-app/
 electron/app/
 
-# Large installer downloads (files >100MB cannot be pushed to GitHub)
-public/downloads/
-downloads/
-*.zip
+# Large installer downloads (>100MB cannot be pushed to GitHub)
 *.exe
+*.zip
+public/downloads/*.exe
+dist/downloads/
+downloads/
+
+# Only track compiled bundle in dist (static assets are already tracked in public/)
+dist/*
+!dist/index.html
+!dist/Assets/
+!dist/assets/
+!dist/.htaccess
 
 # Logs
 *.log

@@ -1,0 +1,79 @@
+# ----------------------------------------------------------------------
+# Hangify - Universal Apache .htaccess for Hostinger Git Deployment
+# Seamlessly bridges public/ (static assets) and dist/ (compiled app)
+# Works directly in /public_html without needing root directory change!
+# ----------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Security: Block web access to source code, configs, and repository files
+  RewriteRule ^(\.git|src|electron|builder|node_modules|\.env|\.gitignore|package\.json|package-lock\.json|tsconfig.*\.json|vite\.config\.ts) - [F,L]
+
+  # 2. Case-insensitive asset mapping for Linux servers
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^assets/(.*)$ Assets/$1 [NC]
+
+  # 3. Direct Downloads: allow files in /downloads/ or /public/downloads/ to be downloaded directly
+  RewriteCond %{DOCUMENT_ROOT}/downloads/$1 -f
+  RewriteRule ^downloads/(.*)$ downloads/$1 [L]
+  RewriteCond %{DOCUMENT_ROOT}/public/downloads/$1 -f
+  RewriteRule ^downloads/(.*)$ public/downloads/$1 [L]
+
+  # 4. Normalize accented charm URLs to clean files
+  RewriteRule ^charms/Nazar.*Boncu.*\.svg$ charms/Nazar\ Boncugu.svg [NC]
+  RewriteRule ^charms/Avengers/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC]
+  RewriteRule ^charms/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC]
+  RewriteRule ^charms/P.*nchang.*Ji.*\.svg$ charms/panchang-jie.svg [NC]
+
+  # 5. Compiled Application Bundles (JS & CSS in dist/Assets/)
+  RewriteCond %{DOCUMENT_ROOT}/dist/Assets/$1 -f
+  RewriteRule ^Assets/(.*)$ dist/Assets/$1 [L]
+
+  # 6. Static Asset Directories (charms, ropes, connectors, mediapipe, api in public/)
+  RewriteCond %{DOCUMENT_ROOT}/public/charms/$1 -f
+  RewriteRule ^charms/(.*)$ public/charms/$1 [L]
+
+  RewriteCond %{DOCUMENT_ROOT}/public/ropes/$1 -f
+  RewriteRule ^ropes/(.*)$ public/ropes/$1 [L]
+
+  RewriteCond %{DOCUMENT_ROOT}/public/connectors/$1 -f
+  RewriteRule ^connectors/(.*)$ public/connectors/$1 [L]
+
+  RewriteCond %{DOCUMENT_ROOT}/public/mediapipe/$1 -f
+  RewriteRule ^mediapipe/(.*)$ public/mediapipe/$1 [L]
+
+  RewriteCond %{DOCUMENT_ROOT}/public/api/$1 -f
+  RewriteRule ^api/(.*)$ public/api/$1 [L]
+
+  # 7. Common Root Static Assets (favicon, robots, sitemap, icons in public/)
+  RewriteCond %{DOCUMENT_ROOT}/public/$1 -f
+  RewriteRule ^(favicon\.(ico|png|svg)|app-icon\.png|robots\.txt|sitemap\.xml|creator-vinodkumar-jain\.jpg|CreatorUPIQR\.(png|svg))$ public/$1 [L]
+
+  # 8. Homepage & SPA Routes: serve dist/index.html
+  RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
+  RewriteRule ^$ dist/index.html [L]
+
+  RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . dist/index.html [L]
+</IfModule>
+
+# MIME Types for WebAssembly, JSON, Vector and 3D Assets
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType application/json .json
+  AddType image/svg+xml .svg .svgz
+  AddType image/webp .webp
+  AddEncoding gzip .svgz
+</IfModule>
+
+# Caching Rules: Instant HTML refreshes, cached static assets
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 month"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/json "access plus 0 seconds"
+</IfModule>
