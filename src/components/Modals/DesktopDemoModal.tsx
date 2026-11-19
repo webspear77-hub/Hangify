@@ -980,9 +980,9 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
   // Direct React Wheel Event Handlers on JSX Elements for instant desktop PC mouse response
   const handleCarouselWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const delta = e.deltaX !== 0 ? e.deltaX : e.deltaY;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (delta !== 0) {
-      e.currentTarget.scrollLeft += delta * 1.25;
+      e.currentTarget.scrollLeft += delta * 1.35;
       if (categoryCarouselRef.current) {
         const { scrollLeft, scrollWidth, clientWidth } = categoryCarouselRef.current;
         const max = scrollWidth - clientWidth;
@@ -994,9 +994,9 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   };
 
   const handlePillsWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    const delta = e.deltaX !== 0 ? e.deltaX : e.deltaY;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (delta !== 0) {
-      e.currentTarget.scrollLeft += delta * 1.15;
+      e.currentTarget.scrollLeft += delta * 1.25;
     }
   };
 
@@ -1011,10 +1011,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       const pillsEl = categoryPillsRef.current;
 
       const onCarouselWheel = (e: WheelEvent) => {
-        const delta = e.deltaX !== 0 ? e.deltaX : e.deltaY;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         if (delta !== 0 && carouselEl) {
           e.preventDefault();
-          carouselEl.scrollLeft += delta * 1.25;
+          carouselEl.scrollLeft += delta * 1.35;
           const { scrollLeft, scrollWidth, clientWidth } = carouselEl;
           const max = scrollWidth - clientWidth;
           if (max > 0) {
@@ -1024,10 +1024,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       };
 
       const onPillsWheel = (e: WheelEvent) => {
-        const delta = e.deltaX !== 0 ? e.deltaX : e.deltaY;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
         if (delta !== 0 && pillsEl) {
           e.preventDefault();
-          pillsEl.scrollLeft += delta * 1.15;
+          pillsEl.scrollLeft += delta * 1.25;
         }
       };
 
@@ -1057,18 +1057,27 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const scrollCarousel = (direction: 'left' | 'right') => {
     sound.playClick();
     if (categoryCarouselRef.current) {
-      const scrollDistance = 340;
+      const scrollDistance = 330;
       categoryCarouselRef.current.scrollBy({
         left: direction === 'left' ? -scrollDistance : scrollDistance,
         behavior: 'smooth',
       });
+      setTimeout(() => {
+        if (categoryCarouselRef.current) {
+          const { scrollLeft, scrollWidth, clientWidth } = categoryCarouselRef.current;
+          const max = scrollWidth - clientWidth;
+          if (max > 0) {
+            setCarouselScrollProgress(Math.min(1, Math.max(0, scrollLeft / max)));
+          }
+        }
+      }, 150);
     }
   };
 
   const scrollPills = (direction: 'left' | 'right') => {
     sound.playClick();
     if (categoryPillsRef.current) {
-      const scrollDistance = 240;
+      const scrollDistance = 260;
       categoryPillsRef.current.scrollBy({
         left: direction === 'left' ? -scrollDistance : scrollDistance,
         behavior: 'smooth',
@@ -1971,15 +1980,15 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                     </div>
 
                     {/* Category Filter Pills with Left/Right Scroll Buttons & Mouse Drag */}
-                    <div className="relative flex items-center gap-1.5 group/pills">
+                    <div className="relative flex items-center gap-2 group/pills w-full">
                       <button
                         type="button"
                         onClick={() => scrollPills('left')}
-                        className="w-7 h-7 rounded-xl bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-600 hover:text-neutral-900 shadow-2xs flex items-center justify-center shrink-0 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                        className="w-8 h-8 rounded-xl bg-white hover:bg-neutral-100 active:bg-neutral-200 border-2 border-neutral-300 hover:border-[#90B800] text-neutral-800 hover:text-black shadow-sm flex items-center justify-center shrink-0 transition-all hover:scale-105 active:scale-95 cursor-pointer z-10"
                         title="Scroll categories left"
                         aria-label="Scroll categories left"
                       >
-                        <ChevronLeft size={14} />
+                        <ChevronLeft size={16} strokeWidth={2.5} />
                       </button>
 
                       <div
@@ -1989,7 +1998,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         onPointerMove={handlePillsPointerMove}
                         onPointerUp={handlePillsPointerUp}
                         onPointerCancel={handlePillsPointerUp}
-                        className={`flex items-center gap-2 overflow-x-auto pb-1.5 select-none scroll-smooth flex-1 touch-pan-x cursor-grab active:cursor-grabbing [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-neutral-300 hover:[&::-webkit-scrollbar-thumb]:bg-[#90B800] [&::-webkit-scrollbar-thumb]:rounded-full ${
+                        className={`flex items-center gap-2 overflow-x-auto pb-1.5 select-none scroll-smooth flex-1 touch-pan-x cursor-grab active:cursor-grabbing scrollbar-thin [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-neutral-100 [&::-webkit-scrollbar-thumb]:bg-neutral-300 hover:[&::-webkit-scrollbar-thumb]:bg-[#90B800] [&::-webkit-scrollbar-thumb]:rounded-full ${
                           isPillsDragging ? 'cursor-grabbing' : 'cursor-grab'
                         }`}
                       >
@@ -2021,148 +2030,185 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       <button
                         type="button"
                         onClick={() => scrollPills('right')}
-                        className="w-7 h-7 rounded-xl bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-600 hover:text-neutral-900 shadow-2xs flex items-center justify-center shrink-0 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                        className="w-8 h-8 rounded-xl bg-white hover:bg-neutral-100 active:bg-neutral-200 border-2 border-neutral-300 hover:border-[#90B800] text-neutral-800 hover:text-black shadow-sm flex items-center justify-center shrink-0 transition-all hover:scale-105 active:scale-95 cursor-pointer z-10"
                         title="Scroll categories right"
                         aria-label="Scroll categories right"
                       >
-                        <ChevronRight size={14} />
+                        <ChevronRight size={16} strokeWidth={2.5} />
                       </button>
                     </div>
 
                     {/* ================= CATEGORY CARDS FEED (CAROUSEL) ================= */}
                     <div className="space-y-2 pt-1 relative group/carousel">
-                      {/* Left Floating Navigation Arrow */}
-                      <button
-                        type="button"
-                        onClick={() => scrollCarousel('left')}
-                        className="absolute left-1 sm:left-2 top-[52px] -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white text-neutral-800 hover:text-black hover:border-[#90B800] shadow-[0_4px_14px_rgba(0,0,0,0.18)] border border-neutral-300 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
-                        title="Scroll categories left"
-                        aria-label="Previous category"
-                      >
-                        <ChevronLeft size={18} />
-                      </button>
+                      {/* Top Header Row with Clear Text Prev / Next Category Scroll Buttons */}
+                      <div className="flex items-center justify-between px-1 pb-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-neutral-800 uppercase tracking-wider">
+                            Browse Categories ({CATEGORY_FEED_CARDS.length})
+                          </span>
+                          <span className="text-[11px] text-neutral-400 font-medium hidden sm:inline">
+                            · Click Prev/Next, roll mouse wheel, or drag to explore
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => scrollCarousel('left')}
+                            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-neutral-100 active:bg-neutral-200 border-2 border-neutral-300 hover:border-[#90B800] text-neutral-800 hover:text-black text-xs font-bold shadow-2xs flex items-center gap-1 cursor-pointer transition-all hover:scale-105 active:scale-95"
+                            title="Scroll category cards left"
+                            aria-label="Previous categories"
+                          >
+                            <ChevronLeft size={15} strokeWidth={2.5} />
+                            <span>Prev</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => scrollCarousel('right')}
+                            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#90B800] hover:bg-[#80A400] active:bg-[#709000] text-white text-xs font-bold shadow-2xs flex items-center gap-1 cursor-pointer transition-all hover:scale-105 active:scale-95"
+                            title="Scroll category cards right"
+                            aria-label="Next categories"
+                          >
+                            <span>Next</span>
+                            <ChevronRight size={15} strokeWidth={2.5} />
+                          </button>
+                        </div>
+                      </div>
 
-                      {/* Right Floating Navigation Arrow */}
-                      <button
-                        type="button"
-                        onClick={() => scrollCarousel('right')}
-                        className="absolute right-1 sm:right-2 top-[52px] -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white text-neutral-800 hover:text-black hover:border-[#90B800] shadow-[0_4px_14px_rgba(0,0,0,0.18)] border border-neutral-300 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
-                        title="Scroll categories right"
-                        aria-label="Next category"
-                      >
-                        <ChevronRight size={18} />
-                      </button>
+                      {/* Carousel Row with Flanking Floating Circular Buttons */}
+                      <div className="relative">
+                        {/* Left Floating Navigation Arrow */}
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel('left')}
+                          className="absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white hover:bg-neutral-50 active:bg-neutral-200 text-neutral-800 hover:text-black hover:border-[#90B800] shadow-[0_4px_16px_rgba(0,0,0,0.22)] border-2 border-neutral-300 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
+                          title="Scroll categories left"
+                          aria-label="Previous category"
+                        >
+                          <ChevronLeft size={20} strokeWidth={2.5} />
+                        </button>
 
-                      <div
-                        ref={categoryCarouselRef}
-                        onScroll={handleCategoryCarouselScroll}
-                        onWheel={handleCarouselWheel}
-                        onPointerDown={handleCarouselPointerDown}
-                        onPointerMove={handleCarouselPointerMove}
-                        onPointerUp={handleCarouselPointerUp}
-                        onPointerCancel={handleCarouselPointerUp}
-                        className={`flex items-center gap-3 overflow-x-auto pb-2 select-none scroll-smooth px-3 touch-pan-x cursor-grab active:cursor-grabbing [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-neutral-100 [&::-webkit-scrollbar-thumb]:bg-neutral-300 hover:[&::-webkit-scrollbar-thumb]:bg-[#90B800] [&::-webkit-scrollbar-thumb]:rounded-full ${
-                          isCarouselDragging ? 'cursor-grabbing' : 'cursor-grab'
-                        }`}
-                      >
-                        {CATEGORY_FEED_CARDS.map((card) => {
-                          const isCustomCard = card.id === 'custom';
-                          const count = getCategoryCount(card.categoryKey);
-                          const isCardSelected =
-                            (isCustomCard && (selectedCategory === 'Custom' || selectedCategory === 'Your Own Charms')) ||
-                            (!isCustomCard && selectedCategory.toLowerCase() === card.categoryKey.toLowerCase());
+                        {/* Right Floating Navigation Arrow */}
+                        <button
+                          type="button"
+                          onClick={() => scrollCarousel('right')}
+                          className="absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white hover:bg-neutral-50 active:bg-neutral-200 text-neutral-800 hover:text-black hover:border-[#90B800] shadow-[0_4px_16px_rgba(0,0,0,0.22)] border-2 border-neutral-300 flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
+                          title="Scroll categories right"
+                          aria-label="Next category"
+                        >
+                          <ChevronRight size={20} strokeWidth={2.5} />
+                        </button>
 
-                          return (
-                            <div
-                              key={card.id}
-                              onDragStart={(e) => e.preventDefault()}
-                              onClick={() => {
-                                if (carouselPointerState.current.hasDragged) return;
-                                sound.playClick();
-                                setSelectedCategory(isCustomCard ? 'Custom' : card.categoryKey);
-                              }}
-                              className={`shrink-0 w-[285px] sm:w-[315px] h-[105px] rounded-2xl p-3.5 flex items-center gap-3.5 text-left cursor-pointer transition-all duration-200 active:scale-[0.98] select-none ${
-                                isCardSelected
-                                  ? 'bg-[#F4F6EE] border-2 border-[#90B800] shadow-md ring-1 ring-[#90B800]/40'
-                                  : 'bg-neutral-50 hover:bg-[#F9FAF6] border border-neutral-200 hover:border-neutral-300'
-                              }`}
-                            >
-                              {/* Left Thumbnail / Cluster */}
-                              <div className="w-16 h-16 shrink-0 relative flex items-center justify-center pointer-events-none">
-                                {isCustomCard ? (
-                                  latestCustomCharm ? (
+                        <div
+                          ref={categoryCarouselRef}
+                          onScroll={handleCategoryCarouselScroll}
+                          onWheel={handleCarouselWheel}
+                          onPointerDown={handleCarouselPointerDown}
+                          onPointerMove={handleCarouselPointerMove}
+                          onPointerUp={handleCarouselPointerUp}
+                          onPointerCancel={handleCarouselPointerUp}
+                          className={`flex items-center gap-3 overflow-x-auto pb-2.5 select-none scroll-smooth px-3 touch-pan-x cursor-grab active:cursor-grabbing scrollbar-thin [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-track]:bg-neutral-100 [&::-webkit-scrollbar-thumb]:bg-neutral-300 hover:[&::-webkit-scrollbar-thumb]:bg-[#90B800] [&::-webkit-scrollbar-thumb]:rounded-full ${
+                            isCarouselDragging ? 'cursor-grabbing' : 'cursor-grab'
+                          }`}
+                        >
+                          {CATEGORY_FEED_CARDS.map((card) => {
+                            const isCustomCard = card.id === 'custom';
+                            const count = getCategoryCount(card.categoryKey);
+                            const isCardSelected =
+                              (isCustomCard && (selectedCategory === 'Custom' || selectedCategory === 'Your Own Charms')) ||
+                              (!isCustomCard && selectedCategory.toLowerCase() === card.categoryKey.toLowerCase());
+
+                            return (
+                              <div
+                                key={card.id}
+                                onDragStart={(e) => e.preventDefault()}
+                                onClick={() => {
+                                  if (carouselPointerState.current.hasDragged) return;
+                                  sound.playClick();
+                                  setSelectedCategory(isCustomCard ? 'Custom' : card.categoryKey);
+                                }}
+                                className={`shrink-0 w-[285px] sm:w-[315px] h-[105px] rounded-2xl p-3.5 flex items-center gap-3.5 text-left cursor-pointer transition-all duration-200 active:scale-[0.98] select-none ${
+                                  isCardSelected
+                                    ? 'bg-[#F4F6EE] border-2 border-[#90B800] shadow-md ring-1 ring-[#90B800]/40'
+                                    : 'bg-neutral-50 hover:bg-[#F9FAF6] border border-neutral-200 hover:border-neutral-300'
+                                }`}
+                              >
+                                {/* Left Thumbnail / Cluster */}
+                                <div className="w-16 h-16 shrink-0 relative flex items-center justify-center pointer-events-none">
+                                  {isCustomCard ? (
+                                    latestCustomCharm ? (
+                                      <img
+                                        src={latestCustomCharm.icon}
+                                        alt="Custom"
+                                        draggable={false}
+                                        className="max-h-14 max-w-14 object-contain rounded-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)] pointer-events-none select-none"
+                                      />
+                                    ) : (
+                                      <div className="w-12 h-12 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-[#90B800] shadow-inner">
+                                        <Sparkles size={20} />
+                                      </div>
+                                    )
+                                  ) : card.icons.length === 1 ? (
                                     <img
-                                      src={latestCustomCharm.icon}
-                                      alt="Custom"
+                                      src={getAssetUrl(card.icons[0])}
+                                      alt={card.name}
                                       draggable={false}
-                                      className="max-h-14 max-w-14 object-contain rounded-lg drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)] pointer-events-none select-none"
+                                      className="max-h-14 max-w-14 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)] pointer-events-none select-none"
                                     />
-                                  ) : (
-                                    <div className="w-12 h-12 rounded-xl bg-white border border-neutral-200 flex items-center justify-center text-[#90B800] shadow-inner">
-                                      <Sparkles size={20} />
+                                  ) : card.icons.length === 2 ? (
+                                    <div className="relative w-full h-full flex items-center justify-center">
+                                      <img
+                                        src={getAssetUrl(card.icons[1])}
+                                        alt=""
+                                        draggable={false}
+                                        className="absolute left-1 bottom-1 w-11 h-11 object-contain z-10 -rotate-6 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
+                                      />
+                                      <img
+                                        src={getAssetUrl(card.icons[0])}
+                                        alt=""
+                                        draggable={false}
+                                        className="relative z-20 w-12 h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)] pointer-events-none select-none"
+                                      />
                                     </div>
-                                  )
-                                ) : card.icons.length === 1 ? (
-                                  <img
-                                    src={getAssetUrl(card.icons[0])}
-                                    alt={card.name}
-                                    draggable={false}
-                                    className="max-h-14 max-w-14 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)] pointer-events-none select-none"
-                                  />
-                                ) : card.icons.length === 2 ? (
-                                  <div className="relative w-full h-full flex items-center justify-center">
-                                    <img
-                                      src={getAssetUrl(card.icons[1])}
-                                      alt=""
-                                      draggable={false}
-                                      className="absolute left-1 bottom-1 w-11 h-11 object-contain z-10 -rotate-6 opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
-                                    />
-                                    <img
-                                      src={getAssetUrl(card.icons[0])}
-                                      alt=""
-                                      draggable={false}
-                                      className="relative z-20 w-12 h-12 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)] pointer-events-none select-none"
-                                    />
-                                  </div>
-                                ) : (
-                                  <div className="relative w-full h-full flex items-center justify-center">
-                                    <img
-                                      src={getAssetUrl(card.icons[0])}
-                                      alt=""
-                                      draggable={false}
-                                      className="absolute left-0 bottom-1 w-10 h-10 object-contain z-10 -rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
-                                    />
-                                    <img
-                                      src={getAssetUrl(card.icons[1])}
-                                      alt=""
-                                      draggable={false}
-                                      className="relative z-20 w-12 h-12 object-contain -translate-y-0.5 filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)] pointer-events-none select-none"
-                                    />
-                                    <img
-                                      src={getAssetUrl(card.icons[2])}
-                                      alt=""
-                                      draggable={false}
-                                      className="absolute right-0 bottom-1 w-10 h-10 object-contain z-10 rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
-                                    />
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Right Info: Title, Count, Description */}
-                              <div className="flex-1 min-w-0 flex flex-col justify-center select-none">
-                                <h4 className="font-bold text-neutral-900 text-sm sm:text-base leading-tight tracking-tight truncate">
-                                  {card.name}
-                                </h4>
-                                <div className="text-xs text-[#6B8A00] font-semibold mt-0.5">
-                                  {count} charm{count !== 1 ? 's' : ''}
+                                  ) : (
+                                    <div className="relative w-full h-full flex items-center justify-center">
+                                      <img
+                                        src={getAssetUrl(card.icons[0])}
+                                        alt=""
+                                        draggable={false}
+                                        className="absolute left-0 bottom-1 w-10 h-10 object-contain z-10 -rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
+                                      />
+                                      <img
+                                        src={getAssetUrl(card.icons[1])}
+                                        alt=""
+                                        draggable={false}
+                                        className="relative z-20 w-12 h-12 object-contain -translate-y-0.5 filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.2)] pointer-events-none select-none"
+                                      />
+                                      <img
+                                        src={getAssetUrl(card.icons[2])}
+                                        alt=""
+                                        draggable={false}
+                                        className="absolute right-0 bottom-1 w-10 h-10 object-contain z-10 rotate-12 filter drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)] pointer-events-none select-none"
+                                      />
+                                    </div>
+                                  )}
                                 </div>
-                                <p className="text-[11px] sm:text-xs text-neutral-600 mt-1 line-clamp-2 leading-snug">
-                                  {card.description}
-                                </p>
+
+                                {/* Right Info: Title, Count, Description */}
+                                <div className="flex-1 min-w-0 flex flex-col justify-center select-none">
+                                  <h4 className="font-bold text-neutral-900 text-sm sm:text-base leading-tight tracking-tight truncate">
+                                    {card.name}
+                                  </h4>
+                                  <div className="text-xs text-[#6B8A00] font-semibold mt-0.5">
+                                    {count} charm{count !== 1 ? 's' : ''}
+                                  </div>
+                                  <p className="text-[11px] sm:text-xs text-neutral-600 mt-1 line-clamp-2 leading-snug">
+                                    {card.description}
+                                  </p>
+                                </div>
                               </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
                       </div>
 
                       {/* Subtle Horizontal Scroll Indicator with Quick Navigation Buttons */}
@@ -2170,15 +2216,15 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         <button
                           type="button"
                           onClick={() => scrollCarousel('left')}
-                          className="w-7 h-7 rounded-full bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-700 hover:text-black shadow-2xs flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
+                          className="w-8 h-8 rounded-full bg-white hover:bg-neutral-100 active:bg-neutral-200 border-2 border-neutral-300 hover:border-[#90B800] text-neutral-700 hover:text-black shadow-2xs flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
                           title="Previous category"
                           aria-label="Scroll carousel left"
                         >
-                          <ChevronLeft size={14} />
+                          <ChevronLeft size={16} strokeWidth={2.5} />
                         </button>
 
                         <div
-                          className="w-36 h-2 bg-neutral-200 hover:bg-neutral-300 rounded-full overflow-hidden relative cursor-pointer transition-colors"
+                          className="w-44 h-2.5 bg-neutral-200 hover:bg-neutral-300 rounded-full overflow-hidden relative cursor-pointer transition-colors shadow-inner"
                           title="Click to jump to category position"
                           onClick={(e) => {
                             const rect = e.currentTarget.getBoundingClientRect();
@@ -2194,9 +2240,9 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                           }}
                         >
                           <div
-                            className="h-full w-10 bg-[#90B800] rounded-full transition-all duration-75 shadow-xs"
+                            className="h-full w-12 bg-[#90B800] rounded-full transition-all duration-75 shadow-xs"
                             style={{
-                              transform: `translateX(${carouselScrollProgress * (144 - 40)}px)`,
+                              transform: `translateX(${carouselScrollProgress * (176 - 48)}px)`,
                             }}
                           />
                         </div>
@@ -2204,11 +2250,11 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         <button
                           type="button"
                           onClick={() => scrollCarousel('right')}
-                          className="w-7 h-7 rounded-full bg-white hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 text-neutral-700 hover:text-black shadow-2xs flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
+                          className="w-8 h-8 rounded-full bg-white hover:bg-neutral-100 active:bg-neutral-200 border-2 border-neutral-300 hover:border-[#90B800] text-neutral-700 hover:text-black shadow-2xs flex items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer"
                           title="Next category"
                           aria-label="Scroll carousel right"
                         >
-                          <ChevronRight size={14} />
+                          <ChevronRight size={16} strokeWidth={2.5} />
                         </button>
                       </div>
                     </div>
