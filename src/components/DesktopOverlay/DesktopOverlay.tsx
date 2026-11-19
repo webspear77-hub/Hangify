@@ -1,9 +1,21 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { RealisticHangingCharm, RopeStyle, CharmRenderInfo, isPointInCharm } from '../Physics/RealisticHangingCharm';
+import { RealisticHangingCharm, RopeStyle, CharmRenderInfo, isPointInCharm, registerCustomCharmConfig } from '../Physics/RealisticHangingCharm';
+import { registerCustomCharm } from '../../data/charmsCatalog';
 import { sound } from '../../utils/sound';
+
+export interface CustomCharmSyncInfo {
+  id: string;
+  name: string;
+  icon: string;
+  width?: number;
+  height?: number;
+  anchorXRatio?: number;
+  anchorYRatio?: number;
+}
 
 export interface DesktopCharmConfig {
   charmIds: string[];
+  customCharms?: CustomCharmSyncInfo[];
   ropeLength: number;
   ropeWidth: number;
   ropeStyle: RopeStyle;
@@ -20,6 +32,43 @@ export interface DesktopCharmConfig {
   onTheDesktop?: boolean;
   autoHideFullscreen?: boolean;
 }
+
+const syncCustomCharms = (charms?: CustomCharmSyncInfo[]) => {
+  if (charms && Array.isArray(charms)) {
+    charms.forEach((c) => {
+      if (!c || !c.id || !c.icon) return;
+      const aspect = (c.width && c.height && c.height > 0) ? c.width / c.height : 0.8;
+      const baseHeight = 118;
+      const height = aspect >= 1.0 ? Math.round((baseHeight * Math.min(1.45, aspect)) / aspect) : baseHeight;
+      const width = aspect >= 1.0 ? Math.round(baseHeight * Math.min(1.45, aspect)) : Math.round(baseHeight * aspect);
+      registerCustomCharm({
+        id: c.id,
+        name: c.name || c.id,
+        category: 'Your Own Charms',
+        icon: c.icon,
+        tags: ['custom', 'your own', c.name || c.id],
+        width: c.width || width,
+        height: c.height || height,
+        anchorXRatio: c.anchorXRatio ?? 0.5,
+        cordDrawn: false,
+      });
+      registerCustomCharmConfig(c.id, {
+        src: c.icon,
+        width: c.width || width,
+        height: c.height || height,
+        attachOffsetX: 0,
+        attachOffsetY: 0,
+        anchorXRatio: c.anchorXRatio ?? 0.5,
+        anchorYRatio: c.anchorYRatio ?? 0.0,
+        exitXRatio: 0.5,
+        exitYRatio: 1.0,
+        aspect,
+        name: c.name || c.id,
+        hasHook: false,
+      });
+    });
+  }
+};
 
 const DEFAULT_CONFIG: DesktopCharmConfig = {
   charmIds: ['hulkFist'],
@@ -43,9 +92,15 @@ const DEFAULT_CONFIG: DesktopCharmConfig = {
 export const DesktopOverlay: React.FC = () => {
   const [config, setConfig] = useState<DesktopCharmConfig>(() => {
     try {
+      const storedCustom = localStorage.getItem('orbitkeeps_custom_charms');
+      if (storedCustom) {
+        syncCustomCharms(JSON.parse(storedCustom));
+      }
       const saved = localStorage.getItem('orbitkeeps_desktop_config');
       if (saved) {
-        return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        if (parsed.customCharms) syncCustomCharms(parsed.customCharms);
+        return { ...DEFAULT_CONFIG, ...parsed };
       }
     } catch {}
     return DEFAULT_CONFIG;
@@ -170,7 +225,14 @@ export const DesktopOverlay: React.FC = () => {
       if (e.key === 'orbitkeeps_desktop_config' && e.newValue) {
         try {
           const parsed = JSON.parse(e.newValue);
+          if (parsed.customCharms) syncCustomCharms(parsed.customCharms);
           setConfig((prev) => ({ ...prev, ...parsed }));
+          setSwingKey((k) => k + 1);
+        } catch {}
+      } else if (e.key === 'orbitkeeps_custom_charms' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          syncCustomCharms(parsed);
           setSwingKey((k) => k + 1);
         } catch {}
       }
@@ -178,15 +240,27 @@ export const DesktopOverlay: React.FC = () => {
 
     window.addEventListener('storage', handleStorage);
 
+    const handleCharmChanged = (e: any) => {
+      if (e && e.detail) {
+        if (e.detail.customCharms) syncCustomCharms(e.detail.customCharms);
+        setConfig((prev) => ({ ...prev, ...e.detail }));
+        setSwingKey((k) => k + 1);
+      }
+    };
+    window.addEventListener('orbitkeeps:charm-changed', handleCharmChanged);
+
     // Immediately query persistent disk config from native app (across PC reboots/shutdowns)
     if (native && native.getInitialCharmConfig) {
       native.getInitialCharmConfig().then((diskConfig: any) => {
-        if (diskConfig && diskConfig.charmIds && diskConfig.charmIds.length > 0) {
-          setConfig((prev) => ({ ...prev, ...diskConfig }));
-          try {
-            localStorage.setItem('orbitkeeps_desktop_config', JSON.stringify(diskConfig));
-          } catch {}
-          setSwingKey((k) => k + 1);
+        if (diskConfig) {
+          if (diskConfig.customCharms) syncCustomCharms(diskConfig.customCharms);
+          if (diskConfig.charmIds && diskConfig.charmIds.length > 0) {
+            setConfig((prev) => ({ ...prev, ...diskConfig }));
+            try {
+              localStorage.setItem('orbitkeeps_desktop_config', JSON.stringify(diskConfig));
+            } catch {}
+            setSwingKey((k) => k + 1);
+          }
         }
       }).catch(() => {});
     }
@@ -194,6 +268,9 @@ export const DesktopOverlay: React.FC = () => {
     // Listen to native IPC messages if available
     if (native && native.onDesktopCharmUpdated) {
       native.onDesktopCharmUpdated((newConfig: Partial<DesktopCharmConfig>) => {
+        if (newConfig && newConfig.customCharms) {
+          syncCustomCharms(newConfig.customCharms);
+        }
         setConfig((prev) => ({ ...prev, ...newConfig }));
         setSwingKey((k) => k + 1);
       });
@@ -208,6 +285,7 @@ export const DesktopOverlay: React.FC = () => {
       window.removeEventListener('mouseleave', handleRelease);
       window.removeEventListener('blur', handleRelease);
       window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('orbitkeeps:charm-changed', handleCharmChanged);
     };
   }, []);
 

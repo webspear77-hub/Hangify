@@ -8,6 +8,7 @@ export interface LibraryCharmItem {
   width?: number;
   height?: number;
   anchorXRatio?: number;
+  anchorYRatio?: number;
   cordDrawn?: boolean;
 }
 
@@ -69,6 +70,38 @@ export const CATEGORY_SECTION_TITLES: Record<string, string> = {
 
 const CUSTOM_CHARMS_STORAGE_KEY = 'orbitkeeps_custom_charms';
 
+export function isCustomCharmItem(c: LibraryCharmItem | { id: string; category?: string; tags?: string[] }): boolean {
+  if (!c) return false;
+  return (
+    c.category === 'Your Own Charms' ||
+    c.category === 'Custom' ||
+    Boolean(c.tags && (c.tags.includes('custom') || c.tags.includes('your own'))) ||
+    c.id.startsWith('custom-')
+  );
+}
+
+export function getCustomCharms(): LibraryCharmItem[] {
+  const inMemory = ALL_CHARMS_CATALOG.filter(isCustomCharmItem);
+  if (inMemory.length > 0) return inMemory;
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = localStorage.getItem(CUSTOM_CHARMS_STORAGE_KEY);
+      if (saved) {
+        const parsed: LibraryCharmItem[] = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          parsed.forEach((c) => {
+            if (!ALL_CHARMS_CATALOG.some((existing) => existing.id === c.id)) {
+              ALL_CHARMS_CATALOG.unshift(c);
+            }
+          });
+          return parsed;
+        }
+      }
+    } catch {}
+  }
+  return [];
+}
+
 export function registerCustomCharm(charm: LibraryCharmItem) {
   const existing = ALL_CHARMS_CATALOG.findIndex((c) => c.id === charm.id);
   if (existing >= 0) {
@@ -80,9 +113,7 @@ export function registerCustomCharm(charm: LibraryCharmItem) {
   // Persist to localStorage
   if (typeof window !== 'undefined') {
     try {
-      const customItems = ALL_CHARMS_CATALOG.filter(
-        (c) => c.category === 'Your Own Charms' || c.tags?.includes('custom')
-      );
+      const customItems = ALL_CHARMS_CATALOG.filter(isCustomCharmItem);
       localStorage.setItem(CUSTOM_CHARMS_STORAGE_KEY, JSON.stringify(customItems));
     } catch (e) {
       console.warn('Failed to save custom charms to localStorage:', e);
@@ -97,9 +128,7 @@ export function deleteCustomCharm(id: string) {
   }
   if (typeof window !== 'undefined') {
     try {
-      const customItems = ALL_CHARMS_CATALOG.filter(
-        (c) => c.category === 'Your Own Charms' || c.tags?.includes('custom')
-      );
+      const customItems = ALL_CHARMS_CATALOG.filter(isCustomCharmItem);
       localStorage.setItem(CUSTOM_CHARMS_STORAGE_KEY, JSON.stringify(customItems));
     } catch (e) {
       console.warn('Failed to update custom charms in localStorage:', e);

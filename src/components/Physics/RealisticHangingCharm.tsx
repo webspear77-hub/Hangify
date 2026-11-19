@@ -1164,6 +1164,128 @@ export function registerCustomCharmConfig(id: string, cfg: CharmConfig) {
   CATALOG_CHARM_MAP.set(id.toLowerCase().replace(/[^a-z0-9]/g, ''), cfg);
 }
 
+// Helper to reliably find charm configuration across memory maps, ALL_CHARMS_CATALOG, and localStorage
+export function resolveCharmConfig(id: string): CharmConfig | null {
+  if (!id) return null;
+  const canonicalId = LEGACY_ALIASES[id] || id;
+  const cleanKey = canonicalId.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  // 1. In-memory CATALOG_CHARM_MAP
+  const fromMap =
+    CATALOG_CHARM_MAP.get(canonicalId) ||
+    CATALOG_CHARM_MAP.get(id) ||
+    CATALOG_CHARM_MAP.get(cleanKey);
+  if (fromMap && fromMap.src && !fromMap.src.endsWith(`${id}.svg`)) {
+    return fromMap;
+  }
+
+  // 2. ALL_CHARMS_CATALOG (where registerCustomCharm adds charms)
+  const fromCatalog = ALL_CHARMS_CATALOG.find(
+    (c) => c.id === id || c.id === canonicalId || c.id.toLowerCase() === cleanKey
+  );
+  if (fromCatalog && fromCatalog.icon) {
+    const aspect = (fromCatalog.width && fromCatalog.height && fromCatalog.height > 0)
+      ? fromCatalog.width / fromCatalog.height
+      : 0.8;
+    const baseHeight = 118;
+    const height = aspect >= 1.0 ? Math.round((baseHeight * Math.min(1.45, aspect)) / aspect) : baseHeight;
+    const width = aspect >= 1.0 ? Math.round(baseHeight * Math.min(1.45, aspect)) : Math.round(baseHeight * aspect);
+    const anchor = getCharmAnchor(id) || getCharmAnchor(canonicalId);
+    const cfg: CharmConfig = {
+      src: fromCatalog.icon,
+      width: fromCatalog.width || width,
+      height: fromCatalog.height || height,
+      attachOffsetX: 0,
+      attachOffsetY: 0,
+      anchorXRatio: fromCatalog.anchorXRatio ?? anchor?.anchorX ?? 0.5,
+      anchorYRatio: fromCatalog.anchorYRatio ?? anchor?.anchorY ?? 0.0,
+      exitXRatio: 0.5,
+      exitYRatio: 1.0,
+      aspect,
+      name: fromCatalog.name || id,
+      hasHook: false,
+    };
+    registerCustomCharmConfig(id, cfg);
+    return cfg;
+  }
+
+  // 3. localStorage 'orbitkeeps_custom_charms' or 'orbitkeeps_desktop_config'
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = localStorage.getItem('orbitkeeps_custom_charms');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          const item = parsed.find((c: any) => c.id === id || c.id === canonicalId);
+          if (item && item.icon) {
+            const aspect = (item.width && item.height && item.height > 0) ? item.width / item.height : 0.8;
+            const baseHeight = 118;
+            const height = aspect >= 1.0 ? Math.round((baseHeight * Math.min(1.45, aspect)) / aspect) : baseHeight;
+            const width = aspect >= 1.0 ? Math.round(baseHeight * Math.min(1.45, aspect)) : Math.round(baseHeight * aspect);
+            const anchor = getCharmAnchor(id) || getCharmAnchor(canonicalId);
+            const cfg: CharmConfig = {
+              src: item.icon,
+              width: item.width || width,
+              height: item.height || height,
+              attachOffsetX: 0,
+              attachOffsetY: 0,
+              anchorXRatio: item.anchorXRatio ?? anchor?.anchorX ?? 0.5,
+              anchorYRatio: item.anchorYRatio ?? anchor?.anchorY ?? 0.0,
+              exitXRatio: 0.5,
+              exitYRatio: 1.0,
+              aspect,
+              name: item.name || id,
+              hasHook: false,
+            };
+            registerCustomCharmConfig(id, cfg);
+            if (!ALL_CHARMS_CATALOG.some((c) => c.id === id)) {
+              ALL_CHARMS_CATALOG.unshift(item);
+            }
+            return cfg;
+          }
+        }
+      }
+
+      // Check orbitkeeps_desktop_config for customCharms array
+      const desktopStored = localStorage.getItem('orbitkeeps_desktop_config');
+      if (desktopStored) {
+        const parsedDesk = JSON.parse(desktopStored);
+        if (parsedDesk && Array.isArray(parsedDesk.customCharms)) {
+          const item = parsedDesk.customCharms.find((c: any) => c.id === id || c.id === canonicalId);
+          if (item && item.icon) {
+            const aspect = (item.width && item.height && item.height > 0) ? item.width / item.height : 0.8;
+            const baseHeight = 118;
+            const height = aspect >= 1.0 ? Math.round((baseHeight * Math.min(1.45, aspect)) / aspect) : baseHeight;
+            const width = aspect >= 1.0 ? Math.round(baseHeight * Math.min(1.45, aspect)) : Math.round(baseHeight * aspect);
+            const cfg: CharmConfig = {
+              src: item.icon,
+              width: item.width || width,
+              height: item.height || height,
+              attachOffsetX: 0,
+              attachOffsetY: 0,
+              anchorXRatio: item.anchorXRatio ?? 0.5,
+              anchorYRatio: item.anchorYRatio ?? 0.0,
+              exitXRatio: 0.5,
+              exitYRatio: 1.0,
+              aspect,
+              name: item.name || id,
+              hasHook: false,
+            };
+            registerCustomCharmConfig(id, cfg);
+            return cfg;
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // 4. CHARM_PRESETS
+  const preset = CHARM_PRESETS[id] || CHARM_PRESETS[canonicalId];
+  if (preset) return preset;
+
+  return null;
+}
+
 // Common legacy aliases
 const LEGACY_ALIASES: Record<string, string> = {
   'hulk': 'hulkFist',
@@ -1206,35 +1328,56 @@ export const RealisticHangingCharm: React.FC<RealisticHangingCharmProps> = ({
     if (customCharm) return [customCharm];
     const ids = charmIds && charmIds.length > 0 ? charmIds : [charmId || 'spiderManSwinging'];
     return ids.map((id) => {
+      // 1. Try resolving via unified resolver (CATALOG_CHARM_MAP, ALL_CHARMS_CATALOG, localStorage)
+      const resolved = resolveCharmConfig(id);
+      if (resolved) return resolved;
+
       const canonicalId = LEGACY_ALIASES[id] || id;
       const cleanKey = canonicalId.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-      const fromMap =
-        CATALOG_CHARM_MAP.get(canonicalId) ||
-        CATALOG_CHARM_MAP.get(id) ||
-        CATALOG_CHARM_MAP.get(cleanKey);
-      if (fromMap) return fromMap;
-
-      const preset = CHARM_PRESETS[id] || CHARM_PRESETS[canonicalId];
-      if (preset) return preset;
-
       const anchor = getCharmAnchor(canonicalId) || getCharmAnchor(id) || getCharmAnchor(cleanKey);
-      const aspect = anchor.aspect || 0.75;
+      const aspect = anchor?.aspect || 0.75;
       const baseHeight = 118;
       const height = aspect >= 1.0 ? Math.round((baseHeight * Math.min(1.45, aspect)) / aspect) : baseHeight;
       const width = aspect >= 1.0 ? Math.round(baseHeight * Math.min(1.45, aspect)) : Math.round(baseHeight * aspect);
 
       const hasHook = anchor?.hasHook ?? charmHasHook(canonicalId);
+
+      // Safety check: if id is a custom charm but wasn't found in memory/storage,
+      // fallback to the most recent custom charm if available, instead of an unresolvable .svg!
+      if (id.startsWith('custom-') || id.includes('custom')) {
+        const fallbackCustom = ALL_CHARMS_CATALOG.find(
+          (c) => (c.category === 'Your Own Charms' || c.tags?.includes('custom') || c.id.startsWith('custom-')) && c.icon && c.icon.startsWith('data:')
+        );
+        if (fallbackCustom && fallbackCustom.icon) {
+          return {
+            src: fallbackCustom.icon,
+            width: fallbackCustom.width || width,
+            height: fallbackCustom.height || height,
+            attachOffsetX: 0,
+            attachOffsetY: 0,
+            anchorXRatio: fallbackCustom.anchorXRatio ?? 0.5,
+            anchorYRatio: fallbackCustom.anchorYRatio ?? 0.0,
+            exitXRatio: 0.5,
+            exitYRatio: 1.0,
+            aspect: (fallbackCustom.width && fallbackCustom.height) ? fallbackCustom.width / fallbackCustom.height : aspect,
+            name: fallbackCustom.name || id,
+            cordDrawn: false,
+            hasHook: false,
+          };
+        }
+      }
+
       return {
         src: `/charms/${canonicalId}.svg`,
         width,
         height,
         attachOffsetX: 0,
         attachOffsetY: 0,
-        anchorXRatio: anchor.anchorX,
-        anchorYRatio: anchor.anchorY,
-        exitXRatio: anchor.exitX,
-        exitYRatio: anchor.exitY,
+        anchorXRatio: anchor?.anchorX ?? 0.5,
+        anchorYRatio: anchor?.anchorY ?? 0.0,
+        exitXRatio: anchor?.exitX ?? 0.5,
+        exitYRatio: anchor?.exitY ?? 1.0,
         aspect,
         name: id,
         cordDrawn: false,
@@ -2123,6 +2266,20 @@ export const RealisticHangingCharm: React.FC<RealisticHangingCharmProps> = ({
             <img
               src={getAssetUrl(c.src)}
               alt={c.name}
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.hasRetried) {
+                  img.dataset.hasRetried = 'true';
+                  const fallbackCustom = ALL_CHARMS_CATALOG.find(
+                    (item) => (item.category === 'Your Own Charms' || item.tags?.includes('custom') || item.id.startsWith('custom-')) && item.icon && item.icon.startsWith('data:')
+                  );
+                  if (fallbackCustom && fallbackCustom.icon) {
+                    img.src = fallbackCustom.icon;
+                  } else {
+                    img.src = getAssetUrl('/charms/Avengers/Spider-Man Swinging.svg');
+                  }
+                }
+              }}
               className="w-full h-full pointer-events-none drop-shadow-[0_15px_30px_rgba(0,0,0,0.92)] relative z-10"
               style={{ objectFit: 'contain' }}
               draggable={false}

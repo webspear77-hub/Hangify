@@ -446,8 +446,20 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   // Real-Time Sync with Floating Desktop Overlay (Smoothed with requestAnimationFrame)
   useEffect(() => {
     const activeIds = slotCharmIds.slice(0, charmSlotsCount);
+    const customItems = ALL_CHARMS_CATALOG.filter(
+      (c) => c.category === 'Your Own Charms' || c.tags?.includes('custom') || c.id.startsWith('custom-')
+    );
     const desktopConfig = {
       charmIds: activeIds,
+      customCharms: customItems.map((c) => ({
+        id: c.id,
+        name: c.name,
+        icon: c.icon,
+        width: c.width,
+        height: c.height,
+        anchorXRatio: c.anchorXRatio,
+        anchorYRatio: c.anchorYRatio,
+      })),
       ropeLength: ropeLengthPx,
       ropeWidth: ropeWidthPx,
       ropeStyle: selectedRopeStyle,
@@ -686,6 +698,50 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     setIsUsedOnRope(true);
     setCharmSizePercent(Math.round(charmSizeScale * 9.5));
     setResetKey((k) => k + 1);
+
+    // Immediately sync to desktop overlay
+    const allCustomCharms = ALL_CHARMS_CATALOG.filter(
+      (c) => c.category === 'Your Own Charms' || c.tags?.includes('custom') || c.id.startsWith('custom-')
+    );
+    const updatedSlotIds = [...slotCharmIds];
+    updatedSlotIds[activeSlotIndex] = customId;
+    const activeIds = updatedSlotIds.slice(0, charmSlotsCount);
+    const desktopConfig = {
+      charmIds: activeIds,
+      customCharms: allCustomCharms.map((c) => ({
+        id: c.id,
+        name: c.name,
+        icon: c.icon,
+        width: c.width,
+        height: c.height,
+        anchorXRatio: c.anchorXRatio,
+        anchorYRatio: c.anchorYRatio,
+      })),
+      ropeLength: ropeLengthPx,
+      ropeWidth: ropeWidthPx,
+      ropeStyle: selectedRopeStyle,
+      scale: charmSizePercent / 100,
+      anchorXRatio: horizontalPosPercent / 100,
+      verticalOffset: verticalOffsetPx,
+      opacity: charmOpacity,
+      glow: glowIntensity,
+      isElastic: ropeType === 'elastic',
+      mouseInteraction,
+      visible: showCharmOnDesktop,
+      swingOnLaunch,
+      alwaysOnTop,
+      onTheDesktop,
+      autoHideFullscreen,
+    };
+    try {
+      localStorage.setItem('orbitkeeps_desktop_config', JSON.stringify(desktopConfig));
+      window.dispatchEvent(new CustomEvent('orbitkeeps:charm-changed', { detail: desktopConfig }));
+    } catch {}
+    const native = (window as any).orbitkeepsNative;
+    if (native && native.updateDesktopCharm) {
+      native.updateDesktopCharm(desktopConfig);
+    }
+
     sound.playChime();
   };
 
@@ -705,6 +761,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       width: w,
       height: 118,
       anchorXRatio: charmAnchor.x,
+      anchorYRatio: charmAnchor.y,
       cordDrawn: false,
     };
 
@@ -733,6 +790,49 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     setIsUsedOnRope(true);
     setCharmSizePercent(Math.round(charmSizeScale * 9.5));
     setResetKey((k) => k + 1);
+
+    // Immediately sync to desktop overlay
+    const allCustomCharms = ALL_CHARMS_CATALOG.filter(
+      (c) => c.category === 'Your Own Charms' || c.tags?.includes('custom') || c.id.startsWith('custom-')
+    );
+    const updatedSlotIds = [...slotCharmIds];
+    updatedSlotIds[activeSlotIndex] = customId;
+    const activeIds = updatedSlotIds.slice(0, charmSlotsCount);
+    const desktopConfig = {
+      charmIds: activeIds,
+      customCharms: allCustomCharms.map((c) => ({
+        id: c.id,
+        name: c.name,
+        icon: c.icon,
+        width: c.width,
+        height: c.height,
+        anchorXRatio: c.anchorXRatio,
+        anchorYRatio: c.anchorYRatio,
+      })),
+      ropeLength: ropeLengthPx,
+      ropeWidth: ropeWidthPx,
+      ropeStyle: selectedRopeStyle,
+      scale: charmSizePercent / 100,
+      anchorXRatio: horizontalPosPercent / 100,
+      verticalOffset: verticalOffsetPx,
+      opacity: charmOpacity,
+      glow: glowIntensity,
+      isElastic: ropeType === 'elastic',
+      mouseInteraction,
+      visible: showCharmOnDesktop,
+      swingOnLaunch,
+      alwaysOnTop,
+      onTheDesktop,
+      autoHideFullscreen,
+    };
+    try {
+      localStorage.setItem('orbitkeeps_desktop_config', JSON.stringify(desktopConfig));
+      window.dispatchEvent(new CustomEvent('orbitkeeps:charm-changed', { detail: desktopConfig }));
+    } catch {}
+    const native = (window as any).orbitkeepsNative;
+    if (native && native.updateDesktopCharm) {
+      native.updateDesktopCharm(desktopConfig);
+    }
 
     // Generate Hangly-compatible SVG markup via ImageSvgPicture
     const svgMarkup = ImageSvgPicture.createMarkup(createdImageUrl, w, 118, name);
