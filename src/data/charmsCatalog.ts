@@ -131,7 +131,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "nazar",
     "name": "Nazar boncuğu",
     "category": "Protection",
-    "icon": "/charms/Nazar Boncuğu.svg",
+    "icon": "/charms/Nazar Boncugu.svg",
     "tags": [
       "evil eye",
       "glass",
@@ -212,7 +212,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "panchangJie",
     "name": "Pánchángjié",
     "category": "Luck & Fortune",
-    "icon": "/charms/Pánchang Jié.svg",
+    "icon": "/charms/Panchang Jie.svg",
     "tags": [
       "knot",
       "red",
@@ -373,7 +373,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "thorHammer",
     "name": "Thor Hammer",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Thor Mjölnir.svg",
+    "icon": "/charms/thor-hammer.svg",
     "tags": [
       "Thor",
       "Mjölnir",

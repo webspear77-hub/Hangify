@@ -12,6 +12,12 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^Assets/(.*)$ assets/$1 [NC,L]
 
+  # Normalize unicode accented charm URLs to standard clean ASCII files
+  RewriteRule ^charms/Nazar.*Boncu.*\.svg$ charms/Nazar\ Boncugu.svg [NC,L]
+  RewriteRule ^charms/Avengers/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC,L]
+  RewriteRule ^charms/Thor.*Mj.*lnir\.svg$ charms/thor-hammer.svg [NC,L]
+  RewriteRule ^charms/P.*nchang.*Ji.*\.svg$ charms/panchang-jie.svg [NC,L]
+
   # Serve existing files and directories directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

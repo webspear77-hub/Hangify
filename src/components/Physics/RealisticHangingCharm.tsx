@@ -213,7 +213,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
     name: 'Iron Man',
   },
   'thor-hammer': {
-    src: '/charms/Thor Mjölnir.svg',
+    src: '/charms/thor-hammer.svg',
     width: 74,
     height: 135,
     attachOffsetX: 0,
