@@ -22,13 +22,13 @@ export interface DownloadOptions {
  */
 export const OFFICIAL_DOWNLOADS = {
   // Direct 1-Click Native Windows x64 Setup Executable (.exe)
-  windowsInstaller: '/downloads/OrbitKeeps-win-x64-Setup.exe',
+  windowsInstaller: '/downloads/Hangify-win-x64-Setup.exe',
   // Windows ARM64 Setup Executable
-  windowsArm64: '/downloads/OrbitKeeps-win-x64-Setup.exe',
+  windowsArm64: '/downloads/Hangify-win-x64-Setup.exe',
   // macOS (coming soon)
-  mac: '/downloads/OrbitKeeps-win-x64-Setup.exe',
+  mac: '/downloads/Hangify-win-x64-Setup.exe',
   // Portable version
-  windowsPortable: '/downloads/OrbitKeeps-win-x64-Setup.exe',
+  windowsPortable: '/downloads/Hangify-win-x64-Setup.exe',
   // Releases page
   releases: '/#download',
 };
