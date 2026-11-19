@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/sync-to-root.cjs",
+    "build": "tsc && vite build",
     "deploy": "node scripts/deploy.cjs",
     "start": "node server.js",
     "preview": "vite preview",
