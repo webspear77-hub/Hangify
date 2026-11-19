@@ -92,7 +92,11 @@ function saveCharmConfig(config) {
 function getSavedCharmConfig() {
   try {
     if (fs.existsSync(CHARM_CONFIG_FILE)) {
-      const data = fs.readFileSync(CHARM_CONFIG_FILE, 'utf-8');
+      let data = fs.readFileSync(CHARM_CONFIG_FILE, 'utf-8');
+      if (data && data.charCodeAt(0) === 0xFEFF) {
+        data = data.slice(1);
+      }
+      data = data.trim();
       const parsed = JSON.parse(data);
       if (parsed && Array.isArray(parsed.charmIds) && parsed.charmIds.length > 0) {
         return parsed;
