@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, X, Download } from 'lucide-react';
 import { CollectionCard, CollectionItem } from './CollectionCard';
 import { RealisticHangingCharm } from '../Physics/RealisticHangingCharm';
@@ -343,28 +343,80 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({
             activeCategory.toLowerCase().includes(c.category.toLowerCase())
         );
 
+  const [isHovered, setIsHovered] = useState(false);
+  const [isUserInteracting, setIsUserInteracting] = useState(false);
+
+  // Auto-scroll one-by-one like product showcase
+  useEffect(() => {
+    // If user is hovering over carousel, exploring modal, or manually dragging/touching, pause auto-slide
+    if (isHovered || isUserInteracting || selectedCollection) return;
+
+    const interval = setInterval(() => {
+      if (!scrollContainerRef.current) return;
+      const container = scrollContainerRef.current;
+      const cards = container.children;
+      if (!cards || cards.length === 0) return;
+
+      const firstCard = cards[0] as HTMLElement;
+      const cardWidth = firstCard ? firstCard.offsetWidth : 360;
+      const step = cardWidth + 24; // 24px is gap-6
+
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      if (container.scrollLeft >= maxScroll - 20) {
+        container.scrollTo({ left: 0, behavior: 'smooth' });
+        setCurrentIndex(0);
+      } else {
+        container.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3800);
+
+    return () => clearInterval(interval);
+  }, [isHovered, isUserInteracting, selectedCollection, filteredCollections.length]);
+
+  // Synchronize currentIndex with real scroll position
+  const handleScroll = () => {
+    if (!scrollContainerRef.current) return;
+    const container = scrollContainerRef.current;
+    const firstCard = container.children[0] as HTMLElement;
+    if (!firstCard) return;
+    const step = firstCard.offsetWidth + 24;
+    const idx = Math.round(container.scrollLeft / step);
+    setCurrentIndex(Math.min(filteredCollections.length - 1, Math.max(0, idx)));
+  };
+
   const handlePrev = () => {
     sound.playClick();
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: -430, behavior: 'smooth' });
+      const container = scrollContainerRef.current;
+      const firstCard = container.children[0] as HTMLElement;
+      const step = (firstCard ? firstCard.offsetWidth : 360) + 24;
+      if (container.scrollLeft <= 20) {
+        container.scrollTo({ left: container.scrollWidth, behavior: 'smooth' });
+      } else {
+        container.scrollBy({ left: -step, behavior: 'smooth' });
+      }
     }
-    setCurrentIndex((prev) => Math.max(0, prev - 1));
   };
 
   const handleNext = () => {
     sound.playClick();
     if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollBy({ left: 430, behavior: 'smooth' });
+      const container = scrollContainerRef.current;
+      const firstCard = container.children[0] as HTMLElement;
+      const step = (firstCard ? firstCard.offsetWidth : 360) + 24;
+      const maxScroll = container.scrollWidth - container.clientWidth;
+      if (container.scrollLeft >= maxScroll - 20) {
+        container.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        container.scrollBy({ left: step, behavior: 'smooth' });
+      }
     }
-    setCurrentIndex((prev) =>
-      Math.min(filteredCollections.length - 1, prev + 1)
-    );
   };
 
   return (
-    <section id="collections" className="relative py-24 sm:py-32 bg-[#F9FAF6] border-b border-neutral-200 overflow-hidden">
+    <section id="collections" className="relative py-16 sm:py-24 lg:py-32 bg-[#F9FAF6] border-b border-neutral-200 overflow-hidden">
       
-      <div className="max-w-7xl mx-auto px-6 sm:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Section */}
         <div className="space-y-6">
@@ -375,16 +427,16 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end justify-between">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end justify-between">
             <div className="lg:col-span-7">
-              <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-neutral-900 leading-tight">
+              <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-neutral-900 leading-tight">
                 A charm for <br />
                 every personality<span className="text-[#90B800]">.</span>
               </h2>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-              <p className="text-sm sm:text-base text-neutral-600 max-w-xs leading-relaxed">
+            <div className="lg:col-span-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
+              <p className="text-xs sm:text-base text-neutral-600 max-w-xs leading-relaxed">
                 Some carry luck. Some carry stories. <br />
                 Find the ones that feel like you.
               </p>
@@ -393,14 +445,14 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({
                 <button
                   onClick={handlePrev}
                   aria-label="Previous Collection"
-                  className="w-11 h-11 rounded-full bg-white border border-neutral-300 hover:border-[#90B800] text-neutral-800 hover:text-[#90B800] shadow-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-neutral-300 hover:border-[#90B800] text-neutral-800 hover:text-[#90B800] shadow-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <ArrowLeft size={18} />
                 </button>
                 <button
                   onClick={handleNext}
                   aria-label="Next Collection"
-                  className="w-11 h-11 rounded-full bg-white border border-neutral-300 hover:border-[#90B800] text-neutral-800 hover:text-[#90B800] shadow-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-neutral-300 hover:border-[#90B800] text-neutral-800 hover:text-[#90B800] shadow-sm flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <ArrowRight size={18} />
                 </button>
@@ -416,7 +468,7 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-4 pt-4 scrollbar-none">
+          <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-2 pt-2 scrollbar-none">
             {categories.map((cat) => {
               const active = activeCategory === cat;
               return (
@@ -430,7 +482,7 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({
                       scrollContainerRef.current.scrollTo({ left: 0, behavior: 'smooth' });
                     }
                   }}
-                  className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
+                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
                     active
                       ? 'bg-[#90B800] text-white shadow-[0_4px_15px_rgba(144,184,0,0.35)]'
                       : 'bg-white text-neutral-700 hover:text-neutral-900 border border-neutral-200 hover:border-[#90B800]/50 shadow-sm'
@@ -443,19 +495,81 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({
           </div>
         </div>
 
-        {/* Horizontal Carousel Cards */}
-        <div
-          ref={scrollContainerRef}
-          className="flex items-stretch gap-6 sm:gap-8 overflow-x-auto pt-8 pb-8 scrollbar-none snap-x snap-mandatory"
-        >
-          {filteredCollections.map((col) => (
-            <div key={col.id} className="snap-start">
-              <CollectionCard
-                collection={col}
-                onExplore={(item) => setSelectedCollection(item)}
+        {/* Horizontal Carousel Cards with Auto-Play & Complete 3-Card Fit */}
+        <div className="relative group/carousel">
+          {/* Floating Left Arrow (Desktop / Tablet) */}
+          <button
+            onClick={handlePrev}
+            aria-label="Previous Collection"
+            className="hidden sm:flex absolute -left-4 lg:-left-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white text-neutral-800 hover:text-black hover:border-[#90B800] border border-neutral-300 shadow-xl items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer backdrop-blur-md opacity-0 group-hover/carousel:opacity-100"
+          >
+            <ArrowLeft size={18} />
+          </button>
+
+          {/* Floating Right Arrow (Desktop / Tablet) */}
+          <button
+            onClick={handleNext}
+            aria-label="Next Collection"
+            className="hidden sm:flex absolute -right-4 lg:-right-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-white text-neutral-800 hover:text-black hover:border-[#90B800] border border-neutral-300 shadow-xl items-center justify-center transition-all hover:scale-110 active:scale-95 cursor-pointer backdrop-blur-md opacity-0 group-hover/carousel:opacity-100"
+          >
+            <ArrowRight size={18} />
+          </button>
+
+          <div
+            ref={scrollContainerRef}
+            onScroll={handleScroll}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onTouchStart={() => setIsUserInteracting(true)}
+            onTouchEnd={() => {
+              setTimeout(() => setIsUserInteracting(false), 2000);
+            }}
+            className="flex items-stretch gap-5 sm:gap-6 overflow-x-auto pt-6 sm:pt-8 pb-6 sm:pb-8 scrollbar-none snap-x snap-mandatory scroll-smooth px-1"
+          >
+            {filteredCollections.map((col) => (
+              <div
+                key={col.id}
+                className="snap-start shrink-0 flex flex-col w-[84vw] max-w-[340px] sm:w-[340px] md:w-[360px] lg:w-[calc((100%-3rem)/3)]"
+              >
+                <CollectionCard
+                  collection={col}
+                  onExplore={(item) => setSelectedCollection(item)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Carousel Progress Dots & Auto-Play Indicator */}
+        <div className="flex flex-col items-center justify-center gap-2.5 pt-2">
+          <div className="flex items-center justify-center gap-2 overflow-x-auto max-w-full py-1">
+            {filteredCollections.map((col, idx) => (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  if (scrollContainerRef.current) {
+                    const firstCard = scrollContainerRef.current.children[0] as HTMLElement;
+                    const step = (firstCard ? firstCard.offsetWidth : 360) + 24;
+                    scrollContainerRef.current.scrollTo({ left: idx * step, behavior: 'smooth' });
+                    setCurrentIndex(idx);
+                  }
+                }}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  currentIndex === idx
+                    ? 'w-8 bg-[#90B800] shadow-sm shadow-[#90B800]/40'
+                    : 'w-2 bg-neutral-300 hover:bg-neutral-400'
+                }`}
+                aria-label={`Go to collection ${idx + 1}`}
               />
-            </div>
-          ))}
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px] text-neutral-400 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#90B800] animate-pulse" />
+            <span>Auto-advancing collections • Hover or swipe to pause</span>
+          </div>
         </div>
 
       </div>
