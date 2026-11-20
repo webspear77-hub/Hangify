@@ -9,21 +9,21 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
-  const [downloading, setDownloading] = useState(false);
-  const [downloaded, setDownloaded] = useState(false);
+  const [downloadingPlatform, setDownloadingPlatform] = useState<Platform | null>(null);
+  const [downloadedPlatform, setDownloadedPlatform] = useState<Platform | null>(null);
   const [showPlatformMenu, setShowPlatformMenu] = useState(false);
 
   const handleDownload = (platform: Platform = 'windows') => {
-    setDownloading(true);
+    setDownloadingPlatform(platform);
     setShowPlatformMenu(false);
 
     downloadOrbitKeeps({
       platform,
       onSuccess: () => {
         setTimeout(() => {
-          setDownloading(false);
-          setDownloaded(true);
-          setTimeout(() => setDownloaded(false), 4500);
+          setDownloadingPlatform(null);
+          setDownloadedPlatform(platform);
+          setTimeout(() => setDownloadedPlatform(null), 4500);
         }, 800);
       },
     });
@@ -61,12 +61,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
               {/* Primary: Download for Windows */}
               <button
                 onClick={() => handleDownload('windows')}
-                disabled={downloading}
-                className="group relative px-7 py-4 rounded-full bg-[#90B800] hover:bg-[#7D9F00] text-white font-semibold text-sm sm:text-base flex items-center gap-3 transition-all duration-300 shadow-[0_10px_25px_-5px_rgba(144,184,0,0.4)] active:scale-95 disabled:opacity-80"
+                disabled={downloadingPlatform === 'windows'}
+                className="group relative px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-[#90B800] hover:bg-[#7D9F00] text-white font-semibold text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 transition-all duration-300 shadow-[0_10px_25px_-5px_rgba(144,184,0,0.4)] active:scale-95 disabled:opacity-80"
               >
                 {/* Windows 11 4-square icon */}
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -74,10 +74,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                 </svg>
 
                 <span>
-                  {downloading ? 'Preparing download...' : downloaded ? 'Download Started ✓' : 'Download for Windows'}
+                  {downloadingPlatform === 'windows'
+                    ? 'Preparing Windows...'
+                    : downloadedPlatform === 'windows'
+                    ? 'Download Started ✓'
+                    : 'Download for Windows'}
                 </span>
 
-                {downloaded ? (
+                {downloadedPlatform === 'windows' ? (
+                  <Check size={18} className="text-white" />
+                ) : (
+                  <ArrowUpRight
+                    size={18}
+                    className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                  />
+                )}
+              </button>
+
+              {/* Primary: Download for macOS */}
+              <button
+                onClick={() => handleDownload('mac')}
+                disabled={downloadingPlatform === 'mac'}
+                className="group relative px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-neutral-900 hover:bg-black text-white font-semibold text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 transition-all duration-300 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.3)] active:scale-95 disabled:opacity-80"
+              >
+                <Apple size={18} className="text-white" />
+
+                <span>
+                  {downloadingPlatform === 'mac'
+                    ? 'Preparing macOS...'
+                    : downloadedPlatform === 'mac'
+                    ? 'Download Started ✓'
+                    : 'Download for macOS'}
+                </span>
+
+                {downloadedPlatform === 'mac' ? (
                   <Check size={18} className="text-white" />
                 ) : (
                   <ArrowUpRight
@@ -93,7 +123,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   sound.playClick();
                   if (onOpenDemo) onOpenDemo();
                 }}
-                className="group px-6 py-4 rounded-full bg-white hover:bg-neutral-50 border border-neutral-300 hover:border-[#90B800] text-[#111827] font-medium text-sm sm:text-base flex items-center gap-3 transition-all duration-300 active:scale-95 shadow-sm"
+                className="group px-5 sm:px-6 py-3.5 sm:py-4 rounded-full bg-white hover:bg-neutral-50 border border-neutral-300 hover:border-[#90B800] text-[#111827] font-medium text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 transition-all duration-300 active:scale-95 shadow-sm"
               >
                 <div className="w-6 h-6 rounded-full bg-[#90B800]/15 group-hover:bg-[#90B800]/25 flex items-center justify-center transition-colors">
                   <Play size={11} className="fill-[#90B800] text-[#90B800] translate-x-0.5 transition-colors" />
@@ -109,9 +139,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                 Free download
               </span>
               <span>•</span>
-              <span>Windows 10+</span>
+              <span>Windows 10/11 & macOS 12+</span>
               <span>•</span>
-              <span>Intel & AMD 64-bit</span>
+              <span>Intel, AMD & Apple Silicon</span>
               <span>•</span>
               <button
                 type="button"
@@ -121,7 +151,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                 }}
                 className="hover:text-[#90B800] transition-colors underline underline-offset-2 flex items-center gap-1 text-neutral-600 font-medium"
               >
-                Other platforms
+                All versions
               </button>
               <span>•</span>
               <button
@@ -154,7 +184,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   >
                     <Monitor size={15} className="text-[#90B800]" />
                     <div>
-                      <div className="font-semibold text-neutral-900">Windows x64 Setup (.exe)</div>
+                      <div className="font-semibold text-neutral-900">Windows Standalone (.exe)</div>
                       <div className="text-[10px] text-neutral-500">Direct Hangify Setup — no ZIP needed</div>
                     </div>
                   </button>
@@ -164,8 +194,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   >
                     <Apple size={15} className="text-neutral-700" />
                     <div>
-                      <div className="font-semibold text-neutral-900">macOS — Coming Soon</div>
-                      <div className="text-[10px] text-neutral-500">macOS version in development</div>
+                      <div className="font-semibold text-neutral-900">macOS App (.zip)</div>
+                      <div className="text-[10px] text-neutral-500">Apple Silicon & Intel Mac (Ready)</div>
                     </div>
                   </button>
                 </div>

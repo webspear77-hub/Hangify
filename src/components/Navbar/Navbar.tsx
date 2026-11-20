@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, VolumeX, Menu, X, ArrowUpRight, Monitor } from 'lucide-react';
+import { Volume2, VolumeX, Menu, X, ArrowUpRight, Monitor, Apple } from 'lucide-react';
 import { sound } from '../../utils/sound';
+import { downloadOrbitKeeps } from '../../utils/download';
 
 interface NavbarProps {
   onOpenDemo?: () => void;
@@ -171,13 +172,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
               {link.label}
             </a>
           ))}
-          <div className="pt-4 border-t border-neutral-200 flex flex-col gap-3">
+          <div className="pt-4 border-t border-neutral-200 flex flex-col gap-2.5">
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                if (onOpenDemo) onOpenDemo();
+                downloadOrbitKeeps({ platform: 'windows' });
               }}
-              className="w-full py-3 rounded-full bg-[#90B800] text-white font-semibold text-center flex items-center justify-center gap-2 shadow-md"
+              className="w-full py-3 rounded-full bg-[#90B800] hover:bg-[#7D9F00] text-white font-semibold text-center flex items-center justify-center gap-2 shadow-md transition-colors"
             >
               <span>Download for Windows</span>
               <ArrowUpRight size={16} />
@@ -185,9 +186,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
+                downloadOrbitKeeps({ platform: 'mac' });
+              }}
+              className="w-full py-3 rounded-full bg-neutral-900 hover:bg-black text-white font-semibold text-center flex items-center justify-center gap-2 shadow-md transition-colors"
+            >
+              <Apple size={16} />
+              <span>Download for macOS</span>
+              <ArrowUpRight size={16} />
+            </button>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
                 if (onOpenCustomModal) onOpenCustomModal();
               }}
-              className="w-full py-2.5 rounded-full bg-neutral-100 border border-neutral-200 text-neutral-800 text-sm font-medium"
+              className="w-full py-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200/80 border border-neutral-200 text-neutral-800 text-sm font-medium transition-colors"
             >
               Create a Charm
             </button>
