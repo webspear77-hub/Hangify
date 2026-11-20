@@ -43,6 +43,7 @@ import { ImageSvgPicture } from '../../utils/imageSvgPicture';
 import { FrameAudit, LiveObjects, globalFrameAudit } from '../../utils/frameAudit';
 import { globalDisplayTiming } from '../../utils/displayTiming';
 import { downloadOrbitKeeps, Platform } from '../../utils/download';
+import { getApiUrl } from '../../utils/apiBase';
 import { HanglyPrimaryButton, HanglySecondaryButton } from '../UI/HanglyButtons';
 import { AppIconImage, AppInfo, SupportCard } from '../../utils/appIconImage';
 import { SupportSheet } from './SupportSheet';
@@ -516,8 +517,21 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   }, [soundVolume]);
 
   // About Tab State
+  interface LiveUpdateInfo {
+    hasUpdate: boolean;
+    currentVersion: string;
+    currentBuild: number;
+    latestVersion: string;
+    latestBuild: number;
+    releaseDate?: string;
+    downloadUrl?: string;
+    notes?: string;
+    changelog?: string[];
+    fileSize?: string;
+  }
   const [checkingUpdate, setCheckingUpdate] = useState(false);
-  const [updateStatus, setUpdateStatus] = useState<string | null>(null);
+  const [updateInfo, setUpdateInfo] = useState<LiveUpdateInfo | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
   const [secretsCount, setSecretsCount] = useState<number>(2);
   const [secretMessage, setSecretMessage] = useState<string | null>(null);
   const [lastSecret, setLastSecret] = useState<string | null>(null);
@@ -1045,7 +1059,17 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     if (selectedCategory === 'Custom' || selectedCategory === 'Your Own Charms') {
       return charm.category === 'Custom' || charm.category === 'Your Own Charms' || charm.tags.includes('custom') || charm.tags.includes('your own');
     }
-    return charm.category.toLowerCase() === selectedCategory.toLowerCase();
+
+    const sel = selectedCategory.toLowerCase().trim();
+    const charmCat = charm.category.toLowerCase().trim();
+
+    if (charmCat === sel) return true;
+    if ((sel === 'marvel' || sel === 'avengers') && (charmCat === 'marvel' || charmCat === 'avengers')) return true;
+    if ((sel === 'pokemon' || sel === 'pokémon') && (charmCat === 'pokemon' || charmCat === 'pokémon')) return true;
+    if ((sel === 'football' || sel === 'football legends') && (charmCat === 'football' || charmCat === 'football legends')) return true;
+    if ((sel === 'music' || sel === 'music legends') && (charmCat === 'music' || charmCat === 'music legends')) return true;
+
+    return false;
   });
 
   // Category carousel scroll handler and dynamic category counters
@@ -1190,9 +1214,6 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     if (e.button !== 0) return; // Only primary click
     const target = categoryCarouselRef.current;
     if (!target) return;
-    try {
-      target.setPointerCapture(e.pointerId);
-    } catch {}
     carouselPointerState.current = {
       isDown: true,
       startX: e.clientX,
@@ -1200,16 +1221,22 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       hasDragged: false,
       pointerId: e.pointerId,
     };
-    setIsCarouselDragging(true);
+    setIsCarouselDragging(false);
   };
 
   const handleCarouselPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!carouselPointerState.current.isDown || !categoryCarouselRef.current) return;
     const deltaX = e.clientX - carouselPointerState.current.startX;
-    if (Math.abs(deltaX) > 4) {
-      carouselPointerState.current.hasDragged = true;
+    if (Math.abs(deltaX) > 10) {
+      if (!carouselPointerState.current.hasDragged) {
+        carouselPointerState.current.hasDragged = true;
+        try {
+          categoryCarouselRef.current.setPointerCapture(carouselPointerState.current.pointerId);
+        } catch {}
+        setIsCarouselDragging(true);
+      }
+      categoryCarouselRef.current.scrollLeft = carouselPointerState.current.scrollLeft - deltaX;
     }
-    categoryCarouselRef.current.scrollLeft = carouselPointerState.current.scrollLeft - deltaX;
   };
 
   const handleCarouselPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1219,11 +1246,16 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           categoryCarouselRef.current.releasePointerCapture(carouselPointerState.current.pointerId);
         } catch {}
       }
+      const didDrag = carouselPointerState.current.hasDragged;
       carouselPointerState.current.isDown = false;
       setIsCarouselDragging(false);
-      setTimeout(() => {
+      if (didDrag) {
+        setTimeout(() => {
+          carouselPointerState.current.hasDragged = false;
+        }, 100);
+      } else {
         carouselPointerState.current.hasDragged = false;
-      }, 80);
+      }
     }
   };
 
@@ -1232,9 +1264,6 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     if (e.button !== 0) return;
     const target = categoryPillsRef.current;
     if (!target) return;
-    try {
-      target.setPointerCapture(e.pointerId);
-    } catch {}
     pillsPointerState.current = {
       isDown: true,
       startX: e.clientX,
@@ -1242,16 +1271,22 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       hasDragged: false,
       pointerId: e.pointerId,
     };
-    setIsPillsDragging(true);
+    setIsPillsDragging(false);
   };
 
   const handlePillsPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!pillsPointerState.current.isDown || !categoryPillsRef.current) return;
     const deltaX = e.clientX - pillsPointerState.current.startX;
-    if (Math.abs(deltaX) > 4) {
-      pillsPointerState.current.hasDragged = true;
+    if (Math.abs(deltaX) > 10) {
+      if (!pillsPointerState.current.hasDragged) {
+        pillsPointerState.current.hasDragged = true;
+        try {
+          categoryPillsRef.current.setPointerCapture(pillsPointerState.current.pointerId);
+        } catch {}
+        setIsPillsDragging(true);
+      }
+      categoryPillsRef.current.scrollLeft = pillsPointerState.current.scrollLeft - deltaX;
     }
-    categoryPillsRef.current.scrollLeft = pillsPointerState.current.scrollLeft - deltaX;
   };
 
   const handlePillsPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1261,11 +1296,16 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           categoryPillsRef.current.releasePointerCapture(pillsPointerState.current.pointerId);
         } catch {}
       }
+      const didDrag = pillsPointerState.current.hasDragged;
       pillsPointerState.current.isDown = false;
       setIsPillsDragging(false);
-      setTimeout(() => {
+      if (didDrag) {
+        setTimeout(() => {
+          pillsPointerState.current.hasDragged = false;
+        }, 100);
+      } else {
         pillsPointerState.current.hasDragged = false;
-      }, 80);
+      }
     }
   };
 
@@ -1351,14 +1391,76 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     downloadOrbitKeeps({ platform });
   };
 
-  const handleCheckUpdate = () => {
+  const handleCheckUpdate = async () => {
     sound.playClick();
     setCheckingUpdate(true);
-    setUpdateStatus(null);
-    setTimeout(() => {
-      setCheckingUpdate(false);
-      setUpdateStatus('Hangify v2.4.0 (Build 8) is the latest version. All channels synchronized.');
-    }, 1200);
+    setUpdateInfo(null);
+    setUpdateError(null);
+
+    let data: any = null;
+
+    // Source 1: Live Hostinger backend endpoint
+    try {
+      const primaryUrl = getApiUrl(`/api/version.php?t=${Date.now()}`);
+      const res = await fetch(primaryUrl);
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && (ct.includes('application/json') || ct.includes('text/json'))) {
+        data = await res.json();
+      }
+    } catch {}
+
+    // Source 2: Direct static version.json fallback
+    if (!data || !data.version) {
+      try {
+        const staticUrl = getApiUrl(`/api/version.json?t=${Date.now()}`);
+        const resStatic = await fetch(staticUrl);
+        const ct = resStatic.headers.get('content-type') || '';
+        if (resStatic.ok && !ct.includes('text/html')) {
+          data = await resStatic.json();
+        }
+      } catch {}
+    }
+
+    // Source 3: GitHub Official Registry fallback
+    if (!data || !data.version) {
+      try {
+        const ghUrl = `https://raw.githubusercontent.com/webspear77-hub/Hangify/main/public/api/version.json?t=${Date.now()}`;
+        const resGh = await fetch(ghUrl);
+        if (resGh.ok) {
+          data = await resGh.json();
+        }
+      } catch {}
+    }
+
+    if (data && data.version) {
+      const serverVersion = String(data.version || '2.4.0').trim();
+      const serverBuild = parseInt(String(data.buildNumber || '8'), 10);
+      const currentVersion = String(AppInfo.version || '2.4.0').trim();
+      const currentBuild = parseInt(String(AppInfo.buildNumber || '8'), 10);
+
+      const hasUpdate = serverBuild > currentBuild || (serverBuild === currentBuild && serverVersion > currentVersion);
+
+      setUpdateInfo({
+        hasUpdate,
+        currentVersion,
+        currentBuild,
+        latestVersion: serverVersion,
+        latestBuild: serverBuild,
+        releaseDate: data.releaseDate,
+        downloadUrl: data.downloadUrl || 'https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-win-x64-Setup.exe',
+        fileSize: data.fileSize || '412 MB',
+        notes: data.notes || '',
+        changelog: Array.isArray(data.changelog) ? data.changelog : [],
+      });
+
+      if (hasUpdate) {
+        sound.playChime();
+      }
+    } else {
+      setUpdateError('Hangify update server is syncing. Please upload hangify-website-ready.zip to Hostinger to activate live updates.');
+    }
+
+    setCheckingUpdate(false);
   };
 
   const SECRETS_VAULT = [
@@ -2114,6 +2216,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                                 if (pillsPointerState.current.hasDragged) return;
                                 sound.playClick();
                                 setSelectedCategory(cat);
+                                setSearchQuery('');
                               }}
                               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                                 isCatSelected
@@ -2224,7 +2327,9 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                                 onClick={() => {
                                   if (carouselPointerState.current.hasDragged) return;
                                   sound.playClick();
-                                  setSelectedCategory(isCustomCard ? 'Custom' : card.categoryKey);
+                                  const targetKey = isCustomCard ? 'Custom' : card.categoryKey;
+                                  setSelectedCategory(targetKey);
+                                  setSearchQuery('');
                                 }}
                                 className={`shrink-0 w-[285px] sm:w-[315px] h-[105px] rounded-2xl p-3.5 flex items-center gap-3.5 text-left cursor-pointer transition-all duration-200 active:scale-[0.98] select-none ${
                                   isCardSelected
@@ -3726,21 +3831,77 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                   <button
                     onClick={handleCheckUpdate}
                     disabled={checkingUpdate}
-                    className="w-full py-3 rounded-xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-xs font-semibold text-neutral-800 transition-colors flex items-center justify-center gap-2 shadow-sm"
+                    className="w-full py-3 rounded-xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-xs font-semibold text-neutral-800 transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-60"
                   >
                     <RefreshCw
                       size={14}
                       className={checkingUpdate ? 'animate-spin text-[#90B800]' : 'text-[#90B800]'}
                     />
                     <span>
-                      {checkingUpdate ? 'Checking GitHub Release Registry...' : 'Check for updates'}
+                      {checkingUpdate ? 'Connecting to live Hangify update registry...' : 'Check for updates'}
                     </span>
                   </button>
 
-                  {updateStatus && (
-                    <div className="p-3 rounded-xl bg-[#F4F6EE] border border-[#90B800]/40 text-xs text-neutral-800 flex items-center gap-2">
-                      <Check size={14} className="text-[#90B800]" />
-                      <span>{updateStatus}</span>
+                  {/* Update Available Banner */}
+                  {updateInfo?.hasUpdate && (
+                    <div className="p-4 rounded-2xl bg-gradient-to-br from-[#F4F6EE] to-[#E9F0D0] border-2 border-[#90B800] text-neutral-900 space-y-3 shadow-md animate-fadeIn">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#90B800] animate-ping" />
+                          <span className="font-extrabold text-xs text-[#556E00] uppercase tracking-wide">
+                            🚀 Update Available!
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#90B800] text-black font-bold">
+                          v{updateInfo.latestVersion} (Build {updateInfo.latestBuild})
+                        </span>
+                      </div>
+
+                      {updateInfo.notes && (
+                        <p className="text-xs text-neutral-700 leading-relaxed font-medium">
+                          {updateInfo.notes}
+                        </p>
+                      )}
+
+                      {updateInfo.changelog && updateInfo.changelog.length > 0 && (
+                        <div className="space-y-1 bg-white/80 backdrop-blur-sm p-3 rounded-xl border border-[#90B800]/30 text-[11px] text-neutral-700">
+                          <div className="font-bold text-neutral-900 text-xs mb-1">What's New in this Build:</div>
+                          {updateInfo.changelog.map((item, idx) => (
+                            <div key={idx} className="flex items-start gap-1.5">
+                              <span className="text-[#90B800] font-bold">•</span>
+                              <span>{item}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="pt-1">
+                        <button
+                          onClick={() => handleDownload('windows-installer')}
+                          className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#90B800] to-[#E1E100] text-black font-extrabold text-xs hover:brightness-105 active:scale-95 transition-all shadow flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                          <Download size={14} className="text-black" />
+                          <span>Download & Update Now ({updateInfo.fileSize || '412 MB'})</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Up to date confirmation */}
+                  {updateInfo && !updateInfo.hasUpdate && (
+                    <div className="p-3 rounded-xl bg-[#F4F6EE] border border-[#90B800]/40 text-xs text-neutral-800 flex items-center gap-2 animate-fadeIn">
+                      <Check size={14} className="text-[#90B800] shrink-0" />
+                      <span>
+                        Hangify v{updateInfo.currentVersion} (Build {updateInfo.currentBuild}) is the latest version. All channels synchronized.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Error banner */}
+                  {updateError && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 flex items-center gap-2 animate-fadeIn">
+                      <span className="text-sm">⚠️</span>
+                      <span>{updateError}</span>
                     </div>
                   )}
 

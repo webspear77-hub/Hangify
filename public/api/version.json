@@ -1,0 +1,21 @@
+{
+  "name": "Hangify",
+  "version": "2.4.0",
+  "buildNumber": 8,
+  "releaseDate": "2026-11-20",
+  "minRequiredVersion": "2.0.0",
+  "downloadUrl": "https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-win-x64-Setup.exe",
+  "installerName": "Hangify-win-x64-Setup.exe",
+  "fileSize": "412 MB",
+  "macDownloadUrl": "https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-macOS.zip",
+  "macInstallerName": "Hangify-macOS.zip",
+  "macFileSize": "125 MB",
+  "notes": "Official stable release with 160+ 3D digital charms, real-time rope swinging physics, and instant AI background removal.",
+  "changelog": [
+    "160+ interactive 3D digital charms with dynamic swinging physics",
+    "Instant AI background removal Creator Studio with custom charms",
+    "Hardware-accelerated desktop overlay window (Ctrl+Shift+O toggle)",
+    "Live cloud synchronization for newly released charms & categories",
+    "Multi-monitor support and automatic hide on fullscreen gaming/apps"
+  ]
+}

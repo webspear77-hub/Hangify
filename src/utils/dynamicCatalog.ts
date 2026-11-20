@@ -5,6 +5,7 @@
 
 import { ALL_CHARMS_CATALOG, LibraryCharmItem, registerCustomCharm, deleteCustomCharm as deleteCatalogCharm } from '../data/charmsCatalog';
 import { CATEGORY_FEED_CARDS, CategoryFeedCardItem } from '../data/categoryCardsData';
+import { getApiUrl } from './apiBase';
 
 export interface DynamicCategory {
   id?: string;
@@ -70,7 +71,7 @@ class DynamicCatalogStore {
   public async fetchFromApi() {
     try {
       // 1. Fetch Categories
-      const catRes = await fetch('/api/categories.php');
+      const catRes = await fetch(getApiUrl('/api/categories.php'));
       if (catRes.ok) {
         const catData = await catRes.json();
         if (catData.categories && Array.isArray(catData.categories)) {
@@ -79,7 +80,7 @@ class DynamicCatalogStore {
       }
 
       // 2. Fetch Charms
-      const charmRes = await fetch('/api/charms.php');
+      const charmRes = await fetch(getApiUrl('/api/charms.php'));
       if (charmRes.ok) {
         const charmData = await charmRes.json();
         if (charmData.charms && Array.isArray(charmData.charms)) {
@@ -126,7 +127,7 @@ class DynamicCatalogStore {
     this.saveToStorage();
 
     try {
-      await fetch('/api/categories.php', {
+      await fetch(getApiUrl('/api/categories.php'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -145,7 +146,7 @@ class DynamicCatalogStore {
     this.saveToStorage();
 
     try {
-      await fetch(`/api/categories.php?key=${encodeURIComponent(categoryKey)}`, {
+      await fetch(getApiUrl(`/api/categories.php?key=${encodeURIComponent(categoryKey)}`), {
         method: 'DELETE',
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       });
@@ -186,7 +187,7 @@ class DynamicCatalogStore {
     this.saveToStorage();
 
     try {
-      await fetch('/api/charms.php', {
+      await fetch(getApiUrl('/api/charms.php'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -206,7 +207,7 @@ class DynamicCatalogStore {
     this.saveToStorage();
 
     try {
-      await fetch(`/api/charms.php?id=${encodeURIComponent(charmId)}`, {
+      await fetch(getApiUrl(`/api/charms.php?id=${encodeURIComponent(charmId)}`), {
         method: 'DELETE',
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
       });

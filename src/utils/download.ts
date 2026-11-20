@@ -25,8 +25,8 @@ export const OFFICIAL_DOWNLOADS = {
   windowsInstaller: '/downloads/Hangify-win-x64-Setup.exe',
   // Windows ARM64 Setup Executable
   windowsArm64: '/downloads/Hangify-win-x64-Setup.exe',
-  // macOS (coming soon)
-  mac: '/downloads/Hangify-win-x64-Setup.exe',
+  // macOS (Apple Silicon & Intel)
+  mac: '/downloads/Hangify-macOS.zip',
   // Portable version
   windowsPortable: '/downloads/Hangify-win-x64-Setup.exe',
   // Releases page
@@ -61,7 +61,7 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
       break;
     case 'mac':
       url = OFFICIAL_DOWNLOADS.mac;
-      filename = 'Hangify-win-x64-Setup.exe';
+      filename = 'Hangify-macOS.zip';
       break;
     default:
       url = OFFICIAL_DOWNLOADS.windowsInstaller;
