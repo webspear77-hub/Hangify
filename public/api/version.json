@@ -7,9 +7,9 @@
   "downloadUrl": "https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-win-x64-Setup.exe",
   "installerName": "Hangify-win-x64-Setup.exe",
   "fileSize": "412 MB",
-  "macDownloadUrl": "https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-macOS.zip",
-  "macInstallerName": "Hangify-macOS.zip",
-  "macFileSize": "125 MB",
+  "macDownloadUrl": "https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg",
+  "macInstallerName": "Hangify-macOS.dmg",
+  "macFileSize": "Not measured yet - see the GitHub Release page",
   "notes": "Official stable release with 160+ 3D digital charms, real-time rope swinging physics, and instant AI background removal.",
   "changelog": [
     "160+ interactive 3D digital charms with dynamic swinging physics",

@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "electron:start": "electron electron/main.cjs",
     "electron:pack": "npm run build && electron-builder --win --dir",
-    "electron:dist": "npm run build && electron-builder --win nsis"
+    "electron:dist": "npm run build && electron-builder --win nsis",
+    "electron:icon:mac": "node scripts/make-mac-icon.cjs",
+    "electron:dist:mac": "npm run build && npm run electron:icon:mac && electron-builder --mac"
   },
   "build": {
     "appId": "com.hangify.desktop",
@@ -31,6 +33,50 @@
       ],
       "icon": "public/app-icon.png",
       "artifactName": "Hangify-Windows-${version}-Setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.entertainment",
+      "identity": null,
+      "notarize": false,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Hangify-macOS.${ext}"
+    },
+    "dmg": {
+      "title": "HANGIFY Installer",
+      "backgroundColor": "#f5f5f4",
+      "window": {
+        "width": 560,
+        "height": 360
+      },
+      "contents": [
+        {
+          "x": 150,
+          "y": 190,
+          "type": "file"
+        },
+        {
+          "x": 410,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     }
   },
   "dependencies": {

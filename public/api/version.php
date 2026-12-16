@@ -22,9 +22,9 @@ if (file_exists($jsonPath)) {
             'downloadUrl' => $data['downloadUrl'] ?? 'https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-win-x64-Setup.exe',
             'installerName' => $data['installerName'] ?? 'Hangify-win-x64-Setup.exe',
             'fileSize' => $data['fileSize'] ?? '412 MB',
-            'macDownloadUrl' => $data['macDownloadUrl'] ?? 'https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-macOS.zip',
-            'macInstallerName' => $data['macInstallerName'] ?? 'Hangify-macOS.zip',
-            'macFileSize' => $data['macFileSize'] ?? '125 MB',
+            'macDownloadUrl' => $data['macDownloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg',
+            'macInstallerName' => $data['macInstallerName'] ?? 'Hangify-macOS.dmg',
+            'macFileSize' => $data['macFileSize'] ?? 'Not measured yet - see the GitHub Release page',
             'notes' => $data['notes'] ?? 'Official release with 160+ charms.',
             'changelog' => $data['changelog'] ?? []
         ]);

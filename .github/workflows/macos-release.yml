@@ -1,0 +1,103 @@
+name: Build macOS installer (.dmg)
+
+# A .dmg can only be built on macOS (Apple's hdiutil/iconutil), so this job runs on a
+# GitHub macOS runner. Trigger it by pushing a version tag, or by hand:
+#   Actions -> "Build macOS installer (.dmg)" -> Run workflow
+# The result is published to GitHub Releases as a stable link:
+#   https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg
+
+on:
+  workflow_dispatch:
+    inputs:
+      archs:
+        description: 'Which Mac chips to build for'
+        type: choice
+        required: false
+        default: 'universal'
+        options:
+          - universal
+          - arm64
+          - x64
+      prerelease:
+        description: 'Mark the GitHub Release as a draft/prerelease'
+        type: boolean
+        required: false
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macos-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dmg:
+    name: Build on macOS (${{ inputs.archs || 'universal' }})
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the web bundle (dist/)
+        run: npm run build
+
+      # sharp is only needed to rasterise the logo into a .icns-sized PNG, so it is not
+      # a project dependency (it would slow down every website deploy for nothing).
+      - name: Install sharp for the icon
+        run: npm install --no-save sharp@0.33.5
+
+      - name: Make the macOS icon (build/icon.png)
+        run: node scripts/make-mac-icon.cjs
+
+      - name: Build .dmg and .zip
+        run: npx electron-builder --mac --${{ inputs.archs || 'universal' }}
+
+      - name: Show what was built
+        run: ls -lh dist-electron
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHS: ${{ inputs.archs || 'universal' }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          NOTES="Hangify ${VERSION} for macOS (Apple Silicon and Intel).
+
+          Install: open Hangify-macOS.dmg, drag HANGIFY into Applications.
+
+          First launch: the app is not signed with an Apple Developer ID, so macOS
+          warns once. Right-click the app and choose Open, then click Open again."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist-electron/*.dmg dist-electron/*.zip --clobber
+          else
+            FLAGS=(--target "$GITHUB_SHA" --title "Hangify $TAG")
+            [ "$PRERELEASE" = "true" ] && FLAGS+=(--prerelease)
+            gh release create "$TAG" dist-electron/*.dmg dist-electron/*.zip \
+              --notes "$NOTES" "${FLAGS[@]}"
+          fi
+          echo "Download link: https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg"
+
+      - name: Keep a copy as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hangify-macOS-${{ inputs.archs || 'universal' }}
+          path: |
+            dist-electron/*.dmg
+            dist-electron/*.zip
+          if-no-files-found: error

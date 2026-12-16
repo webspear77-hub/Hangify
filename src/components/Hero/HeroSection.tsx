@@ -194,8 +194,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   >
                     <Apple size={15} className="text-neutral-700" />
                     <div>
+                      <div className="font-semibold text-neutral-900">macOS Disk Image (.dmg)</div>
+                      <div className="text-[10px] text-neutral-500">Apple Silicon & Intel · drag to Applications</div>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => handleDownload('mac-zip')}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
+                  >
+                    <Apple size={15} className="text-neutral-400" />
+                    <div>
                       <div className="font-semibold text-neutral-900">macOS App (.zip)</div>
-                      <div className="text-[10px] text-neutral-500">Apple Silicon & Intel Mac (Ready)</div>
+                      <div className="text-[10px] text-neutral-500">Same build, for blocked networks</div>
                     </div>
                   </button>
                 </div>
