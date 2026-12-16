@@ -52,7 +52,7 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
+      "icon": "resources/icon.png",
       "category": "public.app-category.entertainment",
       "identity": null,
       "notarize": false,

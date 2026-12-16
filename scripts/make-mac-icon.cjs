@@ -1,12 +1,14 @@
 /**
- * Creates build/icon.png (1024x1024) for the macOS .app bundle.
+ * Checks (and if needed re-creates) resources/icon.png (1024x1024) for the macOS
+ * .app bundle. The committed file is the shipping icon; this script only rebuilds it
+ * when it is missing.
  *
  * macOS needs a big icon: electron-builder refuses anything under 512x512, and the
- * repo only carries public/app-icon.png at 101x103. So the vector logo
+ * site assets (public/app-icon.png) are only 101x103. So the vector logo
  * (public/favicon.svg) is rasterised instead.
  *
  * Order of preference:
- *   1. build/icon.png that already exists  -> left alone (drop your own 1024x1024
+ *   1. resources/icon.png that already exists -> left alone (drop your own 1024x1024
  *      PNG there and it is used as-is; that is how you ship the real logo)
  *   2. public/favicon.svg rasterised with sharp
  *   3. warning only: the build continues with Electron's default icon
@@ -18,7 +20,7 @@ const path = require('path');
 
 const SIZE = 1024;
 const root = path.resolve(__dirname, '..');
-const outDir = path.join(root, 'build');
+const outDir = path.join(root, 'resources');
 const outPng = path.join(outDir, 'icon.png');
 const sourceSvg = path.join(root, 'public', 'favicon.svg');
 
@@ -30,7 +32,7 @@ function pngSize(file) {
 
 if (!fs.existsSync(outPng)) {
   if (!fs.existsSync(sourceSvg)) {
-    console.warn('[mac icon] no build/icon.png and no public/favicon.svg - using the default Electron icon');
+    console.warn('[mac icon] no resources/icon.png and no public/favicon.svg - using the default Electron icon');
     process.exit(0);
   }
 
@@ -39,7 +41,7 @@ if (!fs.existsSync(outPng)) {
     sharp = require('sharp');
   } catch (err) {
     console.warn('[mac icon] sharp is not installed, cannot rasterise the SVG - using the default Electron icon');
-    console.warn('[mac icon] fix: npm ci   (or put your own 1024x1024 PNG at build/icon.png)');
+    console.warn('[mac icon] fix: npm ci   (or put your own 1024x1024 PNG at resources/icon.png)');
     process.exit(0);
   }
 
@@ -57,9 +59,9 @@ if (!fs.existsSync(outPng)) {
   const size = pngSize(outPng);
   const dims = size ? `${size.width}x${size.height}` : 'unknown size';
   if (size && (size.width < 512 || size.height < 512)) {
-    console.warn(`[mac icon] build/icon.png is ${dims} - macOS wants at least 512x512, replace it`);
+    console.warn(`[mac icon] resources/icon.png is ${dims} - macOS wants at least 512x512, replace it`);
   } else {
-    console.log(`[mac icon] using existing build/icon.png (${dims})`);
+    console.log(`[mac icon] using existing resources/icon.png (${dims})`);
   }
 }
 

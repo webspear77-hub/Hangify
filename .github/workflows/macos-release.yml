@@ -57,20 +57,20 @@ jobs:
       - name: Build the web bundle (dist/)
         run: npm run build
 
-      # sharp is only needed to rasterise the logo into a .icns-sized PNG, so it is not
-      # a project dependency (it would slow down every website deploy for nothing).
-      - name: Install sharp for the icon
-        run: npm install --no-save sharp@0.33.5
-
-      - name: Make the macOS icon (build/icon.png)
-        run: node scripts/make-mac-icon.cjs
+      # The 1024x1024 Dock icon is committed at resources/icon.png (built by
+      # scripts/make-mac-icon.cjs), so nothing has to be rasterised here.
 
       - name: Build .dmg and .zip
         shell: bash
         run: |
           set -o pipefail
+          # "--publish never": electron-builder otherwise tries to upload the dmg block
+          # map to GitHub Releases itself and aborts the whole build with
+          # "GitHub Personal Access Token is not set". The Release is created by the
+          # "Publish to GitHub Releases" step below with the workflow token instead.
           # Keep the whole output in a file so the failure step below can quote it.
-          npx electron-builder --mac --${{ inputs.archs || 'universal' }} 2>&1 | tee mac-build.log
+          npx electron-builder --mac --${{ inputs.archs || 'universal' }} \
+            --publish never 2>&1 | tee mac-build.log
 
       # Job logs need a signed-in browser to read; annotations are public. Republish the
       # last lines of the failed build as an annotation so the error is readable anywhere.
