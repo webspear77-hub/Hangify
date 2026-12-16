@@ -179,13 +179,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                     </div>
                   </button>
                   <button
-                    onClick={() => handleDownload('windows')}
+                    onClick={() => handleDownload('windows-portable')}
                     className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
                   >
                     <Monitor size={15} className="text-[#90B800]" />
                     <div>
-                      <div className="font-semibold text-neutral-900">Windows Standalone (.exe)</div>
-                      <div className="text-[10px] text-neutral-500">Direct Hangify Setup — no ZIP needed</div>
+                      <div className="font-semibold text-neutral-900">Windows Portable (.exe)</div>
+                      <div className="text-[10px] text-neutral-500">Runs without installing — no admin rights</div>
                     </div>
                   </button>
                   <button

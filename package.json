@@ -32,10 +32,19 @@
     ],
     "win": {
       "target": [
-        "dir"
+        "dir",
+        "nsis",
+        "portable"
       ],
-      "icon": "public/app-icon.png",
-      "artifactName": "Hangify-Windows-${version}-Setup.${ext}"
+      "icon": "public/app-icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Hangify-win-x64-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Hangify-win-x64-Portable.${ext}"
     },
     "mac": {
       "target": [

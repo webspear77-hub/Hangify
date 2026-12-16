@@ -9,6 +9,47 @@ header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('Expires: 0');
 
+/**
+ * The installers are ~250 MB binaries served by GitHub Releases, so their size is read
+ * from the GitHub Release API rather than hard-coded here: a hard-coded size goes stale on
+ * the next release and the desktop app prints it on its "Download & Update" button.
+ * Cached on disk for 15 minutes; if GitHub cannot be reached the caller falls back to the
+ * text in version.json, so the API never fails because of this.
+ */
+function releaseAssetSizeMb(string $repo, string $asset): ?string
+{
+    $cacheFile = sys_get_temp_dir() . '/hangify-release-sizes.json';
+    $sizes = null;
+    if (is_readable($cacheFile) && (time() - filemtime($cacheFile) < 900)) {
+        $sizes = json_decode((string) file_get_contents($cacheFile), true);
+    }
+    if (!is_array($sizes)) {
+        $ctx = stream_context_create(['http' => [
+            'timeout' => 4,
+            'header' => "User-Agent: hangify-site\r\nAccept: application/vnd.github+json\r\n",
+        ]]);
+        $raw = @file_get_contents("https://api.github.com/repos/{$repo}/releases/latest", false, $ctx);
+        $release = $raw ? json_decode($raw, true) : null;
+        $sizes = [];
+        foreach (($release['assets'] ?? []) as $assetRow) {
+            if (!empty($assetRow['name']) && isset($assetRow['size'])) {
+                $sizes[$assetRow['name']] = (int) $assetRow['size'];
+            }
+        }
+        if ($sizes) {
+            @file_put_contents($cacheFile, json_encode($sizes));
+        }
+    }
+    if (empty($sizes[$asset])) {
+        return null;
+    }
+    return round($sizes[$asset] / 1048576) . ' MB';
+}
+
+$repo = 'webspear77-hub/Hangify';
+$winSize = releaseAssetSizeMb($repo, 'Hangify-win-x64-Setup.exe');
+$macSize = releaseAssetSizeMb($repo, 'Hangify-macOS.dmg');
+
 $jsonPath = __DIR__ . '/version.json';
 
 if (file_exists($jsonPath)) {
@@ -19,12 +60,13 @@ if (file_exists($jsonPath)) {
             'version' => $data['version'] ?? '2.4.0',
             'buildNumber' => intval($data['buildNumber'] ?? 8),
             'releaseDate' => $data['releaseDate'] ?? date('Y-m-d'),
-            'downloadUrl' => $data['downloadUrl'] ?? 'https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-win-x64-Setup.exe',
+            'downloadUrl' => $data['downloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe',
             'installerName' => $data['installerName'] ?? 'Hangify-win-x64-Setup.exe',
-            'fileSize' => $data['fileSize'] ?? '412 MB',
+            'fileSize' => $winSize ?? ($data['fileSize'] ?? 'See the GitHub Release page'),
+            'portableDownloadUrl' => $data['portableDownloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Portable.exe',
             'macDownloadUrl' => $data['macDownloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg',
             'macInstallerName' => $data['macInstallerName'] ?? 'Hangify-macOS.dmg',
-            'macFileSize' => $data['macFileSize'] ?? 'Not measured yet - see the GitHub Release page',
+            'macFileSize' => $macSize ?? ($data['macFileSize'] ?? 'See the GitHub Release page'),
             'notes' => $data['notes'] ?? 'Official release with 160+ charms.',
             'changelog' => $data['changelog'] ?? []
         ]);
@@ -38,9 +80,11 @@ jsonResponse([
     'version' => '2.4.0',
     'buildNumber' => 8,
     'releaseDate' => date('Y-m-d'),
-    'downloadUrl' => 'https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-win-x64-Setup.exe',
+    'downloadUrl' => 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe',
     'installerName' => 'Hangify-win-x64-Setup.exe',
-    'fileSize' => '412 MB',
+    'fileSize' => $winSize ?? 'See the GitHub Release page',
+    'macDownloadUrl' => 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg',
+    'macFileSize' => $macSize ?? 'See the GitHub Release page',
     'notes' => 'Hangify v2.4.0 (Build 8)',
     'changelog' => [
         '160+ interactive 3D digital charms with dynamic swinging physics',

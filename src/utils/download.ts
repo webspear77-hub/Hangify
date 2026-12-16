@@ -16,24 +16,30 @@ export interface DownloadOptions {
 }
 
 /**
- * ORBITKEEPS™ Official Download Endpoints
+ * HANGIFY™ Official Download Endpoints
  *
- * Direct standalone Windows Setup executable (.exe) built and served directly from our site.
- * No ZIP extraction needed — users download OrbitKeeps-win-x64-Setup.exe and run it directly.
+ * Both installers live on GitHub Releases, not on the website: they are ~200 MB binaries
+ * that change every release, and the host's SPA fallback answers a missing file with
+ * "200 OK + the home page", which Windows then reports as a corrupted .exe. The files keep
+ * their names every release, so "latest/download" never needs editing — see
+ * .github/workflows/windows-release.yml and .github/workflows/macos-release.yml.
  */
+const RELEASES = 'https://github.com/webspear77-hub/Hangify/releases/latest/download';
+
 export const OFFICIAL_DOWNLOADS = {
   // Direct 1-Click Native Windows x64 Setup Executable (.exe)
-  windowsInstaller: '/downloads/Hangify-win-x64-Setup.exe',
-  // Windows ARM64 Setup Executable
-  windowsArm64: '/downloads/Hangify-win-x64-Setup.exe',
+  windowsInstaller: `${RELEASES}/Hangify-win-x64-Setup.exe`,
+  // Same x64 installer on Windows ARM64 machines: Windows runs x64 apps through its
+  // built-in emulator, so one file covers both. A native arm64 build is a workflow input.
+  windowsArm64: `${RELEASES}/Hangify-win-x64-Setup.exe`,
   // macOS disk image, built on a GitHub macOS runner (Apple Silicon & Intel in one file).
   // "latest/download" keeps working for every future release, as long as the file keeps
   // its name in GitHub Releases (see .github/workflows/macos-release.yml).
   mac: 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg',
   // Same build as a plain archive, for people whose network blocks GitHub
   macZip: 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.zip',
-  // Portable version
-  windowsPortable: '/downloads/Hangify-win-x64-Setup.exe',
+  // Runs without installing anything (no administrator rights, leaves nothing behind)
+  windowsPortable: `${RELEASES}/Hangify-win-x64-Portable.exe`,
   // Releases page
   releases: '/#download',
 };
@@ -56,10 +62,13 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
   switch (platform) {
     case 'windows':
     case 'windows-installer':
-    case 'windows-portable':
     case 'windows-arm64':
       url = OFFICIAL_DOWNLOADS.windowsInstaller;
       filename = 'Hangify-win-x64-Setup.exe';
+      break;
+    case 'windows-portable':
+      url = OFFICIAL_DOWNLOADS.windowsPortable;
+      filename = 'Hangify-win-x64-Portable.exe';
       break;
     case 'mac':
       url = OFFICIAL_DOWNLOADS.mac;

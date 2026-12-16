@@ -1447,8 +1447,8 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         latestVersion: serverVersion,
         latestBuild: serverBuild,
         releaseDate: data.releaseDate,
-        downloadUrl: data.downloadUrl || 'https://dainty-lightskyblue-gull-75.hostingersite.com/downloads/Hangify-win-x64-Setup.exe',
-        fileSize: data.fileSize || '412 MB',
+        downloadUrl: data.downloadUrl || 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe',
+        fileSize: data.fileSize || '',
         notes: data.notes || '',
         changelog: Array.isArray(data.changelog) ? data.changelog : [],
       });
@@ -3881,7 +3881,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                           className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#90B800] to-[#E1E100] text-black font-extrabold text-xs hover:brightness-105 active:scale-95 transition-all shadow flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <Download size={14} className="text-black" />
-                          <span>Download & Update Now ({updateInfo.fileSize || '412 MB'})</span>
+                          <span>Download & Update Now{updateInfo.fileSize ? ` (${updateInfo.fileSize})` : ''}</span>
                         </button>
                       </div>
                     </div>

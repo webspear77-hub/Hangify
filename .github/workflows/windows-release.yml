@@ -1,0 +1,124 @@
+name: Build Windows installer (.exe)
+
+# Mirrors macos-release.yml for Windows. The installer is published to GitHub Releases
+# with a version-free file name, so one permanent URL always serves the newest build:
+#   https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe
+#
+# Why not the site's /downloads/ folder: the installer is a ~200 MB binary that has to be
+# re-uploaded by hand after every release, and the host's .htaccess SPA fallback turns a
+# missing file into "200 OK + the home page as text/html" - which Windows reports as
+# "The file or directory is corrupted and unreadable". GitHub's CDN cannot do that.
+#
+# Trigger it by pushing a version tag, or by hand:
+#   Actions -> "Build Windows installer (.exe)" -> Run workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      archs:
+        description: 'Which Windows CPUs to build for'
+        type: choice
+        required: false
+        default: 'x64'
+        options:
+          - x64
+          - arm64
+      prerelease:
+        description: 'Mark the GitHub Release as a draft/prerelease'
+        type: boolean
+        required: false
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    name: Build on Windows (${{ inputs.archs || 'x64' }})
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the web bundle (dist/)
+        run: npm run build
+
+      - name: Build Setup.exe and Portable.exe
+        shell: bash
+        run: |
+          set -o pipefail
+          # "--publish never": electron-builder otherwise tries to upload its own update
+          # metadata and aborts the whole build with "GitHub Personal Access Token is not
+          # set". The Release is created by the next step with the workflow token.
+          # Output kept in a file so the failure step can quote it (job logs need a
+          # signed-in browser to read; annotations are public).
+          npx electron-builder --win nsis portable --${{ inputs.archs || 'x64' }} \
+            --publish never 2>&1 | tee win-build.log
+
+      - name: Report the build error
+        if: failure()
+        shell: bash
+        run: |
+          TAIL="$(tail -n 22 win-build.log 2>/dev/null | tr '\n' ' ' | tr -d '\r')"
+          echo "::error::electron-builder failed -> ${TAIL}"
+          exit 1
+
+      - name: Show what was built
+        shell: bash
+        run: ls -lh dist-electron
+
+      - name: Publish to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          NOTES="Hangify ${VERSION} for Windows 10/11 (64-bit).
+
+          Install: run Hangify-win-x64-Setup.exe (one click, installs for your own
+          user account - no administrator password needed).
+
+          No install wanted: run Hangify-win-x64-Portable.exe instead."
+          UPLOADED=()
+          for F in dist-electron/Hangify-win-x64-Setup.exe dist-electron/Hangify-win-x64-Portable.exe; do
+            if [ -f "$F" ]; then UPLOADED+=("$F"); fi
+          done
+          if [ ${#UPLOADED[@]} -eq 0 ]; then
+            echo "::error::no installer found in dist-electron - the build step did not produce one"
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${UPLOADED[@]}" --clobber
+          else
+            FLAGS=(--target "$GITHUB_SHA" --title "Hangify $TAG")
+            [ "${{ inputs.prerelease }}" = "true" ] && FLAGS+=(--prerelease)
+            gh release create "$TAG" "${UPLOADED[@]}" --notes "$NOTES" "${FLAGS[@]}"
+          fi
+          echo "Download link: https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe"
+
+      - name: Keep a copy as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hangify-Windows-${{ inputs.archs || 'x64' }}
+          path: |
+            dist-electron/Hangify-win-x64-Setup.exe
+            dist-electron/Hangify-win-x64-Portable.exe
+          if-no-files-found: error

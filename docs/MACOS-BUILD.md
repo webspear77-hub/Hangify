@@ -6,7 +6,8 @@ why it did not run on any Mac.
 
 A `.dmg` can only be produced on macOS (`electron-builder` calls Apple's `hdiutil` and
 `iconutil`). This repository builds it on a GitHub macOS runner, so nobody has to own a
-Mac. The Windows Setup `.exe` is unchanged and is still built the old way.
+Mac. The Windows `.exe` is published the same way, on a GitHub Windows runner — see
+[WINDOWS-BUILD.md](WINDOWS-BUILD.md).
 
 ## 1. Make a .dmg
 

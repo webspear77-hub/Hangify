@@ -83,3 +83,54 @@ Existing palette (#90B800 / #E1E100 / neutral-900) and existing button styles ke
       Mac, how to add Apple signing later.
 - [ ] Not verifiable from this Windows machine: the actual .dmg contents (needs the CI
       run). Stated, not assumed.
+
+---
+
+# SPEC — Windows installer served from GitHub Releases (added 2026-12-16)
+
+## Overview
+Windows visitors clicked "Download for Windows" and got
+*"The file or directory is corrupted and unreadable"*. Cause:
+`/downloads/Hangify-win-x64-Setup.exe` no longer exists anywhere (nothing in the repository or
+on the hosting creates it), and the site's SPA fallback answers a missing path with
+200 OK + `text/html` + the home page — a web page saved as a `.exe`. Same audience as the mac
+work: visitors on hangifyweb.com / the Hostinger domain. Run by the developer, by tag or
+"Run workflow".
+
+## What is built
+1. `nsis` (one-click Setup) + `portable` targets in `build.win`, with version-free names
+   `Hangify-win-x64-Setup.exe` / `Hangify-win-x64-Portable.exe` (`build.nsis`,
+   `build.portable`). `dir` stays so the unpacked build is still available.
+2. `.github/workflows/windows-release.yml` — mirror of `macos-release.yml` on
+   `windows-latest`, `--publish never`, publishes both files to the **same** GitHub Release as
+   the .dmg, and republishes the build log tail as a public `::error::` annotation.
+3. `src/utils/download.ts`: the three Windows entries point at
+   `…/releases/latest/download/…`; `windows-portable` now gets the portable file instead of a
+   second copy of the Setup. Hero's "Windows Standalone" menu row becomes
+   "Windows Portable (.exe)" (same slot, real file behind it).
+4. `public/api/version.json` + `version.php`: Windows URLs repointed, `fileSize` no longer the
+   invented "412 MB" — `version.php` reads real asset sizes from the GitHub Release API (file
+   cache, 15 min, falls back to the JSON text). `macFileSize` set to the measured 461 MB.
+5. `docs/WINDOWS-BUILD.md`; `docs/MACOS-BUILD.md` no longer claims Windows is built "the old
+   way".
+
+## Colour / typography
+None new — one menu label and its sub-label.
+
+## Edge cases
+- Unsigned → SmartScreen "Windows protected your PC" once; the install steps already say
+  More info → Run anyway. Authenticode later via `CSC_LINK`/`CSC_KEY_PASSWORD` secrets.
+- Both release workflows create the Release if it is missing and `--clobber` upload if it
+  exists, so they can run in either order.
+- Before the first Windows release exists the URL 404s (an honest 404, not a fake .exe).
+- `builder/build-setup-exe.ps1` is documented as legacy reference only, not deleted.
+
+## Acceptance checklist
+- [ ] `package.json` parses; `win.target` includes `dir`, `nsis`, `portable`; `nsis` and
+      `portable` blocks have version-free `artifactName`.
+- [ ] `windows-release.yml` has `contents: write`, `--publish never`, uploads both `.exe`.
+- [ ] Nothing in `src/` or `public/api/` still hands out
+      `…hostingersite.com/downloads/Hangify-win-x64-Setup.exe`.
+- [ ] `npx tsc --noEmit` clean.
+- [ ] Not verifiable here: the CI build and the installer on a real machine — CI has not run
+      yet, and PHP is not installed locally so `version.php` is unchecked by a linter.

@@ -326,7 +326,7 @@ export const FooterInfoModal: React.FC<FooterInfoModalProps> = ({
                         Download the Windows setup package using the button below or from the main banner.
                       </li>
                       <li>
-                        Run <code className="text-[#E1E100] bg-black/40 px-1 rounded">Hangify-Windows-2.4.0-Setup.exe</code>.
+                        Run <code className="text-[#E1E100] bg-black/40 px-1 rounded">Hangify-win-x64-Setup.exe</code>.
                       </li>
                       <li>
                         If Windows SmartScreen displays <em>"Windows protected your PC"</em>, click{' '}
