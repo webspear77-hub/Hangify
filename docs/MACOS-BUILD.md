@@ -18,11 +18,13 @@ Either:
 The workflow (`.github/workflows/macos-release.yml`) then:
 
 1. `npm ci` → `npm run build` (the same `dist/` the website uses)
-2. `node scripts/make-mac-icon.cjs` → `build/icon.png` at 1024×1024
-3. `npx electron-builder --mac --universal` → `dist-electron/Hangify-macOS.dmg`
-   and `Hangify-macOS.zip`
-4. Publishes both to a GitHub Release tagged `v<version from package.json>`
-5. Keeps a copy as a workflow artifact, in case you don't want it public yet
+2. `npx electron-builder --mac --universal --publish never` →
+   `dist-electron/Hangify-macOS.dmg` and `Hangify-macOS.zip`. `--publish never` matters:
+   without it electron-builder tries to upload its own update metadata and fails the
+   whole build with "GitHub Personal Access Token is not set". The Release is created by
+   the next step with the workflow's own token.
+3. Publishes both to a GitHub Release tagged `v<version from package.json>`
+4. Keeps a copy as a workflow artifact, in case you don't want it public yet
 
 One build covers **Apple Silicon and Intel** (`universal`), so the site needs a single
 link and no CPU detection. If a universal build ever fails in CI, re-run the workflow
@@ -46,13 +48,16 @@ ship: run the workflow → check the Release page → then deploy the site.
 
 ## 3. The app icon
 
-`build/icon.png` (minimum 512×512, 1024 recommended) is what macOS shows in the Dock.
-The repo only had a 101×103 PNG, so `scripts/make-mac-icon.cjs` rasterises the vector
-logo `public/favicon.svg` onto a white background instead.
+`resources/icon.png` (1024×1024, committed) is what macOS shows in the Dock, and
+`build.mac.icon` in `package.json` points at it. It must be committed: the icon used to
+live in `build/`, which `.gitignore` excludes, so CI silently fell back to Electron's
+default icon. The site's own `public/app-icon.png` is only 101×103 — electron-builder
+refuses anything under 512×512.
 
-To ship the real logo instead: drop your own `build/icon.png` there and commit it. The
-script leaves an existing file alone. Avoid a transparent background — macOS shows a
-transparent icon as a hard-edged square.
+To change the icon: replace `resources/icon.png` with your own 1024×1024 PNG and commit
+it. `scripts/make-mac-icon.cjs` only re-creates it from `public/favicon.svg` when the
+file is missing, so a committed icon always wins. Avoid a transparent background —
+macOS shows a transparent icon as a hard-edged square.
 
 ## 4. Gatekeeper: "cannot be opened because the developer cannot be verified"
 

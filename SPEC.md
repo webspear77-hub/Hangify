@@ -23,11 +23,12 @@ Who consumes it: Mac visitors on hangifyweb.com.
    (Windows config untouched — the existing C# Setup .exe flow still wins on Windows).
 2. Universal binary (Apple Silicon **and** Intel) in one file, so the site needs one
    link and no CPU detection.
-3. `scripts/make-mac-icon.cjs` — rasterises `public/favicon.svg` to `build/icon.png`
-   (1024×1024). macOS rejects small/missing icons; the repo only has a 101×103 PNG.
-   A hand-made `build/icon.png` always wins over the generated one.
+3. `resources/icon.png` (1024×1024) — the committed Dock icon, generated once from
+   `public/favicon.svg` by `scripts/make-mac-icon.cjs`. macOS rejects small/missing
+   icons; the site's own `public/app-icon.png` is only 101×103. The script only
+   re-creates the file when it is missing, so the committed icon always wins.
 4. `.github/workflows/macos-release.yml` — builds the .dmg (+ .zip fallback) on
-   `macos-14` and publishes both to a **GitHub Release** with fixed file names, giving
+   `macos-15` and publishes both to a **GitHub Release** with fixed file names, giving
    one permanent URL: `…/releases/latest/download/Hangify-macOS.dmg`.
    A GitHub Release is used instead of the Hostinger `/downloads/` folder because a
    ~200 MB binary is not something to FTP every release, and GitHub's CDN handles the
