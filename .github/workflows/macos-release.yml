@@ -37,7 +37,9 @@ concurrency:
 jobs:
   dmg:
     name: Build on macOS (${{ inputs.archs || 'universal' }})
-    runs-on: macos-14
+    # macos-14 was retired by GitHub (jobs asking for it are cancelled instantly with
+    # "configuration ... is not supported"), so pin the current macOS 15 runner.
+    runs-on: macos-15
 
     steps:
       - name: Checkout
