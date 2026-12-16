@@ -19,6 +19,9 @@
   "build": {
     "appId": "com.hangify.desktop",
     "productName": "HANGIFY",
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    },
     "directories": {
       "output": "dist-electron"
     },
