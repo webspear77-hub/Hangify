@@ -134,3 +134,75 @@ None new — one menu label and its sub-label.
 - [ ] `npx tsc --noEmit` clean.
 - [ ] Not verifiable here: the CI build and the installer on a real machine — CI has not run
       yet, and PHP is not installed locally so `version.php` is unchecked by a linter.
+
+---
+
+# SPEC — Windows installers served from the website (added 2026-12-16)
+
+## Overview
+GitHub Releases fixed the *corrupted file* bug but not the *download*: measured from the same
+network at the same moment, a GitHub Release asset ran at **9.6 KB/s** while a Cloudflare-hosted
+installer for a competing product ran at **2.4 MB/s** and the site's own Hostinger files ran at
+**285 KB/s**. This network (and any others that choke github.com) makes a 359 MB download read as
+"6 days left". The reference site the developer showed also never leaves a blank tab, because a
+same-origin link with `download` starts the file in place, and Apache sends `Accept-Ranges` so
+Edge can pause/resume — GitHub gave neither.
+
+Decision (developer's choice): **serve the Windows installers from the website's own
+`/downloads/` folder again**, keep GitHub Releases as the build archive and mirror. macOS stays on
+GitHub (unchanged, out of scope here).
+
+Root cause of the original "the file disappeared" is now known and is part of this spec:
+`deploy.yml` uses FTP-Deploy-Action with `local-dir: ./dist/`, and that action **deletes remote
+files that are not in the local folder**. `public_html/downloads/*.exe` is never in `dist/`, so
+every website deploy wiped it. Any fix that does not stop that pruning will break again on the
+next push.
+
+## What is built
+1. `deploy.yml`: `exclude` the `downloads/` folder (plus the action's default patterns, which must
+   be re-specified when overwriting it), so website deploys never delete the installers again.
+2. `windows-release.yml`: after publishing to GitHub, stage the two `.exe` files in
+   `installer-ftp/` and FTP them to `public_html/downloads/` with the same proven action and
+   secrets, `server-dir: ./public_html/downloads/`. A 359 MB upload gets `timeout: 600000`.
+   Skipped (not failed) when `FTP_SERVER` is not configured, like `deploy.yml`.
+3. `.htaccess` (root + `public/`, kept identical; `dist/` is generated): a request under
+   `/downloads/` whose file does not exist returns **404** instead of falling through to
+   `index.html`. This is the guard that makes a missing installer impossible to save as a `.exe`.
+4. `src/utils/download.ts`: the Windows entries become same-origin `/downloads/…`, so the button
+   uses the existing same-origin branch (no new tab, no blank page, resume works). GitHub URLs
+   stay as `windowsMirror`. macOS unchanged.
+5. `public/api/version.json` + `version.php`: Windows `downloadUrl` / `portableDownloadUrl` are
+   built from the request host (`…://<host>/downloads/Hangify-win-x64-Setup.exe`) so they follow
+   the domain, with the GitHub link kept as the fallback. Sizes keep coming from the GitHub
+   Release API — the mirror always holds a copy, so the number stays exact.
+6. `docs/WINDOWS-BUILD.md`: replace "why GitHub" with the real trade-off, the pruning cause, and
+   the traffic arithmetic.
+
+## Behaviour and data
+- Order at release time: run the Windows workflow (it uploads to GitHub *and* to the site) →
+  website files land last, so there is no window where a button points at a missing file.
+- Nothing in git ever holds a binary: the `.exe` is produced on the runner and FTP'd.
+- The 404 rule means a stale link degrades honestly everywhere, including search engines.
+
+## Edge cases
+- FTP upload of 359 MB from a GitHub runner is the one genuinely new thing here; if it fails the
+  GitHub Release copy still exists and `windowsMirror` still serves users, so a failure is a
+  warning, not an outage. Not verifiable from this PC.
+- Hostinger shared hosting: ~600 MB stored (Setup 359 MB + Portable 250 MB) and roughly 359 MB of
+  traffic per download — on a typical plan that is on the order of a few thousand downloads a
+  month, so a spike is a hosting conversation, not a code fix.
+- If the hosting domain changes, nothing needs editing: the URLs are same-origin/derived.
+- The Portable build writes nothing and needs no admin rights; unchanged.
+
+## Acceptance checklist
+- [ ] `deploy.yml` cannot delete `public_html/downloads/` (exclude list present and includes the
+      action's default `.git`/`node_modules` patterns).
+- [ ] `windows-release.yml` still builds, still publishes to GitHub, then FTPs both files, and is
+      skipped cleanly when the FTP secrets are missing.
+- [ ] `.htaccess`: request for a missing `/downloads/nope.exe` is a 404, an existing
+      `/downloads/<file>` still serves, and the SPA routes (`/#download`, `/install`) still work.
+- [ ] `npx tsc --noEmit` clean; the Windows button hands out `/downloads/Hangify-win-x64-Setup.exe`.
+- [ ] `version.php` answers with same-host `/downloads/...` URLs (checked with a syntax lint only
+      — PHP is not installed here).
+- [ ] Not verifiable from this PC: the real FTP upload and the download speed from the site after
+      the release workflow has run.

@@ -18,20 +18,29 @@ export interface DownloadOptions {
 /**
  * HANGIFY™ Official Download Endpoints
  *
- * Both installers live on GitHub Releases, not on the website: they are ~200 MB binaries
- * that change every release, and the host's SPA fallback answers a missing file with
- * "200 OK + the home page", which Windows then reports as a corrupted .exe. The files keep
- * their names every release, so "latest/download" never needs editing — see
- * .github/workflows/windows-release.yml and .github/workflows/macos-release.yml.
+ * The Windows installers are served by this site itself (/downloads/…), the macOS build by
+ * GitHub Releases. Why the split: on real visitor networks a GitHub Release asset can crawl at
+ * 9.6 KB/s while this host serves files at 285 KB/s, and a 359 MB download then reads as
+ * "6 days left". Same-origin also means the download attribute works — the click starts the file
+ * quietly instead of leaving the visitor on a blank tab — and Apache sends Accept-Ranges, so
+ * pausing and resuming works. The files keep their names every release, so nothing here needs
+ * editing: windows-release.yml builds them and FTPs them straight into public_html/downloads/,
+ * and .htaccess answers a missing one with a real 404 instead of the home page.
  */
+const SITE_DOWNLOADS = '/downloads';
 const RELEASES = 'https://github.com/webspear77-hub/Hangify/releases/latest/download';
 
 export const OFFICIAL_DOWNLOADS = {
   // Direct 1-Click Native Windows x64 Setup Executable (.exe)
-  windowsInstaller: `${RELEASES}/Hangify-win-x64-Setup.exe`,
+  windowsInstaller: `${SITE_DOWNLOADS}/Hangify-win-x64-Setup.exe`,
   // Same x64 installer on Windows ARM64 machines: Windows runs x64 apps through its
   // built-in emulator, so one file covers both. A native arm64 build is a workflow input.
-  windowsArm64: `${RELEASES}/Hangify-win-x64-Setup.exe`,
+  windowsArm64: `${SITE_DOWNLOADS}/Hangify-win-x64-Setup.exe`,
+  // The identical files on GitHub Releases, kept as the mirror: the Release always holds a
+  // copy, so if the hosting ever fails or a file is mid-upload these still serve. Also what
+  // version.json falls back to, and what to check a build against.
+  windowsMirror: `${RELEASES}/Hangify-win-x64-Setup.exe`,
+  windowsPortableMirror: `${RELEASES}/Hangify-win-x64-Portable.exe`,
   // macOS disk image, built on a GitHub macOS runner (Apple Silicon & Intel in one file).
   // "latest/download" keeps working for every future release, as long as the file keeps
   // its name in GitHub Releases (see .github/workflows/macos-release.yml).
@@ -39,7 +48,7 @@ export const OFFICIAL_DOWNLOADS = {
   // Same build as a plain archive, for people whose network blocks GitHub
   macZip: 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.zip',
   // Runs without installing anything (no administrator rights, leaves nothing behind)
-  windowsPortable: `${RELEASES}/Hangify-win-x64-Portable.exe`,
+  windowsPortable: `${SITE_DOWNLOADS}/Hangify-win-x64-Portable.exe`,
   // Releases page
   releases: '/#download',
 };

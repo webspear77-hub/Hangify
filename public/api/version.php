@@ -50,6 +50,20 @@ $repo = 'webspear77-hub/Hangify';
 $winSize = releaseAssetSizeMb($repo, 'Hangify-win-x64-Setup.exe');
 $macSize = releaseAssetSizeMb($repo, 'Hangify-macOS.dmg');
 
+/**
+ * The Windows installers are served by this site (windows-release.yml FTPs them into
+ * public_html/downloads/), which is far faster for visitors than GitHub on many networks.
+ * Built from the request host so the links follow the domain automatically: this endpoint is
+ * also read by the desktop app, which needs absolute URLs rather than "/downloads/...".
+ * If the host cannot be worked out the JSON fallback below still gives the GitHub copy.
+ */
+$host = isset($_SERVER['HTTP_HOST']) ? trim((string) $_SERVER['HTTP_HOST']) : '';
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+$siteBase = $host !== '' ? ($https ? 'https' : 'http') . '://' . $host : '';
+$winSetup = $siteBase !== '' ? "{$siteBase}/downloads/Hangify-win-x64-Setup.exe" : '';
+$winPortable = $siteBase !== '' ? "{$siteBase}/downloads/Hangify-win-x64-Portable.exe" : '';
+
 $jsonPath = __DIR__ . '/version.json';
 
 if (file_exists($jsonPath)) {
@@ -60,10 +74,10 @@ if (file_exists($jsonPath)) {
             'version' => $data['version'] ?? '2.4.0',
             'buildNumber' => intval($data['buildNumber'] ?? 8),
             'releaseDate' => $data['releaseDate'] ?? date('Y-m-d'),
-            'downloadUrl' => $data['downloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe',
+            'downloadUrl' => $winSetup ?: ($data['downloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe'),
             'installerName' => $data['installerName'] ?? 'Hangify-win-x64-Setup.exe',
             'fileSize' => $winSize ?? ($data['fileSize'] ?? 'See the GitHub Release page'),
-            'portableDownloadUrl' => $data['portableDownloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Portable.exe',
+            'portableDownloadUrl' => $winPortable ?: ($data['portableDownloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Portable.exe'),
             'macDownloadUrl' => $data['macDownloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg',
             'macInstallerName' => $data['macInstallerName'] ?? 'Hangify-macOS.dmg',
             'macFileSize' => $macSize ?? ($data['macFileSize'] ?? 'See the GitHub Release page'),
@@ -80,7 +94,7 @@ jsonResponse([
     'version' => '2.4.0',
     'buildNumber' => 8,
     'releaseDate' => date('Y-m-d'),
-    'downloadUrl' => 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe',
+    'downloadUrl' => $winSetup ?: 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe',
     'installerName' => 'Hangify-win-x64-Setup.exe',
     'fileSize' => $winSize ?? 'See the GitHub Release page',
     'macDownloadUrl' => 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg',

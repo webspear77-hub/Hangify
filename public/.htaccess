@@ -18,6 +18,13 @@ DirectoryIndex index.html index.php
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^downloads/(.*)$ - [L]
 
+  # ...but a download that is NOT there must answer 404. Without this the SPA fallback below
+  # answers with "200 OK + the home page", the browser cheerfully saves that under the .exe
+  # name it was asked for, and Windows reports "The file or directory is corrupted and
+  # unreadable" - with a 200 status, so no monitor ever notices.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^downloads/ - [R=404,L]
+
   # Serve existing physical files directly (JS, CSS, images, wasm, etc.)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

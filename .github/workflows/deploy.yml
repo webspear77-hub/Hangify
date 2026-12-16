@@ -26,6 +26,12 @@ jobs:
       - name: Build Project
         run: npm run build
 
+      # FTP-Deploy-Action deploys by difference: anything on the server that is not in the
+      # local folder gets deleted. The Windows installers in public_html/downloads/ are built
+      # by windows-release.yml and are deliberately NOT in dist/, so without this exclude every
+      # website deploy deleted them - which is how the download link came to point at a file
+      # that no longer existed. Overwriting `exclude` replaces the action's defaults, so the
+      # default patterns are repeated here.
       - name: Deploy via FTP to Hostinger
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         if: ${{ env.FTP_SERVER != '' }}
@@ -37,3 +43,9 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./dist/
           server-dir: ./public_html/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            downloads/**
+            **/downloads/**

@@ -11,20 +11,42 @@ Both are 64-bit (x64). They also run on Windows ARM machines through Windows' bu
 x64 emulator, so the site needs only one link; a native arm64 build is the `archs` input on
 the workflow if it is ever wanted.
 
-## Why the download lives on GitHub Releases, not on the website
+## Where the download lives, and why
 
-The old link was `https://…hostingersite.com/downloads/Hangify-win-x64-Setup.exe`, and that
-file stopped existing (nothing in the repository or on the hosting creates it any more). The
-site's `.htaccess` SPA fallback answers a missing path with **200 OK, `Content-Type:
-text/html`, and the home page as the body** — so the browser happily saved a web page under a
-`.exe` name. Windows then said *"The file or directory is corrupted and unreadable."* and a
-200 status hid it from every monitor.
+The Download buttons serve the files from **the website itself**:
 
-A GitHub Release cannot do that: the URL 404s honestly, the CDN handles ~250 MB of
-bandwidth, and the file name stays the same every release, so this link never needs editing:
+    https://<the site's own domain>/downloads/Hangify-win-x64-Setup.exe
+    https://<the site's own domain>/downloads/Hangify-win-x64-Portable.exe
 
-    https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe
-    https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Portable.exe
+GitHub Releases keeps an identical copy of both (the archive, the mirror, and the source of the
+exact file size `version.php` prints). Two more reasons the site is the better front door: a
+same-origin link honours the `download` attribute, so the click starts the file without the
+"blank tab" visitors read as a crash, and Apache answers `Accept-Ranges`, so pausing and
+resuming works.
+
+Measured on one network, same time, three hosts (2026-12-16): a GitHub Release asset ran at
+**9.6 KB/s**, this site's own files at **285 KB/s**, and a comparable product's installer on
+Cloudflare at **2.4 MB/s**. Networks that intercept or throttle github.com are common enough
+(both this college network and the developer's own were doing it) that a 359 MB file must not
+depend on GitHub being reachable at speed — there it read as *"6 days left"*.
+
+### The two ways this used to break, and what now stops each
+
+1. **The file vanished.** `deploy.yml` uses FTP-Deploy-Action with `local-dir: ./dist/`, and that
+   action deploys *by difference*: a file on the server that is not in the local folder is
+   deleted. `public_html/downloads/*.exe` is never in `dist/`, so **every website deploy deleted
+   the installer**. `deploy.yml` now excludes `downloads/`, and `windows-release.yml` uploads the
+   files to that folder on every build.
+2. **A missing file looked like a corrupted download.** The SPA fallback answered the missing
+   path with *200 OK, `text/html`, home page as the body*, and the browser saved that page under
+   the `.exe` name — Windows then said *"The file or directory is corrupted and unreadable"*,
+   with a 200 status that hid it from every monitor. `.htaccess` now returns **404** for any
+   `/downloads/` path whose file is absent, so the mistake cannot repeat; a real 404 in a browser
+   means "the build has not been uploaded yet", nothing else.
+
+Hosting arithmetic worth knowing: the two files are ~600 MB of storage, and every Setup download
+costs 359 MB of transfer, so on a shared Hostinger plan a heavy spike is a hosting conversation —
+not a code change.
 
 ## 1. Make an installer
 
@@ -59,7 +81,12 @@ change is needed.
 
 1. Run the Windows workflow **and** the macOS workflow (tag push runs both).
 2. Check the Release page shows both Windows files plus `Hangify-macOS.dmg`.
-3. Then deploy the website, so the API and buttons point at files that exist.
+3. Check the same two `.exe` files landed in `public_html/downloads/` — the Windows workflow's
+   *Upload the installers to the website's downloads folder* step does this, so it happens by
+   itself whenever the FTP secrets are set. If that step was skipped or failed, the buttons still
+   work (they fall back to nothing until the file exists, and the file 404s honestly); say so
+   rather than leaving users with a stale build.
+4. Deploying the website afterwards is safe — `downloads/` is excluded from that sync.
 
 `public/api/version.php` reads the real asset sizes from the GitHub API (cached 15 minutes),
 so the size on the app's "Download & Update" button is the actual upload size, not a number

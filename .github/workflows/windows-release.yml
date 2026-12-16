@@ -4,10 +4,13 @@ name: Build Windows installer (.exe)
 # with a version-free file name, so one permanent URL always serves the newest build:
 #   https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe
 #
-# Why not the site's /downloads/ folder: the installer is a ~200 MB binary that has to be
-# re-uploaded by hand after every release, and the host's .htaccess SPA fallback turns a
-# missing file into "200 OK + the home page as text/html" - which Windows reports as
-# "The file or directory is corrupted and unreadable". GitHub's CDN cannot do that.
+# The website's own buttons do NOT point at GitHub: measured on real visitor networks, a
+# GitHub Release asset crawled at 9.6 KB/s where the same site's Hostinger files ran at
+# 285 KB/s, and a 359 MB download then reads as "6 days left". So this job publishes twice:
+# to GitHub Releases (the archive and the mirror, and where version.php reads exact sizes
+# from) and to the site's public_html/downloads/, which is what the Download buttons hand
+# out. A missing file there now 404s - see the RewriteRule in .htaccess - so it can never be
+# saved as a .exe again, the mistake that made the old link look "corrupted".
 #
 # Trigger it by pushing a version tag, or by hand:
 #   Actions -> "Build Windows installer (.exe)" -> Run workflow
@@ -112,7 +115,45 @@ jobs:
             [ "${{ inputs.prerelease }}" = "true" ] && FLAGS+=(--prerelease)
             gh release create "$TAG" "${UPLOADED[@]}" --notes "$NOTES" "${FLAGS[@]}"
           fi
-          echo "Download link: https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe"
+          # This is the mirror. What visitors actually click is the copy the next step FTPs to
+          # the website's own /downloads/ folder, which serves files far faster on real networks.
+          echo "Archive copy: https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe"
+          echo "Served to visitors from: https://<the site>/downloads/Hangify-win-x64-Setup.exe"
+
+      # The website's Download buttons serve these two files from public_html/downloads/, so
+      # they are uploaded here as well as to the Release. Staged in their own folder because
+      # FTP-Deploy-Action syncs a whole directory (dist-electron/ also holds the 700 MB
+      # win-unpacked build and the .blockmap, which must not go to the host).
+      - name: Stage the installers for the website
+        shell: bash
+        run: |
+          rm -rf installer-ftp && mkdir -p installer-ftp
+          for F in Hangify-win-x64-Setup.exe Hangify-win-x64-Portable.exe; do
+            if [ -f "dist-electron/$F" ]; then cp "dist-electron/$F" installer-ftp/; fi
+          done
+          ls -lh installer-ftp
+
+      - name: Report the staging error
+        if: failure()
+        shell: bash
+        run: echo "::error::could not stage the installer files from dist-electron for FTP upload"
+
+      - name: Upload the installers to the website's downloads folder
+        # 359 MB over FTP: the action's 30 s per-operation default is far too small.
+        # Skipped (not failed) when the hosting credentials are not configured, exactly like
+        # the website deploy - the GitHub Release copy above still serves users meanwhile.
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        if: ${{ env.FTP_SERVER != '' }}
+        timeout-minutes: 30
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./installer-ftp/
+          server-dir: ./public_html/downloads/
+          timeout: 600000
 
       - name: Keep a copy as a workflow artifact
         uses: actions/upload-artifact@v4
