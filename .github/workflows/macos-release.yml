@@ -66,7 +66,21 @@ jobs:
         run: node scripts/make-mac-icon.cjs
 
       - name: Build .dmg and .zip
-        run: npx electron-builder --mac --${{ inputs.archs || 'universal' }}
+        shell: bash
+        run: |
+          set -o pipefail
+          # Keep the whole output in a file so the failure step below can quote it.
+          npx electron-builder --mac --${{ inputs.archs || 'universal' }} 2>&1 | tee mac-build.log
+
+      # Job logs need a signed-in browser to read; annotations are public. Republish the
+      # last lines of the failed build as an annotation so the error is readable anywhere.
+      - name: Report the build error
+        if: failure()
+        shell: bash
+        run: |
+          TAIL="$(tail -n 22 mac-build.log 2>/dev/null | tr '\n' ' ' | tr -d '\r')"
+          echo "::error::electron-builder failed -> ${TAIL}"
+          exit 1
 
       - name: Show what was built
         run: ls -lh dist-electron
