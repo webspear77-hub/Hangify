@@ -45,6 +45,9 @@ let tray = null;
 
 let isAlwaysOnTop = true;
 let isOnDesktop = false;
+// True while the overlay is hidden because "Show charm on desktop" is switched off, as
+// opposed to hidden by the tray toggle or auto-hide. Only then do we re-show it on our own.
+let charmHiddenBySetting = false;
 let isAutoHideFullscreen = true;
 
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
@@ -225,6 +228,18 @@ ipcMain.on('update-desktop-charm', (event, config) => {
   saveCharmConfig(config);
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     overlayWindow.webContents.send('desktop-charm-updated', config);
+    // "Show charm on desktop" off: hide the window itself. The overlay already paints
+    // nothing when visible is false, but an invisible full-screen always-on-top window is
+    // still worth removing - it would otherwise sit over the whole desktop for nothing.
+    if (config && config.visible === false) {
+      if (overlayWindow.isVisible()) {
+        charmHiddenBySetting = true;
+        overlayWindow.hide();
+      }
+    } else if (charmHiddenBySetting) {
+      charmHiddenBySetting = false;
+      overlayWindow.show();
+    }
   }
 });
 
@@ -402,12 +417,19 @@ function createCompanionWindow() {
 
 function createOverlayWindow() {
   if (overlayWindow && !overlayWindow.isDestroyed()) {
-    overlayWindow.show();
+    // Honour the "Show charm on desktop" setting instead of forcing the window visible.
+    if (!charmHiddenBySetting) overlayWindow.show();
     return;
   }
 
   const primary = screen.getPrimaryDisplay();
   const { width: screenW, height: screenH } = primary.bounds;
+
+  // If the charm was left hidden ("Show charm on desktop" off), start the overlay hidden so
+  // it does not flash a full-screen window at boot; update-desktop-charm shows it again.
+  const savedAtStart = getSavedCharmConfig();
+  const startHidden = Boolean(savedAtStart) && savedAtStart.visible === false;
+  charmHiddenBySetting = startHidden;
 
   overlayWindow = new BrowserWindow({
     width: screenW,
@@ -421,7 +443,7 @@ function createOverlayWindow() {
     hasShadow: false,
     resizable: false,
     focusable: false,
-    show: true,
+    show: !startHidden,
     backgroundColor: '#00000000',
     webPreferences: {
       nodeIntegration: false,

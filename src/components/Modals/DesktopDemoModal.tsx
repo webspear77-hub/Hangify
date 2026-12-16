@@ -227,7 +227,15 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const [glowIntensity, setGlowIntensity] = useState<'off' | 'soft' | 'strong'>('off'); // Off matching Image 2
   const [ropeType, setRopeType] = useState<'standard' | 'elastic'>('standard');
   const [mouseInteraction, setMouseInteraction] = useState<'normal' | 'reactive'>('reactive');
-  const [showCharmOnDesktop, setShowCharmOnDesktop] = useState(true);
+  // Desktop charm visibility - the user can hide the charm without losing its setup,
+  // so it is persisted like the other Behaviour toggles (see orbitkeeps_* keys below).
+  const [showCharmOnDesktop, setShowCharmOnDesktop] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('orbitkeeps_show_charm');
+      if (saved !== null) return saved !== 'false';
+    } catch {}
+    return true;
+  });
   const [resetDefaultsToast, setResetDefaultsToast] = useState(false);
   const [isPrivacyExpanded, setIsPrivacyExpanded] = useState(false);
 
@@ -379,10 +387,23 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           if (cfg.verticalOffset !== undefined) setVerticalOffsetPx(cfg.verticalOffset);
           if (cfg.opacity !== undefined) setCharmOpacity(cfg.opacity);
           if (cfg.glow) setGlowIntensity(cfg.glow);
+          if (cfg.visible !== undefined) {
+            const shown = cfg.visible !== false;
+            setShowCharmOnDesktop(shown);
+            try { localStorage.setItem('orbitkeeps_show_charm', String(shown)); } catch {}
+          }
         }
       }).catch(() => {});
     }
   }, []);
+
+  // Hide / show the charm on the desktop. The config effect below already carries
+  // `visible: showCharmOnDesktop` to the overlay window and to disk, so this only has
+  // to remember the choice.
+  const handleToggleShowCharm = (val: boolean) => {
+    setShowCharmOnDesktop(val);
+    try { localStorage.setItem('orbitkeeps_show_charm', String(val)); } catch {}
+  };
 
   const handleToggleAlwaysOnTop = (val: boolean) => {
     setAlwaysOnTop(val);
@@ -3322,6 +3343,52 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
               <div className="p-4 sm:p-7 space-y-6 max-w-2xl bg-white text-neutral-900">
                 <div>
                   <h3 className="text-2xl font-bold text-neutral-900 tracking-tight">Appearance</h3>
+                </div>
+
+                {/* Section: Desktop charm visibility */}
+                <div className="space-y-3 pb-5 border-b border-neutral-200">
+                  <h4 className="text-base sm:text-lg font-bold text-neutral-900 tracking-tight">
+                    Desktop charm
+                  </h4>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showCharmOnDesktop}
+                    onClick={() => {
+                      sound.playClick();
+                      handleToggleShowCharm(!showCharmOnDesktop);
+                    }}
+                    className="w-full flex items-center justify-between gap-4 cursor-pointer group py-1.5 select-none text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90B800] focus-visible:ring-offset-2"
+                  >
+                    <span>
+                      <span className="block text-sm text-neutral-800 group-hover:text-black transition-colors font-medium">
+                        Show charm on desktop
+                      </span>
+                      <span className="block text-[11px] text-neutral-500 font-normal">
+                        Turn off to hide the hanging charm and rope — your setup stays saved
+                      </span>
+                    </span>
+                    <span
+                      className={`shrink-0 w-10 h-6 flex items-center rounded-full p-1 transition-colors ${
+                        showCharmOnDesktop ? 'bg-[#90B800]' : 'bg-neutral-300'
+                      }`}
+                    >
+                      <span
+                        className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${
+                          showCharmOnDesktop ? 'translate-x-4' : 'translate-x-0'
+                        }`}
+                      />
+                    </span>
+                  </button>
+                  {!showCharmOnDesktop && (
+                    <div className="flex items-start gap-2 rounded-xl bg-neutral-50 border border-neutral-200 px-3 py-2">
+                      <EyeOff size={13} className="text-neutral-500 mt-0.5 shrink-0" />
+                      <p className="text-[11px] text-neutral-600 leading-relaxed">
+                        The charm is hidden on your desktop. Everything you set below is kept and
+                        comes back when you switch this on again.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Section: Charm & Rope */}

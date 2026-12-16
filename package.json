@@ -2,6 +2,8 @@
   "name": "hangify-web",
   "private": true,
   "version": "2.4.0",
+  "description": "Hangify — the official 3D digital desktop charms and screen companions.",
+  "author": "Hangify",
   "type": "module",
   "main": "server.js",
   "scripts": {
