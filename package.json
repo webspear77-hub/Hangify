@@ -36,7 +36,7 @@
         "nsis",
         "portable"
       ],
-      "icon": "public/app-icon.png"
+      "icon": "resources/icon.png"
     },
     "nsis": {
       "oneClick": true,

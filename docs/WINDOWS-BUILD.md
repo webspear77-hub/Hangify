@@ -43,6 +43,12 @@ it electron-builder tries to publish its own update metadata and fails the build
 The same works locally on this PC: `npm run electron:dist` (the files land in
 `dist-electron/`). CI is still the place to publish, because it is reproducible.
 
+The Windows icon must be at least 256x256 pixels: `build.win.icon` points at the committed
+1024x1024 `resources/icon.png` (the same artwork macOS uses) for that reason. It used to point at
+`public/app-icon.png`, which is 101x103, and electron-builder aborted with *"Icon must be at least
+256x256 pixels, provided: 103x103"* — after packaging, near the end of the job, so it looked like a
+mysterious late failure. Any replacement icon must be 256x256 or larger (512x512 is comfortable).
+
 The build is **not code-signed**, so Windows SmartScreen shows "Windows protected your PC"
 once. The site's install steps already tell users to click **More info → Run anyway**. The
 permanent fix is an Authenticode certificate (paid); when one is available, keep it as a
@@ -78,3 +84,8 @@ CI only proves the files were produced. Before telling users it is fine, run
   `registerStartupHelper` in `electron/main.cjs`)
 - the uninstaller in *Settings → Apps* removes it cleanly
 - `Hangify-win-x64-Portable.exe` runs from a `Downloads` folder without admin rights
+
+Checked this way on 2026-12-16 from a local `npm run electron:dist` (Setup 360 MB, Portable 250 MB):
+it installed for the current user and launched. The GitHub Actions job has still never run, so the
+public `releases/latest/download/...` link 404s until that first run happens — see the order of
+operations above.
