@@ -151,8 +151,10 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # No ./public_html/ prefix: this FTP account logs in *inside* the domain's public_html
+          # (see the note in deploy.yml), so ./downloads/ is the folder the site serves.
           local-dir: ./installer-ftp/
-          server-dir: ./public_html/downloads/
+          server-dir: ./downloads/
           timeout: 600000
 
       - name: Keep a copy as a workflow artifact

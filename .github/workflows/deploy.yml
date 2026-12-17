@@ -41,11 +41,19 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          # This FTP account is already rooted *inside* the domain's public_html (proved by the
+          # run on 2026-12-17: server-dir ./public_html/ published to public_html/public_html/,
+          # so the live site kept serving the old bundle while /public_html/ served the new one).
+          # Hence ./ = the website's own root folder.
           local-dir: ./dist/
-          server-dir: ./public_html/
+          server-dir: ./
           exclude: |
             **/.git*
             **/.git*/**
             **/node_modules/**
             downloads/**
             **/downloads/**
+            cgi-bin/**
+            stats/**
+            .well-known/**
+            .user.ini
