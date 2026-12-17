@@ -357,7 +357,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "spiderMan",
     "name": "Spider-Man",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Spider-Man.svg",
+    "icon": "/charms/Spider-Man.svg",
     "tags": [
       "Spider-Man",
       "web",
@@ -372,7 +372,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "captainAmericaShield",
     "name": "Captain America Shield",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Captain-America.svg",
+    "icon": "/charms/Captain-America.svg",
     "tags": [
       "Captain America",
       "shield",
@@ -387,7 +387,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ironManHelmet",
     "name": "Iron Man Helmet",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Iron-Man.svg",
+    "icon": "/charms/Iron-Man.svg",
     "tags": [
       "Iron Man",
       "helmet",
@@ -417,7 +417,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "hulkFist",
     "name": "Hulk Fist",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Hulk.svg",
+    "icon": "/charms/Hulk.svg",
     "tags": [
       "Hulk",
       "fist",
@@ -432,7 +432,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "spiderManSwinging",
     "name": "Spider-Man Swinging",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Spider-Man Swinging.svg",
+    "icon": "/charms/Spider-Man Swinging.svg",
     "tags": [
       "Spider-Man",
       "web",
@@ -447,7 +447,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "batmanSymbol",
     "name": "Batman Symbol",
     "category": "DC",
-    "icon": "/charms/DC/Bat-Man.svg",
+    "icon": "/charms/Bat-Man.svg",
     "tags": [
       "Batman",
       "bat",
@@ -462,7 +462,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "supermanShield",
     "name": "Superman Shield",
     "category": "DC",
-    "icon": "/charms/DC/Super-Man.svg",
+    "icon": "/charms/Super-Man.svg",
     "tags": [
       "Superman",
       "shield",
@@ -477,7 +477,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "wonderWomanEmblem",
     "name": "Wonder Woman Emblem",
     "category": "DC",
-    "icon": "/charms/DC/Wonder Woman.svg",
+    "icon": "/charms/Wonder Woman.svg",
     "tags": [
       "Wonder Woman",
       "emblem",
@@ -492,7 +492,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "shazamLightning",
     "name": "Shazam Lightning",
     "category": "DC",
-    "icon": "/charms/DC/Flash.svg",
+    "icon": "/charms/Flash.svg",
     "tags": [
       "Shazam",
       "lightning",
@@ -507,7 +507,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "greenLanternRing",
     "name": "Green Lantern Ring",
     "category": "DC",
-    "icon": "/charms/DC/Green Lantern.svg",
+    "icon": "/charms/Green Lantern.svg",
     "tags": [
       "Green Lantern",
       "ring",
@@ -522,7 +522,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "vel",
     "name": "Vel",
     "category": "Spirituality",
-    "icon": "/charms/Tamil Gods/Muruga Vel.svg",
+    "icon": "/charms/Muruga Vel.svg",
     "tags": [
       "Murugan",
       "vel",
@@ -538,7 +538,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "vinayagarCoin",
     "name": "Vinayagar Coin",
     "category": "Spirituality",
-    "icon": "/charms/Tamil Gods/Vinayaga.svg",
+    "icon": "/charms/vinayaga.svg",
     "tags": [
       "Vinayagar",
       "Ganesha",
@@ -554,7 +554,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "omSymbol",
     "name": "OM Symbol",
     "category": "Spirituality",
-    "icon": "/charms/Tamil Gods/OM.svg",
+    "icon": "/charms/om.svg",
     "tags": [
       "Om",
       "syllable",
@@ -570,7 +570,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "karuppuStatue",
     "name": "Karuppu Statue",
     "category": "Spirituality",
-    "icon": "/charms/Tamil Gods/Karuppu.svg",
+    "icon": "/charms/karuppu.svg",
     "tags": [
       "Karuppasamy",
       "guardian",
@@ -586,7 +586,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "templeBell",
     "name": "Temple Bell",
     "category": "Spirituality",
-    "icon": "/charms/Tamil Gods/Mani.svg",
+    "icon": "/charms/Mani.svg",
     "tags": [
       "mani",
       "bell",
@@ -602,7 +602,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "btsMemberOne",
     "name": "RM",
     "category": "BTS",
-    "icon": "/charms/BTS/RM.svg",
+    "icon": "/charms/RM.svg",
     "tags": [
       "RM",
       "Namjoon",
@@ -617,7 +617,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "btsMemberTwo",
     "name": "Jin",
     "category": "BTS",
-    "icon": "/charms/BTS/Jin.svg",
+    "icon": "/charms/Jin.svg",
     "tags": [
       "Jin",
       "Seokjin",
@@ -632,7 +632,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "btsMemberThree",
     "name": "SUGA",
     "category": "BTS",
-    "icon": "/charms/BTS/SUGA.svg",
+    "icon": "/charms/SUGA.svg",
     "tags": [
       "SUGA",
       "Yoongi",
@@ -647,7 +647,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "btsMemberFour",
     "name": "j-hope",
     "category": "BTS",
-    "icon": "/charms/BTS/j-hope.svg",
+    "icon": "/charms/j-hope.svg",
     "tags": [
       "j-hope",
       "Hoseok",
@@ -662,7 +662,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "btsMemberFive",
     "name": "Jimin",
     "category": "BTS",
-    "icon": "/charms/BTS/Jimin.svg",
+    "icon": "/charms/Jimin.svg",
     "tags": [
       "Jimin",
       "dance",
@@ -677,7 +677,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "btsMemberSix",
     "name": "V",
     "category": "BTS",
-    "icon": "/charms/BTS/V.svg",
+    "icon": "/charms/V.svg",
     "tags": [
       "V",
       "Taehyung",
@@ -692,7 +692,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "btsMemberSeven",
     "name": "Jungkook",
     "category": "BTS",
-    "icon": "/charms/BTS/Jungkook.svg",
+    "icon": "/charms/Jungkook.svg",
     "tags": [
       "Jungkook",
       "maknae",
@@ -707,7 +707,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ronaldoJersey",
     "name": "Ronaldo 7",
     "category": "Football Legends",
-    "icon": "/charms/Football/Ronaldo 7.svg",
+    "icon": "/charms/Ronaldo 7.svg",
     "tags": [
       "Ronaldo",
       "Portugal",
@@ -722,7 +722,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "messiJersey",
     "name": "Messi 10",
     "category": "Football Legends",
-    "icon": "/charms/Football/Messi 10.svg",
+    "icon": "/charms/Messi 10.svg",
     "tags": [
       "Messi",
       "Argentina",
@@ -737,7 +737,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "neymarJersey",
     "name": "Neymar 10",
     "category": "Football Legends",
-    "icon": "/charms/Football/Neymar 10.svg",
+    "icon": "/charms/Neymar 10.svg",
     "tags": [
       "Neymar",
       "Brazil",
@@ -752,7 +752,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "realMadridCrest",
     "name": "Real Madrid",
     "category": "Football Legends",
-    "icon": "/charms/Football/Real Madrid.svg",
+    "icon": "/charms/Real Madrid.svg",
     "tags": [
       "Real Madrid",
       "crest",
@@ -767,7 +767,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "fcBarcelonaCrest",
     "name": "FC Barcelona",
     "category": "Football Legends",
-    "icon": "/charms/Football/FC Barcelona.svg",
+    "icon": "/charms/FC Barcelona.svg",
     "tags": [
       "Barcelona",
       "crest",
@@ -782,7 +782,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "billieEilish",
     "name": "Billie Eilish",
     "category": "Music Legends",
-    "icon": "/charms/Music/Billie Eilish.svg",
+    "icon": "/charms/Billie Eilish.svg",
     "tags": [
       "Billie Eilish",
       "singer",
@@ -797,7 +797,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "xxxtentacion",
     "name": "XXXTentacion",
     "category": "Music Legends",
-    "icon": "/charms/Music/XXXTentacion.svg",
+    "icon": "/charms/xxxtentacion.svg",
     "tags": [
       "XXXTentacion",
       "rapper",
@@ -812,7 +812,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "michaelJackson",
     "name": "Michael Jackson",
     "category": "Music Legends",
-    "icon": "/charms/Music/Michael Jackson.svg",
+    "icon": "/charms/Michael Jackson.svg",
     "tags": [
       "Michael Jackson",
       "pop",
@@ -827,7 +827,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "taylorSwift",
     "name": "Taylor Swift",
     "category": "Music Legends",
-    "icon": "/charms/Music/Taylor Swift.svg",
+    "icon": "/charms/Taylor Swift.svg",
     "tags": [
       "Taylor Swift",
       "guitar",
@@ -842,7 +842,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "juiceWrld",
     "name": "Juice WRLD",
     "category": "Music Legends",
-    "icon": "/charms/Music/Juice WRLD.svg",
+    "icon": "/charms/Juice WRLD.svg",
     "tags": [
       "Juice WRLD",
       "999",
@@ -857,7 +857,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "theWeeknd",
     "name": "The Weeknd",
     "category": "Music Legends",
-    "icon": "/charms/Music/The Weeknd.svg",
+    "icon": "/charms/The Weeknd.svg",
     "tags": [
       "The Weeknd",
       "singer",
@@ -872,7 +872,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "rachelGreen",
     "name": "Rachel Green",
     "category": "Friends",
-    "icon": "/charms/Friends/Rachel Green.svg",
+    "icon": "/charms/Rachel Green.svg",
     "tags": [
       "Rachel",
       "Friends",
@@ -887,7 +887,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "monicaGeller",
     "name": "Monica Geller",
     "category": "Friends",
-    "icon": "/charms/Friends/Monica Geller.svg",
+    "icon": "/charms/Monica Geller.svg",
     "tags": [
       "Monica",
       "Friends",
@@ -902,7 +902,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "rossGeller",
     "name": "Ross Geller",
     "category": "Friends",
-    "icon": "/charms/Friends/Ross Geller.svg",
+    "icon": "/charms/Ross Geller.svg",
     "tags": [
       "Ross",
       "Friends",
@@ -917,7 +917,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "joeyTribbiani",
     "name": "Joey Tribbiani",
     "category": "Friends",
-    "icon": "/charms/Friends/Joey Tribbiani.svg",
+    "icon": "/charms/Joey Tribbiani.svg",
     "tags": [
       "Joey",
       "Friends",
@@ -932,7 +932,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "chandlerBing",
     "name": "Chandler Bing",
     "category": "Friends",
-    "icon": "/charms/Friends/Chandler Bing.svg",
+    "icon": "/charms/Chandler Bing.svg",
     "tags": [
       "Chandler",
       "Friends",
@@ -947,7 +947,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "phoebeBuffay",
     "name": "Phoebe Buffay",
     "category": "Friends",
-    "icon": "/charms/Friends/Phoebe Buffay.svg",
+    "icon": "/charms/Phoebe Buffay.svg",
     "tags": [
       "Phoebe",
       "Friends",
@@ -962,7 +962,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "walterWhite",
     "name": "Walter White",
     "category": "Breaking Bad",
-    "icon": "/charms/Breaking Bad/Walter White.svg",
+    "icon": "/charms/Walter White.svg",
     "tags": [
       "Walter White",
       "chemistry",
@@ -977,7 +977,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "jessePinkman",
     "name": "Jesse Pinkman",
     "category": "Breaking Bad",
-    "icon": "/charms/Breaking Bad/Jesse Pinkman.svg",
+    "icon": "/charms/Jesse Pinkman.svg",
     "tags": [
       "Jesse",
       "Breaking Bad",
@@ -992,7 +992,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "saulGoodman",
     "name": "Saul Goodman",
     "category": "Breaking Bad",
-    "icon": "/charms/Breaking Bad/Saul Goodman.svg",
+    "icon": "/charms/Saul Goodman.svg",
     "tags": [
       "Saul",
       "lawyer",
@@ -1007,7 +1007,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "gusFring",
     "name": "Gus Fring",
     "category": "Breaking Bad",
-    "icon": "/charms/Breaking Bad/Gus Fring.svg",
+    "icon": "/charms/Gus Fring.svg",
     "tags": [
       "Gus Fring",
       "Los Pollos",
@@ -1022,7 +1022,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "mikeEhrmantraut",
     "name": "Mike Ehrmantraut",
     "category": "Breaking Bad",
-    "icon": "/charms/Breaking Bad/Mike Ehrmantraut.svg",
+    "icon": "/charms/Mike Ehrmantraut.svg",
     "tags": [
       "Mike",
       "fixer",
@@ -1037,7 +1037,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "heisenberg",
     "name": "Heisenberg",
     "category": "Breaking Bad",
-    "icon": "/charms/Breaking Bad/Heisenberg.svg",
+    "icon": "/charms/Heisenberg.svg",
     "tags": [
       "Heisenberg",
       "hat",
@@ -1052,7 +1052,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "rv",
     "name": "RV",
     "category": "Breaking Bad",
-    "icon": "/charms/Breaking Bad/RV.svg",
+    "icon": "/charms/RV.svg",
     "tags": [
       "RV",
       "Fleetwood",
@@ -1068,7 +1068,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "eleven",
     "name": "Eleven",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Eleven.svg",
+    "icon": "/charms/eleven.svg",
     "tags": [
       "Eleven",
       "Hawkins",
@@ -1083,7 +1083,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "mikeWheeler",
     "name": "Mike Wheeler",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Mike Wheeler.svg",
+    "icon": "/charms/Mike Wheeler.svg",
     "tags": [
       "Mike",
       "Hawkins",
@@ -1098,7 +1098,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "dustinHenderson",
     "name": "Dustin Henderson",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Dustin Henderson.svg",
+    "icon": "/charms/Dustin Henderson.svg",
     "tags": [
       "Dustin",
       "Hawkins",
@@ -1113,7 +1113,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "lucasSinclair",
     "name": "Lucas Sinclair",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Lucas Sinclair.svg",
+    "icon": "/charms/Lucas Sinclair.svg",
     "tags": [
       "Lucas",
       "Hawkins",
@@ -1128,7 +1128,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "willByers",
     "name": "Will Byers",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Will Byers.svg",
+    "icon": "/charms/Will Byers.svg",
     "tags": [
       "Will",
       "Hawkins",
@@ -1143,7 +1143,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "demogorgon",
     "name": "Demogorgon",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Demogorgon.svg",
+    "icon": "/charms/Demogorgon.svg",
     "tags": [
       "Demogorgon",
       "Upside Down",
@@ -1158,7 +1158,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "spiderManGwen",
     "name": "Spider-Man and Gwen",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Spider-Man and Gwen.svg",
+    "icon": "/charms/Spider-Man and Gwen.svg",
     "tags": [
       "Spider-Man",
       "Gwen Stacy",
@@ -1173,7 +1173,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "eyeOfAgamotto",
     "name": "Eye of Agamotto",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Eye of Agamotto.svg",
+    "icon": "/charms/Eye of Agamotto.svg",
     "tags": [
       "Doctor Strange",
       "amulet",
@@ -1188,7 +1188,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "stormbreaker",
     "name": "Stormbreaker",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Stormbreaker.svg",
+    "icon": "/charms/Stormbreaker.svg",
     "tags": [
       "Thor",
       "axe",
@@ -1203,7 +1203,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "doctorDoom",
     "name": "Doctor Doom",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Doctor Doom.svg",
+    "icon": "/charms/Doctor Doom.svg",
     "tags": [
       "Doctor Doom",
       "Latveria",
@@ -1218,7 +1218,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "deadpoolWolverine",
     "name": "Deadpool and Wolverine",
     "category": "Marvel",
-    "icon": "/charms/Avengers/Deadpool and Wolverine.svg",
+    "icon": "/charms/Deadpool and Wolverine.svg",
     "tags": [
       "Deadpool",
       "Wolverine",
@@ -1233,7 +1233,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "maxMayfield",
     "name": "Max Mayfield",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Max Mayfield.svg",
+    "icon": "/charms/Max Mayfield.svg",
     "tags": [
       "Max",
       "headphones",
@@ -1248,7 +1248,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "steveHarrington",
     "name": "Steve Harrington",
     "category": "Stranger Things",
-    "icon": "/charms/Stranger Things/Steve Harrington.svg",
+    "icon": "/charms/Steve Harrington.svg",
     "tags": [
       "Steve",
       "nail bat",
@@ -1263,7 +1263,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ronaldoPortugal",
     "name": "Ronaldo Portugal",
     "category": "Football Legends",
-    "icon": "/charms/Football/Ronaldo Portugal.svg",
+    "icon": "/charms/Ronaldo Portugal.svg",
     "tags": [
       "Ronaldo",
       "Portugal",
@@ -1278,7 +1278,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ronaldoBicycleKick",
     "name": "Ronaldo Bicycle Kick",
     "category": "Football Legends",
-    "icon": "/charms/Football/Ronaldo Bicycle Kick.svg",
+    "icon": "/charms/Ronaldo Bicycle Kick.svg",
     "tags": [
       "Ronaldo",
       "bicycle kick",
@@ -1293,7 +1293,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ballonDor",
     "name": "Ballon d'Or",
     "category": "Football Legends",
-    "icon": "/charms/Football/Ballon d'Or.svg",
+    "icon": "/charms/Ballon d'Or.svg",
     "tags": [
       "Ballon d'Or",
       "trophy",
@@ -1308,7 +1308,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "championsLeagueTrophy",
     "name": "Champions League Trophy",
     "category": "Football Legends",
-    "icon": "/charms/Football/Champions League Trophy.svg",
+    "icon": "/charms/Champions League Trophy.svg",
     "tags": [
       "Champions League",
       "trophy",
@@ -1323,7 +1323,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "messi",
     "name": "Messi",
     "category": "Football Legends",
-    "icon": "/charms/Football/Messi.svg",
+    "icon": "/charms/Messi.svg",
     "tags": [
       "Messi",
       "Barcelona",
@@ -1338,7 +1338,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "rudraksha",
     "name": "Rudraksha",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Rudraksha.svg",
+    "icon": "/charms/Rudraksha.svg",
     "tags": [
       "Rudraksha",
       "Shiva",
@@ -1353,7 +1353,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "shivaLingam",
     "name": "Shiva Lingam",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Shiva Lingam.svg",
+    "icon": "/charms/Shiva Lingam.svg",
     "tags": [
       "Shiva",
       "lingam",
@@ -1368,7 +1368,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "buddha",
     "name": "Buddha",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Buddha.svg",
+    "icon": "/charms/Buddha.svg",
     "tags": [
       "Buddha",
       "lotus",
@@ -1383,7 +1383,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "hanuman",
     "name": "Hanuman",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Hanuman.svg",
+    "icon": "/charms/Hanuman.svg",
     "tags": [
       "Hanuman",
       "mace",
@@ -1398,7 +1398,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "kaaba",
     "name": "Kaaba",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Kaaba.svg",
+    "icon": "/charms/Kaaba.svg",
     "tags": [
       "Kaaba",
       "Mecca",
@@ -1413,7 +1413,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "greenDome",
     "name": "Green Dome",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Green Dome.svg",
+    "icon": "/charms/Green Dome.svg",
     "tags": [
       "Green Dome",
       "Medina",
@@ -1428,7 +1428,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "crescentAndStar",
     "name": "Crescent and Star",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Crescent and Star.svg",
+    "icon": "/charms/Crescent and Star.svg",
     "tags": [
       "crescent",
       "star",
@@ -1443,7 +1443,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "allahPendant",
     "name": "Allah Pendant",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Allah Pendant.svg",
+    "icon": "/charms/Allah Pendant.svg",
     "tags": [
       "Allah",
       "calligraphy",
@@ -1458,7 +1458,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "cross",
     "name": "Cross",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Cross.svg",
+    "icon": "/charms/Cross.svg",
     "tags": [
       "cross",
       "crystal",
@@ -1473,7 +1473,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "dove",
     "name": "Dove of Peace",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Dove of Peace.svg",
+    "icon": "/charms/Dove of Peace.svg",
     "tags": [
       "dove",
       "peace",
@@ -1488,7 +1488,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "prayingAngel",
     "name": "Praying Angel",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Praying Angel.svg",
+    "icon": "/charms/Praying Angel.svg",
     "tags": [
       "angel",
       "prayer",
@@ -1503,7 +1503,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "sacredHeart",
     "name": "Sacred Heart",
     "category": "Spirituality",
-    "icon": "/charms/Spirituality/Sacred Heart.svg",
+    "icon": "/charms/Sacred Heart.svg",
     "tags": [
       "Sacred Heart",
       "thorns",
@@ -1518,7 +1518,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "luffy",
     "name": "Monkey D. Luffy",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Monkey D. Luffy.svg",
+    "icon": "/charms/Monkey D. Luffy.svg",
     "tags": [
       "Luffy",
       "Straw Hat",
@@ -1533,7 +1533,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "zoro",
     "name": "Roronoa Zoro",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Roronoa Zoro.svg",
+    "icon": "/charms/Roronoa Zoro.svg",
     "tags": [
       "Zoro",
       "swordsman",
@@ -1548,7 +1548,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "nami",
     "name": "Nami",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Nami.svg",
+    "icon": "/charms/nami.svg",
     "tags": [
       "Nami",
       "navigator",
@@ -1563,7 +1563,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "usopp",
     "name": "Usopp",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Usopp.svg",
+    "icon": "/charms/Usopp.svg",
     "tags": [
       "Usopp",
       "sniper",
@@ -1578,7 +1578,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "sanji",
     "name": "Sanji",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Sanji.svg",
+    "icon": "/charms/Sanji.svg",
     "tags": [
       "Sanji",
       "cook",
@@ -1593,7 +1593,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "chopper",
     "name": "Tony Tony Chopper",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Tony Tony Chopper.svg",
+    "icon": "/charms/Tony Tony Chopper.svg",
     "tags": [
       "Chopper",
       "doctor",
@@ -1608,7 +1608,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "robin",
     "name": "Nico Robin",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Nico Robin.svg",
+    "icon": "/charms/Nico Robin.svg",
     "tags": [
       "Robin",
       "archaeologist",
@@ -1623,7 +1623,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ace",
     "name": "Portgas D. Ace",
     "category": "One Piece",
-    "icon": "/charms/One Piece/Portgas D. Ace.svg",
+    "icon": "/charms/Portgas D. Ace.svg",
     "tags": [
       "Ace",
       "Fire Fist",
@@ -1638,7 +1638,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "erenYeager",
     "name": "Eren Yeager",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Eren Yeager.svg",
+    "icon": "/charms/Eren Yeager.svg",
     "tags": [
       "Eren",
       "Survey Corps",
@@ -1653,7 +1653,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "mikasaAckerman",
     "name": "Mikasa Ackerman",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Mikasa Ackerman.svg",
+    "icon": "/charms/Mikasa Ackerman.svg",
     "tags": [
       "Mikasa",
       "Survey Corps",
@@ -1668,7 +1668,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "leviAckerman",
     "name": "Levi Ackerman",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Levi Ackerman.svg",
+    "icon": "/charms/Levi Ackerman.svg",
     "tags": [
       "Levi",
       "captain",
@@ -1683,7 +1683,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "arminArlert",
     "name": "Armin Arlert",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Armin Arlert.svg",
+    "icon": "/charms/Armin Arlert.svg",
     "tags": [
       "Armin",
       "strategist",
@@ -1698,7 +1698,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "colossalTitan",
     "name": "Colossal Titan",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Colossal Titan.svg",
+    "icon": "/charms/Colossal Titan.svg",
     "tags": [
       "Colossal Titan",
       "steam",
@@ -1713,7 +1713,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "attackTitan",
     "name": "Attack Titan",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Attack Titan.svg",
+    "icon": "/charms/Attack Titan.svg",
     "tags": [
       "Attack Titan",
       "Eren",
@@ -1728,7 +1728,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "surveyCorpsEmblem",
     "name": "Survey Corps Emblem",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Survey Corps Emblem.svg",
+    "icon": "/charms/Survey Corps Emblem.svg",
     "tags": [
       "Survey Corps",
       "Wings of Freedom",
@@ -1743,7 +1743,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "cadetCorpsEmblem",
     "name": "Cadet Corps Emblem",
     "category": "Attack on Titan",
-    "icon": "/charms/Attack on Titan/Cadet Corps Emblem.svg",
+    "icon": "/charms/Cadet Corps Emblem.svg",
     "tags": [
       "Cadet Corps",
       "Training Corps",
@@ -1758,7 +1758,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "narutoUzumaki",
     "name": "Naruto Uzumaki",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Naruto Uzumaki.svg",
+    "icon": "/charms/Naruto Uzumaki.svg",
     "tags": [
       "Naruto",
       "Hidden Leaf",
@@ -1773,7 +1773,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "sasukeUchiha",
     "name": "Sasuke Uchiha",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Sasuke Uchiha.svg",
+    "icon": "/charms/Sasuke Uchiha.svg",
     "tags": [
       "Sasuke",
       "Uchiha",
@@ -1788,7 +1788,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "kakashiHatake",
     "name": "Kakashi Hatake",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Kakashi Hatake.svg",
+    "icon": "/charms/Kakashi Hatake.svg",
     "tags": [
       "Kakashi",
       "sensei",
@@ -1803,7 +1803,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "itachiUchiha",
     "name": "Itachi Uchiha",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Itachi Uchiha.svg",
+    "icon": "/charms/Itachi Uchiha.svg",
     "tags": [
       "Itachi",
       "Uchiha",
@@ -1818,7 +1818,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "minatoNamikaze",
     "name": "Minato Namikaze",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Minato Namikaze.svg",
+    "icon": "/charms/Minato Namikaze.svg",
     "tags": [
       "Minato",
       "Fourth Hokage",
@@ -1833,7 +1833,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "kurama",
     "name": "Kurama",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Kurama.svg",
+    "icon": "/charms/Kurama.svg",
     "tags": [
       "Kurama",
       "Nine-Tails",
@@ -1848,7 +1848,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "akatsukiCloud",
     "name": "Akatsuki Cloud",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Akatsuki Cloud.svg",
+    "icon": "/charms/Akatsuki Cloud.svg",
     "tags": [
       "Akatsuki",
       "cloud",
@@ -1863,7 +1863,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "sharingan",
     "name": "Mangekyō Sharingan",
     "category": "Naruto",
-    "icon": "/charms/Naruto/Mangekyo Sharingan.svg",
+    "icon": "/charms/Mangekyo Sharingan.svg",
     "tags": [
       "Sharingan",
       "Mangekyō",
@@ -1878,7 +1878,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "harryPotter",
     "name": "Harry Potter",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Harry Potter.svg",
+    "icon": "/charms/Harry Potter.svg",
     "tags": [
       "Harry Potter",
       "Gryffindor",
@@ -1893,7 +1893,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "hermioneGranger",
     "name": "Hermione Granger",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Hermione Granger.svg",
+    "icon": "/charms/Hermione Granger.svg",
     "tags": [
       "Hermione",
       "Gryffindor",
@@ -1908,7 +1908,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ronWeasley",
     "name": "Ron Weasley",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Ron Weasley.svg",
+    "icon": "/charms/Ron Weasley.svg",
     "tags": [
       "Ron",
       "Weasley",
@@ -1923,7 +1923,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "albusDumbledore",
     "name": "Albus Dumbledore",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Albus Dumbledore.svg",
+    "icon": "/charms/Albus Dumbledore.svg",
     "tags": [
       "Dumbledore",
       "headmaster",
@@ -1938,7 +1938,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "lordVoldemort",
     "name": "Lord Voldemort",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Lord Voldemort.svg",
+    "icon": "/charms/Lord Voldemort.svg",
     "tags": [
       "Voldemort",
       "dark lord",
@@ -1953,7 +1953,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "hedwig",
     "name": "Hedwig",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Hedwig.svg",
+    "icon": "/charms/Hedwig.svg",
     "tags": [
       "Hedwig",
       "owl",
@@ -1968,7 +1968,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "goldenSnitch",
     "name": "Golden Snitch",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Golden Snitch.svg",
+    "icon": "/charms/Golden Snitch.svg",
     "tags": [
       "Snitch",
       "Quidditch",
@@ -1983,7 +1983,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "deathlyHallows",
     "name": "Deathly Hallows",
     "category": "Harry Potter",
-    "icon": "/charms/Harry Potter/Deathly Hallows.svg",
+    "icon": "/charms/Deathly Hallows.svg",
     "tags": [
       "Deathly Hallows",
       "symbol",
@@ -1998,7 +1998,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "jonSnow",
     "name": "Jon Snow",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/Jon Snow.svg",
+    "icon": "/charms/Jon Snow.svg",
     "tags": [
       "Jon Snow",
       "Longclaw",
@@ -2013,7 +2013,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "daenerysTargaryen",
     "name": "Daenerys Targaryen",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/Daenerys Targaryen.svg",
+    "icon": "/charms/Daenerys Targaryen.svg",
     "tags": [
       "Daenerys",
       "dragon",
@@ -2028,7 +2028,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "tyrionLannister",
     "name": "Tyrion Lannister",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/Tyrion Lannister.svg",
+    "icon": "/charms/Tyrion Lannister.svg",
     "tags": [
       "Tyrion",
       "Lannister",
@@ -2043,7 +2043,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "nightKing",
     "name": "Night King",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/Night King.svg",
+    "icon": "/charms/Night King.svg",
     "tags": [
       "Night King",
       "White Walkers",
@@ -2058,7 +2058,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "houseStark",
     "name": "House Stark",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/House Stark.svg",
+    "icon": "/charms/House Stark.svg",
     "tags": [
       "Stark",
       "direwolf",
@@ -2073,7 +2073,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "houseTargaryen",
     "name": "House Targaryen",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/House Targaryen.svg",
+    "icon": "/charms/House Targaryen.svg",
     "tags": [
       "Targaryen",
       "dragon",
@@ -2088,7 +2088,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "houseLannister",
     "name": "House Lannister",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/House Lannister.svg",
+    "icon": "/charms/House Lannister.svg",
     "tags": [
       "Lannister",
       "lion",
@@ -2103,7 +2103,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ironThrone",
     "name": "Iron Throne",
     "category": "Game of Thrones",
-    "icon": "/charms/Game of Thrones/Iron Throne.svg",
+    "icon": "/charms/Iron Throne.svg",
     "tags": [
       "Iron Throne",
       "swords",
@@ -2118,7 +2118,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "benTennyson",
     "name": "Ben Tennyson",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Ben Tennyson.svg",
+    "icon": "/charms/Ben Tennyson.svg",
     "tags": [
       "Ben",
       "Omnitrix",
@@ -2133,7 +2133,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "fourArms",
     "name": "Four Arms",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Four Arms.svg",
+    "icon": "/charms/Four Arms.svg",
     "tags": [
       "Four Arms",
       "Tetramand",
@@ -2148,7 +2148,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "heatblast",
     "name": "Heatblast",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Heatblast.svg",
+    "icon": "/charms/heatblast.svg",
     "tags": [
       "Heatblast",
       "Pyronite",
@@ -2163,7 +2163,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "xlr8",
     "name": "XLR8",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/XLR8.svg",
+    "icon": "/charms/XLR8.svg",
     "tags": [
       "XLR8",
       "Kineceleran",
@@ -2178,7 +2178,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "diamondhead",
     "name": "Diamondhead",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Diamondhead.svg",
+    "icon": "/charms/Diamondhead.svg",
     "tags": [
       "Diamondhead",
       "Petrosapien",
@@ -2193,7 +2193,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "cannonbolt",
     "name": "Cannonbolt",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Cannonbolt.svg",
+    "icon": "/charms/Cannonbolt.svg",
     "tags": [
       "Cannonbolt",
       "Arburian",
@@ -2208,7 +2208,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "upgrade",
     "name": "Upgrade",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Upgrade.svg",
+    "icon": "/charms/Upgrade.svg",
     "tags": [
       "Upgrade",
       "Mechamorph",
@@ -2223,7 +2223,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "wildmutt",
     "name": "Wildmutt",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Wildmutt.svg",
+    "icon": "/charms/Wildmutt.svg",
     "tags": [
       "Wildmutt",
       "Vulpimancer",
@@ -2238,7 +2238,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "omnitrix",
     "name": "Omnitrix",
     "category": "Ben 10",
-    "icon": "/charms/Ben 10/Omnitrix.svg",
+    "icon": "/charms/Omnitrix.svg",
     "tags": [
       "Omnitrix",
       "watch",
@@ -2253,7 +2253,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "pikachu",
     "name": "Pikachu",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Pikachu.svg",
+    "icon": "/charms/Pikachu.svg",
     "tags": [
       "Pikachu",
       "Electric",
@@ -2268,7 +2268,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "charmander",
     "name": "Charmander",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Charmander.svg",
+    "icon": "/charms/Charmander.svg",
     "tags": [
       "Charmander",
       "Fire",
@@ -2283,7 +2283,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "squirtle",
     "name": "Squirtle",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Squirtle.svg",
+    "icon": "/charms/Squirtle.svg",
     "tags": [
       "Squirtle",
       "Water",
@@ -2298,7 +2298,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "bulbasaur",
     "name": "Bulbasaur",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Bulbasaur.svg",
+    "icon": "/charms/Bulbasaur.svg",
     "tags": [
       "Bulbasaur",
       "Grass",
@@ -2313,7 +2313,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "charizard",
     "name": "Charizard",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Charizard.svg",
+    "icon": "/charms/Charizard.svg",
     "tags": [
       "Charizard",
       "Fire",
@@ -2328,7 +2328,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "dragonair",
     "name": "Dragonair",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Dragonair.svg",
+    "icon": "/charms/Dragonair.svg",
     "tags": [
       "Dragonair",
       "Dragon",
@@ -2343,7 +2343,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "mewtwo",
     "name": "Mewtwo",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Mewtwo.svg",
+    "icon": "/charms/Mewtwo.svg",
     "tags": [
       "Mewtwo",
       "Psychic",
@@ -2358,7 +2358,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "umbreon",
     "name": "Umbreon",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Umbreon.svg",
+    "icon": "/charms/Umbreon.svg",
     "tags": [
       "Umbreon",
       "Dark",
@@ -2373,7 +2373,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "ashAndPikachu",
     "name": "Ash and Pikachu",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Ash and Pikachu.svg",
+    "icon": "/charms/Ash and Pikachu.svg",
     "tags": [
       "Ash",
       "Pikachu",
@@ -2388,7 +2388,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "pokeBall",
     "name": "Poké Ball",
     "category": "Pokémon",
-    "icon": "/charms/Pokemon/Poke Ball.svg",
+    "icon": "/charms/Poke Ball.svg",
     "tags": [
       "Poké Ball",
       "trainer",
@@ -2403,7 +2403,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "airJordan1Chicago",
     "name": "Air Jordan 1 Chicago",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Air Jordan 1 Chicago.svg",
+    "icon": "/charms/Air Jordan 1 Chicago.svg",
     "tags": [
       "Jordan 1",
       "Chicago",
@@ -2418,7 +2418,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "airJordan1Bred",
     "name": "Air Jordan 1 Bred Patent",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Air Jordan 1 Bred Patent.svg",
+    "icon": "/charms/Air Jordan 1 Bred Patent.svg",
     "tags": [
       "Jordan 1",
       "Bred",
@@ -2433,7 +2433,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "airJordan4FireRed",
     "name": "Air Jordan 4 Fire Red",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Air Jordan 4 Fire Red.svg",
+    "icon": "/charms/Air Jordan 4 Fire Red.svg",
     "tags": [
       "Jordan 4",
       "Fire Red",
@@ -2448,7 +2448,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "airJordan11Concord",
     "name": "Air Jordan 11 Concord",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Air Jordan 11 Concord.svg",
+    "icon": "/charms/Air Jordan 11 Concord.svg",
     "tags": [
       "Jordan 11",
       "Concord",
@@ -2463,7 +2463,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "airJordan3",
     "name": "Air Jordan 3",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Air Jordan 3.svg",
+    "icon": "/charms/Air Jordan 3.svg",
     "tags": [
       "Jordan 3",
       "elephant print",
@@ -2478,7 +2478,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "airJordan6Carmine",
     "name": "Air Jordan 6 Carmine",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Air Jordan 6 Carmine.svg",
+    "icon": "/charms/Air Jordan 6 Carmine.svg",
     "tags": [
       "Jordan 6",
       "Carmine",
@@ -2493,7 +2493,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "airJordan5",
     "name": "Air Jordan 5",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Air Jordan 5.svg",
+    "icon": "/charms/Air Jordan 5.svg",
     "tags": [
       "Jordan 5",
       "shark teeth",
@@ -2508,7 +2508,7 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     "id": "offWhiteJordan1",
     "name": "Off-White Air Jordan 1",
     "category": "Air Jordan",
-    "icon": "/charms/Air Jordan/Off-White Air Jordan 1.svg",
+    "icon": "/charms/Off-White Air Jordan 1.svg",
     "tags": [
       "Jordan 1",
       "Off-White",

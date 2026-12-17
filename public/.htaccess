@@ -25,6 +25,13 @@ DirectoryIndex index.html index.php
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^downloads/ - [R=404,L]
 
+  # Charm artwork used to exist twice - charms/Football/Messi.svg and charms/Messi.svg - which
+  # cost 61 MB in every download. The category copies are gone (see scripts/dedupe-charms.cjs),
+  # so anything still asking for the old two-part path is an installed desktop app with an old
+  # saved charm, or a bookmarked link: fold it back onto the one remaining file. Unconditional,
+  # because every deleted copy had an identical twin here by construction.
+  RewriteRule ^charms/[^/]+/([^/]+\.svg)$ charms/$1 [NC,L]
+
   # Serve existing physical files directly (JS, CSS, images, wasm, etc.)
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d

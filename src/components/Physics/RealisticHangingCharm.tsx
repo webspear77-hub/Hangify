@@ -45,7 +45,7 @@ export interface CharmConfig {
 export const CHARM_PRESETS: Record<string, CharmConfig> = {
   // Hero & Card Presets
   'spiderman-swinging': {
-    src: '/charms/Avengers/Spider-Man Swinging.svg',
+    src: '/charms/Spider-Man Swinging.svg',
     width: 76,
     height: 108,
     attachOffsetX: 0,
@@ -58,7 +58,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
     cordDrawn: true,
   },
   'spiderman-hanging': {
-    src: '/charms/Avengers/Spider-Man.svg',
+    src: '/charms/Spider-Man.svg',
     width: 80,
     height: 124,
     attachOffsetX: 0,
@@ -71,7 +71,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
     cordDrawn: false,
   },
   'spiderman': {
-    src: '/charms/Avengers/Spider-Man.svg',
+    src: '/charms/Spider-Man.svg',
     width: 80,
     height: 124,
     attachOffsetX: 0,
@@ -83,7 +83,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
     name: 'Spider-Man',
   },
   'ronaldo-bicycle-kick': {
-    src: '/charms/Football/Ronaldo Bicycle Kick.svg',
+    src: '/charms/Ronaldo Bicycle Kick.svg',
     width: 95,
     height: 118,
     attachOffsetX: 0,
@@ -96,7 +96,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
     name: 'Ronaldo Bicycle Kick',
   },
   'ronaldoBicycleKick': {
-    src: '/charms/Football/Ronaldo Bicycle Kick.svg',
+    src: '/charms/Ronaldo Bicycle Kick.svg',
     width: 95,
     height: 118,
     attachOffsetX: 0,
@@ -161,7 +161,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
 
   // Collection 02 - Marvel
   'hulk': {
-    src: '/charms/Avengers/Hulk.svg',
+    src: '/charms/Hulk.svg',
     width: 90,
     height: 90,
     attachOffsetX: 0,
@@ -173,7 +173,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
     name: 'Hulk Fist',
   },
   'captain-shield': {
-    src: '/charms/Avengers/Captain-America.svg',
+    src: '/charms/Captain-America.svg',
     width: 92,
     height: 104,
     attachOffsetX: 0,
@@ -185,7 +185,7 @@ export const CHARM_PRESETS: Record<string, CharmConfig> = {
     name: 'Captain America',
   },
   'captain-america': {
-    src: '/charms/Avengers/Captain-America.svg',
+    src: '/charms/Captain-America.svg',
     width: 92,
     height: 104,
     attachOffsetX: 0,
@@ -2276,7 +2276,7 @@ export const RealisticHangingCharm: React.FC<RealisticHangingCharmProps> = ({
                   if (fallbackCustom && fallbackCustom.icon) {
                     img.src = fallbackCustom.icon;
                   } else {
-                    img.src = getAssetUrl('/charms/Avengers/Spider-Man Swinging.svg');
+                    img.src = getAssetUrl('/charms/Spider-Man Swinging.svg');
                   }
                 }
               }}

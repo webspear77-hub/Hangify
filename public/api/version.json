@@ -7,7 +7,7 @@
   "_windowsUrlsNote": "Fallback only. version.php answers with this site's own /downloads/ links built from the request host (faster for visitors than GitHub); these GitHub URLs are used when the host cannot be worked out, and the Release always keeps a copy of the same files.",
   "downloadUrl": "https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe",
   "installerName": "Hangify-win-x64-Setup.exe",
-  "fileSize": "About 360 MB - version.php fills in the exact size from GitHub",
+  "fileSize": "About 195 MB from the next build onwards - version.php fills in the exact size from GitHub, so this reads about 360 MB until the Windows workflow runs again",
   "portableDownloadUrl": "https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Portable.exe",
   "macDownloadUrl": "https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg",
   "macInstallerName": "Hangify-macOS.dmg",

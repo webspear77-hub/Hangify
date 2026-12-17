@@ -567,6 +567,16 @@ app.whenReady().then(() => {
           if (fs.existsSync(targetFile)) {
             return callback({ redirectURL: url.pathToFileURL(targetFile).toString() });
           }
+          // Charm artwork used to be stored twice, once under its category folder
+          // (charms/Football/Messi.svg) and once flat (charms/Messi.svg); the copies were
+          // identical and the category ones are no longer packaged. A charm saved by an older
+          // build still asks for the two-part path, so fall back to the file by name.
+          if (subpath.includes(path.sep) || subpath.includes('/')) {
+            const flat = path.join(distDir, folder, path.basename(subpath));
+            if (fs.existsSync(flat)) {
+              return callback({ redirectURL: url.pathToFileURL(flat).toString() });
+            }
+          }
         }
       } catch (err) {
         // ignore and fallback

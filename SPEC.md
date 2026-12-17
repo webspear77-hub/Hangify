@@ -188,7 +188,7 @@ next push.
 - FTP upload of 359 MB from a GitHub runner is the one genuinely new thing here; if it fails the
   GitHub Release copy still exists and `windowsMirror` still serves users, so a failure is a
   warning, not an outage. Not verifiable from this PC.
-- Hostinger shared hosting: ~600 MB stored (Setup 359 MB + Portable 250 MB) and roughly 359 MB of
+- Hostinger shared hosting: ~365 MB stored (Setup 195 MB + Portable 168 MB, halved by the size work below) and roughly 195 MB of
   traffic per download — on a typical plan that is on the order of a few thousand downloads a
   month, so a spike is a hosting conversation, not a code fix.
 - If the hosting domain changes, nothing needs editing: the URLs are same-origin/derived.
@@ -206,3 +206,47 @@ next push.
       — PHP is not installed here).
 - [ ] Not verifiable from this PC: the real FTP upload and the download speed from the site after
       the release workflow has run.
+
+---
+
+# Smaller download, same charm artwork (2026-12-16)
+
+## Overview
+Visitors complained the Windows download is too big and takes days. Size was attacked only where
+nothing the user can see changes: no artwork removed, no resolution lowered, no features cut. The
+two wins were pure duplication — the same bytes shipped twice — which is why this can be done
+without asking "what quality do we lose?".
+
+## What was duplicated
+- `build.files` listed `dist/**/*` **and** `public/**/*`; Vite copies `public/` into `dist/`, so the
+  packaged app carried every charm, rope and mediapipe model twice.
+- On disk, each charm existed twice: `charms/<Category>/<Name>.svg` was a byte-identical copy of
+  `charms/<Name>.svg` (145 copies, 61 MB; charm folder 152 MB → 90 MB).
+
+## Components and behaviour
+- `scripts/dedupe-charms.cjs` — deletes only byte-identical category copies, rewrites the source
+  references to the surviving flat path, prunes empty folders. Idempotent.
+- `scripts/check-charm-refs.cjs [--fix]` — reports charm paths in source that match no file; with
+  `--fix` rewrites a wrongly-cased name when exactly one case-insensitive match exists (the host is
+  case-sensitive, Windows is not, so those were already broken in production).
+- `.htaccess` folds `/charms/<Category>/<name>.svg` onto the flat file for old installed builds and
+  bookmarks. `electron/main.cjs` does the same for the packaged app when a path is missing.
+
+## Edge cases
+- A charm saved by an older installed build references the two-part path → served by both nets.
+- A category file whose pixels differ from the flat one is kept by design (`kept: 0` on this run).
+- Charm ids built at runtime (`/charms/${canonicalId}.svg`) cannot be checked against the disk; the
+  reference checker skips them.
+- Not done, on purpose: extracting the base64 PNGs out of the SVGs (~25-30 % more, lossless) and
+  WebP conversion (much more, but softens art on close zoom). Size does not fix the 9.6 KB/s GitHub
+  pipe — the site's own host does.
+
+## Acceptance checklist
+- [x] `node scripts/check-charm-refs.cjs` reports 0 missing paths (302 checked).
+- [x] No two-segment `/charms/<folder>/<file>` reference anywhere in `src/`, `electron/`, `index.html`.
+- [x] `npm run build` succeeds after the changes.
+- [x] `dist-electron/` Setup and Portable are materially smaller: 360 MB -> 195 MB, 250 MB -> 168 MB (built 2026-12-17, `node scripts/check-package-payload.cjs` clean).
+- [ ] `dist/charms/` contains only flat files, and every artwork still loads in the gallery
+      (visual check on the built site) and in the installed desktop overlay.
+- [ ] An older saved charm config (two-part path) still shows the charm — checked on the packaged
+      app, not only in dev.

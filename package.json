@@ -29,8 +29,7 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*",
-      "public/**/*"
+      "electron/**/*"
     ],
     "win": {
       "target": [

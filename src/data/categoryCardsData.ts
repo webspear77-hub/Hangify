@@ -21,9 +21,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Marvel',
     description: 'Iconic Marvel-inspired charms designed as hanging ornaments.',
     icons: [
-      '/charms/Avengers/Iron-Man.svg',
-      '/charms/Avengers/Spider-Man.svg',
-      '/charms/Avengers/Captain-America.svg',
+      '/charms/Iron-Man.svg',
+      '/charms/Spider-Man.svg',
+      '/charms/Captain-America.svg',
     ],
   },
   {
@@ -32,9 +32,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'DC',
     description: 'Legendary DC-inspired symbols reimagined as hanging charms.',
     icons: [
-      '/charms/DC/Bat-Man.svg',
-      '/charms/DC/Super-Man.svg',
-      '/charms/DC/Wonder Woman.svg',
+      '/charms/Bat-Man.svg',
+      '/charms/Super-Man.svg',
+      '/charms/Wonder Woman.svg',
     ],
   },
   {
@@ -43,9 +43,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Spirituality',
     description: 'Sacred symbols and guardian figures from many faiths.',
     icons: [
-      '/charms/Spirituality/Crescent and Star.svg',
-      '/charms/Tamil Gods/OM.svg',
-      '/charms/Spirituality/Cross.svg',
+      '/charms/Crescent and Star.svg',
+      '/charms/om.svg',
+      '/charms/Cross.svg',
     ],
   },
   {
@@ -54,9 +54,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'BTS',
     description: 'Stylized BTS-inspired collectible hanging charms.',
     icons: [
-      '/charms/BTS/Jimin.svg',
-      '/charms/BTS/V.svg',
-      '/charms/BTS/Jungkook.svg',
+      '/charms/Jimin.svg',
+      '/charms/V.svg',
+      '/charms/Jungkook.svg',
     ],
   },
   {
@@ -65,9 +65,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Football Legends',
     description: 'Icons of world football.',
     icons: [
-      '/charms/Football/Neymar 10.svg',
-      '/charms/Football/Ronaldo 7.svg',
-      '/charms/Football/Messi 10.svg',
+      '/charms/Neymar 10.svg',
+      '/charms/Ronaldo 7.svg',
+      '/charms/Messi 10.svg',
     ],
   },
   {
@@ -120,9 +120,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Pokémon',
     description: 'Beloved pocket monster companions for your desktop.',
     icons: [
-      '/charms/Pokemon/Charizard.svg',
-      '/charms/Pokemon/Pikachu.svg',
-      '/charms/Pokemon/Squirtle.svg',
+      '/charms/Charizard.svg',
+      '/charms/Pikachu.svg',
+      '/charms/Squirtle.svg',
     ],
   },
   {
@@ -131,9 +131,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Air Jordan',
     description: 'Iconic sneaker silhouettes and airborne legends.',
     icons: [
-      '/charms/Air Jordan/Air Jordan 1 Chicago.svg',
-      '/charms/Air Jordan/Air Jordan 1 Bred Patent.svg',
-      '/charms/Air Jordan/Air Jordan 11 Concord.svg',
+      '/charms/Air Jordan 1 Chicago.svg',
+      '/charms/Air Jordan 1 Bred Patent.svg',
+      '/charms/Air Jordan 11 Concord.svg',
     ],
   },
   {
@@ -142,9 +142,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'One Piece',
     description: 'Straw Hat crew emblems and grand line treasures.',
     icons: [
-      '/charms/One Piece/Roronoa Zoro.svg',
-      '/charms/One Piece/Monkey D. Luffy.svg',
-      '/charms/One Piece/Tony Tony Chopper.svg',
+      '/charms/Roronoa Zoro.svg',
+      '/charms/Monkey D. Luffy.svg',
+      '/charms/Tony Tony Chopper.svg',
     ],
   },
   {
@@ -153,9 +153,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Naruto',
     description: 'Shinobi headbands and symbols of the Hidden Leaf.',
     icons: [
-      '/charms/Naruto/Sasuke Uchiha.svg',
-      '/charms/Naruto/Naruto Uzumaki.svg',
-      '/charms/Naruto/Kakashi Hatake.svg',
+      '/charms/Sasuke Uchiha.svg',
+      '/charms/Naruto Uzumaki.svg',
+      '/charms/Kakashi Hatake.svg',
     ],
   },
   {
@@ -164,9 +164,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Harry Potter',
     description: 'Hogwarts relics, golden snitches, and wizarding symbols.',
     icons: [
-      '/charms/Harry Potter/Golden Snitch.svg',
-      '/charms/Harry Potter/Harry Potter.svg',
-      '/charms/Harry Potter/Deathly Hallows.svg',
+      '/charms/Golden Snitch.svg',
+      '/charms/Harry Potter.svg',
+      '/charms/Deathly Hallows.svg',
     ],
   },
   {
@@ -175,9 +175,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Stranger Things',
     description: 'Hawkins mysteries and relics from the Upside Down.',
     icons: [
-      '/charms/Stranger Things/Demogorgon.svg',
-      '/charms/Stranger Things/eleven.svg',
-      '/charms/Stranger Things/Dustin Henderson.svg',
+      '/charms/Demogorgon.svg',
+      '/charms/eleven.svg',
+      '/charms/Dustin Henderson.svg',
     ],
   },
   {
@@ -186,9 +186,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Breaking Bad',
     description: 'Heisenberg badges and Los Pollos emblems.',
     icons: [
-      '/charms/Breaking Bad/Jesse Pinkman.svg',
-      '/charms/Breaking Bad/Heisenberg.svg',
-      '/charms/Breaking Bad/Gus Fring.svg',
+      '/charms/Jesse Pinkman.svg',
+      '/charms/Heisenberg.svg',
+      '/charms/Gus Fring.svg',
     ],
   },
   {
@@ -197,9 +197,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Friends',
     description: 'Central Perk memories and coffeehouse favorites.',
     icons: [
-      '/charms/Friends/Joey Tribbiani.svg',
-      '/charms/Friends/Chandler Bing.svg',
-      '/charms/Friends/Rachel Green.svg',
+      '/charms/Joey Tribbiani.svg',
+      '/charms/Chandler Bing.svg',
+      '/charms/Rachel Green.svg',
     ],
   },
   {
@@ -208,9 +208,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Game of Thrones',
     description: 'Great house sigils and symbols of Westeros.',
     icons: [
-      '/charms/Game of Thrones/House Stark.svg',
-      '/charms/Game of Thrones/Iron Throne.svg',
-      '/charms/Game of Thrones/House Targaryen.svg',
+      '/charms/House Stark.svg',
+      '/charms/Iron Throne.svg',
+      '/charms/House Targaryen.svg',
     ],
   },
   {
@@ -219,9 +219,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Ben 10',
     description: 'Alien transformations and Omnitrix badges.',
     icons: [
-      '/charms/Ben 10/Four Arms.svg',
-      '/charms/Ben 10/Omnitrix.svg',
-      '/charms/Ben 10/heatblast.svg',
+      '/charms/Four Arms.svg',
+      '/charms/Omnitrix.svg',
+      '/charms/heatblast.svg',
     ],
   },
   {
@@ -230,9 +230,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Attack on Titan',
     description: 'Wings of Freedom and Scout Regiment emblems.',
     icons: [
-      '/charms/Attack on Titan/Survey Corps Emblem.svg',
-      '/charms/Attack on Titan/Attack Titan.svg',
-      '/charms/Attack on Titan/Colossal Titan.svg',
+      '/charms/Survey Corps Emblem.svg',
+      '/charms/Attack Titan.svg',
+      '/charms/Colossal Titan.svg',
     ],
   },
   {
@@ -241,9 +241,9 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
     categoryKey: 'Music Legends',
     description: 'Rock and pop history icons.',
     icons: [
-      '/charms/Music/Michael Jackson.svg',
-      '/charms/Music/Billie Eilish.svg',
-      '/charms/Music/The Weeknd.svg',
+      '/charms/Michael Jackson.svg',
+      '/charms/Billie Eilish.svg',
+      '/charms/The Weeknd.svg',
     ],
   },
 ];

@@ -30,13 +30,21 @@ Cloudflare at **2.4 MB/s**. Networks that intercept or throttle github.com are c
 (both this college network and the developer's own were doing it) that a 359 MB file must not
 depend on GitHub being reachable at speed — there it read as *"6 days left"*.
 
-### The two ways this used to break, and what now stops each
+### The two ways this could break, and what now stops each
 
-1. **The file vanished.** `deploy.yml` uses FTP-Deploy-Action with `local-dir: ./dist/`, and that
+1. **The file could vanish.** `deploy.yml` uses FTP-Deploy-Action with `local-dir: ./dist/`, and that
    action deploys *by difference*: a file on the server that is not in the local folder is
-   deleted. `public_html/downloads/*.exe` is never in `dist/`, so **every website deploy deleted
-   the installer**. `deploy.yml` now excludes `downloads/`, and `windows-release.yml` uploads the
-   files to that folder on every build.
+   deleted. `public_html/downloads/*.exe` is never in `dist/`, so once website deploys start
+   running, **every deploy would delete the installer**. `deploy.yml` now excludes `downloads/`,
+   and `windows-release.yml` uploads the files to that folder on every build.
+   *Status check on 2026-12-16:* this has not happened yet, and neither has the protection been
+   needed — the deploy job's *Deploy via FTP to Hostinger* step shows **0s (skipped)**, which means
+   `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` are not in the repository's secrets, so **CI has
+   never uploaded anything to the host**. The live site is whatever was last put there by hand
+   (its home page `Last-Modified` and its JS bundle hash both predate the last passing run).
+   Until those three secrets are set in *Settings → Secrets and variables → Actions* — or the
+   `.exe` is uploaded through Hostinger's own File Manager — the site cannot serve the installer,
+   and the buttons fall back to the GitHub copy.
 2. **A missing file looked like a corrupted download.** The SPA fallback answered the missing
    path with *200 OK, `text/html`, home page as the body*, and the browser saved that page under
    the `.exe` name — Windows then said *"The file or directory is corrupted and unreadable"*,
@@ -44,9 +52,43 @@ depend on GitHub being reachable at speed — there it read as *"6 days left"*.
    `/downloads/` path whose file is absent, so the mistake cannot repeat; a real 404 in a browser
    means "the build has not been uploaded yet", nothing else.
 
-Hosting arithmetic worth knowing: the two files are ~600 MB of storage, and every Setup download
-costs 359 MB of transfer, so on a shared Hostinger plan a heavy spike is a hosting conversation —
-not a code change.
+Hosting arithmetic worth knowing (after the trims below): the two files are ~365 MB of storage and
+every Setup download costs 195 MB of transfer — half of what it was. Before the trims it was
+~600 MB stored and 359 MB per download, which on a shared Hostinger plan made a heavy spike a
+hosting conversation rather than a code change.
+
+## 0. What is actually in the download, and what has been trimmed
+
+Measured on 2026-12-17 from a local build of both trims: **Setup 360 MB → 195 MB, Portable
+250 MB → 168 MB**, with every charm still in the package (`node scripts/check-package-payload.cjs`).
+
+The installer is not a big program: it is the Electron runtime (about 200 MB unpacked, fixed cost
+for any Electron app) plus the website bundle, and the website bundle is almost entirely charm
+artwork. Two size cuts were made with **no change to what the user sees**, because neither removes
+a single pixel of artwork:
+
+1. **The artwork was packaged twice.** `build.files` listed both `dist/**/*` and `public/**/*`, and
+   Vite already copies `public/` into `dist/`, so every charm, rope and mediapipe file went into the
+   installer twice. `electron/main.cjs` only ever reads these files out of `dist/`, so `public/**/*`
+   is now dropped from `build.files`.
+2. **Each charm was stored twice on disk.** Category folders held byte-identical copies of the flat
+   files (`charms/Football/Messi.svg` = `charms/Messi.svg`); 145 such copies, 61 MB.
+   `node scripts/dedupe-charms.cjs` removed them and rewrote the source paths; that also halved the
+   website's charm folder (152 MB → 90 MB), which speeds up hosting and page loads too.
+   `node scripts/check-charm-refs.cjs --fix` then repaired charm names written with the wrong
+   capital — those were already broken for visitors (the host's filesystem is case-sensitive,
+   Windows' is not) and are now correct.
+
+Two safety nets cover anyone who already has the old paths: `.htaccess` folds
+`/charms/<Category>/<name>.svg` back onto the flat file, and `electron/main.cjs` retries by file
+name when a packaged path is missing — so a charm saved by an older installed build still shows.
+
+Still possible, not done: the SVGs wrap a base64-embedded PNG (base64 costs ~33 % and compresses
+poorly), so extracting those into real image files is worth another 25-30 % with no quality loss at
+all; converting the artwork to WebP would cut far more but softens the art when zoomed in close.
+Neither is worth doing before the download is served from the site's own host — a 195 MB file still
+takes hours on a 9.6 KB/s connection, while the same file takes under 5 minutes at the 285 KB/s
+measured from the site. **Size is not the fix for the slow download; the host is.**
 
 ## 1. Make an installer
 
@@ -112,7 +154,9 @@ CI only proves the files were produced. Before telling users it is fine, run
 - the uninstaller in *Settings → Apps* removes it cleanly
 - `Hangify-win-x64-Portable.exe` runs from a `Downloads` folder without admin rights
 
-Checked this way on 2026-12-16 from a local `npm run electron:dist` (Setup 360 MB, Portable 250 MB):
-it installed for the current user and launched. The GitHub Actions job has still never run, so the
-public `releases/latest/download/...` link 404s until that first run happens — see the order of
-operations above.
+Checked this way on 2026-12-16 from a local `npm run electron:dist` (Setup 360 MB, Portable 250 MB,
+both **before** the size cuts in section 0): it installed for the current user and launched.
+The workflow has since run by hand and passed, and visitors do get the file from
+`releases/latest/download/...` — slowly, which is the whole reason for section 0 and for serving it
+from the site instead. Re-run the checklist above on the first build made after a size cut, and
+compare the sizes in `dist-electron/` against the numbers here.
