@@ -37,14 +37,21 @@ depend on GitHub being reachable at speed — there it read as *"6 days left"*.
    deleted. `public_html/downloads/*.exe` is never in `dist/`, so once website deploys start
    running, **every deploy would delete the installer**. `deploy.yml` now excludes `downloads/`,
    and `windows-release.yml` uploads the files to that folder on every build.
-   *Status check on 2026-12-17:* the three secrets are now set and the deploy's FTP step ran for
-   real (run #49, 8 minutes, green) — and published into `public_html/public_html/`, because a
-   per-domain Hostinger FTP account logs in *inside* that domain's `public_html`. `server-dir` was
-   therefore changed from `./public_html/` to `./` in `deploy.yml` and from `./public_html/downloads/`
-   to `./downloads/` in `windows-release.yml`. Until that fix is deployed, the live site is still
-   whatever was last put there by hand and `/downloads/…` answers with the home page instead of the
-   installer. The nested `public_html/public_html/` folder is dead weight on the host; the next
-   deploy removes it (it is not in `dist/`, and the action deletes what is not local).
+   *Working as intended since 2026-12-17 09:21 UTC.* A per-domain Hostinger FTP account logs in
+   *inside* that domain's `public_html`, so the first real deploy (run #49) published into
+   `public_html/public_html/`; `server-dir` is `./` in `deploy.yml` and `./downloads/` in
+   `windows-release.yml` for that reason. Both then went green on re-run — deploy run #50 and
+   Windows run #2 — and the live site now serves `downloads/Hangify-win-x64-Setup.exe`
+   (204,030,127 bytes) and `downloads/Hangify-win-x64-Portable.exe` (175,414,099 bytes), byte for
+   byte the same sizes as the GitHub Release assets. Measured from a normal connection the site
+   served **19 MB/s** for these files, against 9.6 KB/s from GitHub on the network that started
+   this.
+   Two host-side habits to know about: FTP from GitHub runners is sometimes refused outright
+   (`ECONNRESET` on the data socket) for several minutes after a ~350 MB burst — it recovers, so
+   **re-run the failed job** before assuming the credentials are wrong. And the stray
+   `public_html/public_html/` left by run #49 is *not* cleaned by the next deploy: the action
+   deletes files recorded in its previous sync state, and that state belonged to the old root.
+   Delete it by hand in the File Manager (it is ~150 MB of dead copies).
 2. **A missing file looked like a corrupted download.** The SPA fallback answered the missing
    path with *200 OK, `text/html`, home page as the body*, and the browser saved that page under
    the `.exe` name — Windows then said *"The file or directory is corrupted and unreadable"*,
