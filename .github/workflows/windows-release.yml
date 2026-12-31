@@ -140,10 +140,12 @@ jobs:
 
       - name: Upload the installers to the website's downloads folder
         # 359 MB over FTP: the action's 30 s per-operation default is far too small.
-        # Skipped (not failed) when the hosting credentials are not configured, exactly like
-        # the website deploy - the GitHub Release copy above still serves users meanwhile.
+        # Skipped (not failed) when the hosting credentials are not configured, and
+        # non-fatal if Hostinger drops the FTP socket (ECONNRESET) — the GitHub Release
+        # copy above already serves visitors via the automatic fallback in download.ts.
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         if: ${{ env.FTP_SERVER != '' }}
+        continue-on-error: true
         timeout-minutes: 30
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
