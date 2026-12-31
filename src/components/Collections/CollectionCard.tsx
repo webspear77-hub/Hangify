@@ -49,14 +49,8 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
       
       {/* Visual Top Header Area with Real Hanging Charms and Golden Braided Ropes */}
       <div 
-        className="relative h-60 sm:h-72 lg:h-80 xl:h-84 w-full bg-gradient-to-b from-[#FAFBF7] via-[#F3F7E8] to-[#E9F0D6] overflow-hidden flex flex-col justify-between border-b border-neutral-200/80"
+        className="relative h-60 sm:h-72 lg:h-80 xl:h-84 w-full bg-gradient-to-b from-[#FAFBF7] via-[#F3F7E8] to-[#E9F0D6] overflow-hidden flex flex-col justify-end border-b border-neutral-200/80"
       >
-        {/* Top Badges */}
-        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-widest text-neutral-500 p-4 sm:p-6 pb-0 z-20 pointer-events-none">
-          <span className="uppercase font-semibold text-neutral-700">{collection.number}</span>
-          <span className="uppercase text-neutral-500">{collection.availableOn}</span>
-        </div>
-
         {/* Ambient radial glow behind charms */}
         <div className="absolute inset-0 bg-radial from-[#E1E100]/25 via-transparent to-transparent pointer-events-none" />
 
@@ -84,6 +78,12 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
               </div>
             );
           })}
+        </div>
+
+        {/* Collection & Availability Labels — placed cleanly in the open space below the charms */}
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-widest text-neutral-500 px-4 sm:px-6 pb-3.5 sm:pb-4 z-20 pointer-events-none">
+          <span className="uppercase font-semibold text-neutral-700">{collection.number}</span>
+          <span className="uppercase text-neutral-500">{collection.availableOn}</span>
         </div>
       </div>
 
