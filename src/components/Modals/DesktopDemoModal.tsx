@@ -227,15 +227,9 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const [glowIntensity, setGlowIntensity] = useState<'off' | 'soft' | 'strong'>('off'); // Off matching Image 2
   const [ropeType, setRopeType] = useState<'standard' | 'elastic'>('standard');
   const [mouseInteraction, setMouseInteraction] = useState<'normal' | 'reactive'>('reactive');
-  // Desktop charm visibility - the user can hide the charm without losing its setup,
-  // so it is persisted like the other Behaviour toggles (see orbitkeeps_* keys below).
-  const [showCharmOnDesktop, setShowCharmOnDesktop] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('orbitkeeps_show_charm');
-      if (saved !== null) return saved !== 'false';
-    } catch {}
-    return true;
-  });
+  // Desktop charm visibility - always starts ON when Hangify launches so the charm hangs
+  // immediately on the desktop; users can toggle it off anytime during the session.
+  const [showCharmOnDesktop, setShowCharmOnDesktop] = useState<boolean>(true);
   const [resetDefaultsToast, setResetDefaultsToast] = useState(false);
   const [isPrivacyExpanded, setIsPrivacyExpanded] = useState(false);
 
@@ -387,11 +381,8 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           if (cfg.verticalOffset !== undefined) setVerticalOffsetPx(cfg.verticalOffset);
           if (cfg.opacity !== undefined) setCharmOpacity(cfg.opacity);
           if (cfg.glow) setGlowIntensity(cfg.glow);
-          if (cfg.visible !== undefined) {
-            const shown = cfg.visible !== false;
-            setShowCharmOnDesktop(shown);
-            try { localStorage.setItem('orbitkeeps_show_charm', String(shown)); } catch {}
-          }
+          setShowCharmOnDesktop(true);
+          try { localStorage.setItem('orbitkeeps_show_charm', 'true'); } catch {}
         }
       }).catch(() => {});
     }

@@ -425,11 +425,14 @@ function createOverlayWindow() {
   const primary = screen.getPrimaryDisplay();
   const { width: screenW, height: screenH } = primary.bounds;
 
-  // If the charm was left hidden ("Show charm on desktop" off), start the overlay hidden so
-  // it does not flash a full-screen window at boot; update-desktop-charm shows it again.
+  // Always show the charm on launch so reinstalling or reopening Hangify immediately hangs it
+  // on the desktop; the user can still hide it during the session from Appearance.
   const savedAtStart = getSavedCharmConfig();
-  const startHidden = Boolean(savedAtStart) && savedAtStart.visible === false;
-  charmHiddenBySetting = startHidden;
+  if (savedAtStart && savedAtStart.visible === false) {
+    saveCharmConfig({ ...savedAtStart, visible: true });
+  }
+  const startHidden = false;
+  charmHiddenBySetting = false;
 
   overlayWindow = new BrowserWindow({
     width: screenW,
