@@ -81,13 +81,25 @@
   background-color: #080a0e;
 }
 .site-theme-bs [class*="bg-white/95"],
-.site-theme-bs [class*="bg-white/90"] {
-  background-color: rgba(20, 24, 34, 0.92);
+.site-theme-bs [class*="bg-white/90"],
+.site-theme-bs [class*="bg-white/85"] {
+  background-color: rgba(20, 24, 34, 0.9);
+  border-color: var(--bs-line-strong);
 }
 .site-theme-bs [class*="bg-white/80"],
+.site-theme-bs [class*="bg-white/75"],
 .site-theme-bs [class*="bg-white/70"],
-.site-theme-bs [class*="bg-white/60"] {
+.site-theme-bs [class*="bg-white/65"],
+.site-theme-bs [class*="bg-white/60"],
+.site-theme-bs [class*="bg-white/50"] {
   background-color: rgba(20, 24, 34, 0.78);
+  border-color: var(--bs-line);
+}
+.site-theme-bs [class*="bg-white/"] svg {
+  color: var(--bs-muted);
+}
+.site-theme-bs [class*="bg-white/"] .text-\[\#90B800\] {
+  color: #b7e21e;
 }
 .site-theme-bs .bg-neutral-50,
 .site-theme-bs .bg-gray-50,
