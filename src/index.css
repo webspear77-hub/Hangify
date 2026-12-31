@@ -129,19 +129,101 @@
 .site-theme-bs .hover\:bg-black:hover {
   background-color: #252c40;
 }
+/* Hardcoded cream / off-white section & card backgrounds */
+.site-theme-bs [class*="bg-[#F9FAF6]"],
+.site-theme-bs [class*="bg-[#F8FAF2]"],
+.site-theme-bs [class*="bg-[#FAFAF7]"],
+.site-theme-bs [class*="bg-[#FAFBF7]"],
+.site-theme-bs [class*="bg-[#F7F9F2]"],
+.site-theme-bs [class*="bg-[#F4F6EE]"],
+.site-theme-bs [class*="bg-[#F3F7E8]"],
+.site-theme-bs [class*="bg-[#EBF0DC]"],
+.site-theme-bs [class*="bg-[#E9F0D6]"] {
+  background-color: var(--bs-surface);
+}
+.site-theme-bs main > section[class*="bg-[#F9FAF6]"],
+.site-theme-bs main > section[class*="bg-[#F8FAF2]"] {
+  background-color: rgba(11, 13, 18, 0.55);
+}
+.site-theme-bs .hover\:bg-\[\#F9FAF6\]:hover {
+  background-color: var(--bs-raised);
+}
 .site-theme-bs .hover\:bg-\[\#F7FAE8\]:hover {
   background-color: rgba(144, 184, 0, 0.22);
 }
 
-/* Gradient backgrounds that used white/light stops */
+/* Override light linear/radial gradients used on mockups, FeatureCards & CollectionCards */
+.site-theme-bs [class*="from-[#FAFAF7]"],
+.site-theme-bs [class*="from-[#FAFBF7]"],
+.site-theme-bs [class*="from-[#F7F9F2]"],
+.site-theme-bs [class*="from-[#F4F6EE]"],
+.site-theme-bs [class*="from-[#F3F7E8]"],
+.site-theme-bs [class*="from-[#F9FAF6]"],
+.site-theme-bs [class*="from-[#F8FAF2]"],
 .site-theme-bs [class*="from-white"],
-.site-theme-bs [class*="via-white"],
+.site-theme-bs [class*="from-neutral-50"] {
+  --tw-gradient-from: #171c28 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(23 28 40 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from), var(--tw-gradient-to));
+}
+.site-theme-bs [class*="via-[#F4F6EE]"],
+.site-theme-bs [class*="via-[#F3F7E8]"],
+.site-theme-bs [class*="via-[#F9FAF6]"],
+.site-theme-bs [class*="via-white"] {
+  --tw-gradient-via: #121620 var(--tw-gradient-via-position);
+  --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to);
+  --tw-gradient-stops: var(--tw-gradient-via-stops);
+}
+.site-theme-bs [class*="to-[#EBF0DC]"],
+.site-theme-bs [class*="to-[#E9F0D6]"],
+.site-theme-bs [class*="to-[#F4F6EE]"],
+.site-theme-bs [class*="to-[#F9FAF6]"],
 .site-theme-bs [class*="to-white"],
-.site-theme-bs [class*="from-neutral-50"],
 .site-theme-bs [class*="to-neutral-50"] {
-  --tw-gradient-from: #141822;
-  --tw-gradient-via: #10131b;
-  --tw-gradient-to: #0b0d12;
+  --tw-gradient-to: #0d1017 var(--tw-gradient-to-position);
+}
+
+/* Mockup chrome bars (macOS Finder bar inside Hero & RealtimePhysicsShowcase) */
+.site-theme-bs .h-9[class*="bg-[#F8FAF2]"] {
+  background-color: #1b2030;
+  border-color: var(--bs-line-strong);
+  color: var(--bs-muted);
+}
+
+/* Footer keeps deepest Desk Buddy dark navy */
+.site-theme-bs footer[class*="bg-[#F9FAF6]"] {
+  background-color: #080a0e;
+  border-color: var(--bs-line);
+}
+
+/* Gradient backgrounds that used white/light stops (keep explicit above covered) */
+.site-theme-bs .bg-radial[class*="from-[#E1E100]/25"] {
+  background-image: radial-gradient(circle at 50% 42%, rgba(144, 184, 0, 0.22) 0%, rgba(80, 120, 220, 0.08) 48%, transparent 72%);
+}
+
+/* Darker subtle glow behind hero mockup & showcase */
+.site-theme-bs [class*="bg-[#E1E100]/15"],
+.site-theme-bs [class*="bg-[#E1E100]/10"] {
+  background-color: rgba(144, 184, 0, 0.12);
+}
+
+/* Darker slider tracks on dark theme */
+.site-theme-bs input[type="range"] {
+  accent-color: #90b800;
+}
+
+/* Keep CollectionCard top border & inner dividers crisp */
+.site-theme-bs .border-b[class*="border-neutral-200"],
+.site-theme-bs .border-t[class*="border-neutral-200"],
+.site-theme-bs .border-t[class*="border-neutral-100"] {
+  border-color: var(--bs-line);
+}
+
+/* Keep dark-theme contrast crisp on every pill/tab/badge */
+.site-theme-bs .bg-\[\#F4F6EE\][class*="border-[#90B800]"],
+.site-theme-bs [class*="bg-[#F4F6EE]"][class*="text-neutral-900"] {
+  background-color: rgba(144, 184, 0, 0.18);
+  color: #edeff5;
 }
 
 /* Borders */

@@ -94,7 +94,7 @@ export const FeatureCards: React.FC<FeatureCardsProps> = ({
                 <div
                   className="w-28 sm:w-32 h-36 sm:h-40 rounded-xl overflow-hidden border border-neutral-300 shadow-lg p-2 flex items-center justify-center transform -rotate-6 hover:rotate-0 transition-all duration-300"
                   style={{
-                    background: 'repeating-conic-gradient(#f0f0ea 0 25%, #e2e2da 0 50%) 0 / 16px 16px',
+                    background: 'repeating-conic-gradient(#1b2030 0 25%, #141822 0 50%) 0 / 16px 16px',
                   }}
                 >
                   <img

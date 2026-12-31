@@ -135,9 +135,9 @@ export const RealtimePhysicsShowcase: React.FC = () => {
               >
                 <defs>
                   <radialGradient id="ringGlow" cx="68%" cy="46%" r="65%">
-                    <stop offset="0%" stopColor="#E1E100" stopOpacity="0.30" />
-                    <stop offset="45%" stopColor="#90B800" stopOpacity="0.10" />
-                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#90B800" stopOpacity="0.28" />
+                    <stop offset="45%" stopColor="#5078DC" stopOpacity="0.10" />
+                    <stop offset="100%" stopColor="#0b0d12" stopOpacity="0" />
                   </radialGradient>
                 </defs>
                 <rect width="100%" height="100%" fill="url(#ringGlow)" />
@@ -305,7 +305,7 @@ export const RealtimePhysicsShowcase: React.FC = () => {
                   value={charmSizePercent}
                   onChange={(e) => setCharmSizePercent(Number(e.target.value))}
                   style={{
-                    background: `linear-gradient(to right, #90B800 0%, #90B800 ${charmSizePercent - 50}%, #E5E7EB ${charmSizePercent - 50}%, #E5E7EB 100%)`,
+                    background: `linear-gradient(to right, #90B800 0%, #90B800 ${charmSizePercent - 50}%, rgba(255,255,255,0.14) ${charmSizePercent - 50}%, rgba(255,255,255,0.14) 100%)`,
                   }}
                   aria-label="Charm size slider"
                   className="charm-size-slider w-28 sm:w-36 appearance-none cursor-pointer"
