@@ -38,14 +38,16 @@ export const App: React.FC = () => {
     }
 
     return (
-      <DesktopDemoModal
-        isOpen={true}
-        isStandalone={true}
-        isNativeApp={true}
-        onClose={() => {
-          (window as any).orbitkeepsNative?.closeCompanionWindow?.();
-        }}
-      />
+      <div className="site-theme-bs min-h-screen text-[#edeff5] selection:bg-[#90b800] selection:text-[#0b0d12]">
+        <DesktopDemoModal
+          isOpen={true}
+          isStandalone={true}
+          isNativeApp={true}
+          onClose={() => {
+            (window as any).orbitkeepsNative?.closeCompanionWindow?.();
+          }}
+        />
+      </div>
     );
   }
 
@@ -130,20 +132,22 @@ export const App: React.FC = () => {
     return <DesktopOverlay />;
   }
 
-  // If in standalone software app mode (direct link testing)
+  // If in standalone software app mode (direct link testing / iPad PWA)
   if (isStandaloneApp) {
     return (
-      <DesktopDemoModal
-        isOpen={true}
-        isStandalone={true}
-        onClose={() => {
-          sound.playClick();
-          setIsStandaloneApp(false);
-          if (window.location.hash === '#app' || window.location.hash === '#software') {
-            window.history.pushState(null, '', window.location.pathname);
-          }
-        }}
-      />
+      <div className="site-theme-bs min-h-screen text-[#edeff5] selection:bg-[#90b800] selection:text-[#0b0d12]">
+        <DesktopDemoModal
+          isOpen={true}
+          isStandalone={true}
+          onClose={() => {
+            sound.playClick();
+            setIsStandaloneApp(false);
+            if (window.location.hash === '#app' || window.location.hash === '#software') {
+              window.history.pushState(null, '', window.location.pathname);
+            }
+          }}
+        />
+      </div>
     );
   }
 

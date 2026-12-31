@@ -138,7 +138,8 @@
 .site-theme-bs [class*="bg-[#F4F6EE]"],
 .site-theme-bs [class*="bg-[#F3F7E8]"],
 .site-theme-bs [class*="bg-[#EBF0DC]"],
-.site-theme-bs [class*="bg-[#E9F0D6]"] {
+.site-theme-bs [class*="bg-[#E9F0D6]"],
+.site-theme-bs [class*="bg-[#EAF0D8]"] {
   background-color: var(--bs-surface);
 }
 .site-theme-bs main > section[class*="bg-[#F9FAF6]"],
