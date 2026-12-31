@@ -53,6 +53,25 @@ export const OFFICIAL_DOWNLOADS = {
   releases: '/#download',
 };
 
+const triggerDownloadUrl = (url: string, filename: string) => {
+  const external = /^https?:\/\//i.test(url) && !url.startsWith(window.location.origin);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  if (external) {
+    link.rel = 'noopener';
+  }
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+
+  setTimeout(() => {
+    if (document.body.contains(link)) {
+      document.body.removeChild(link);
+    }
+  }, 500);
+};
+
 export const downloadOrbitKeeps = (options?: DownloadOptions) => {
   const platform = options?.platform || 'windows';
   sound.playChime();
@@ -66,6 +85,7 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
   });
 
   let url: string;
+  let fallbackUrl: string | null = null;
   let filename: string;
 
   switch (platform) {
@@ -73,10 +93,12 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
     case 'windows-installer':
     case 'windows-arm64':
       url = OFFICIAL_DOWNLOADS.windowsInstaller;
+      fallbackUrl = OFFICIAL_DOWNLOADS.windowsMirror;
       filename = 'Hangify-win-x64-Setup.exe';
       break;
     case 'windows-portable':
       url = OFFICIAL_DOWNLOADS.windowsPortable;
+      fallbackUrl = OFFICIAL_DOWNLOADS.windowsPortableMirror;
       filename = 'Hangify-win-x64-Portable.exe';
       break;
     case 'mac':
@@ -89,33 +111,34 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
       break;
     default:
       url = OFFICIAL_DOWNLOADS.windowsInstaller;
+      fallbackUrl = OFFICIAL_DOWNLOADS.windowsMirror;
       filename = 'Hangify-win-x64-Setup.exe';
   }
 
   // Track download in Hangify Analytics with the file actually handed out
   trackSoftwareDownload(platform, filename);
 
-  // Trigger background download without navigating the page or opening a broken tab.
-  // The macOS build lives on GitHub Releases (another origin), so it opens in a new tab:
-  // a cross-origin link ignores the download attribute and would otherwise leave the
-  // visitor sitting on a GitHub page instead of the site.
-  const external = /^https?:\/\//i.test(url) && !url.startsWith(window.location.origin);
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', filename);
-  if (external) {
-    link.target = '_blank';
-    link.rel = 'noopener';
+  // Prefer the fast same-origin /downloads/ copy on Hostinger when it exists.
+  // If the hosting folder is missing or mid-deploy (404), fall back straight to
+  // the GitHub Releases mirror so visitors never see "File wasn't available on site".
+  if (fallbackUrl) {
+    const mirror = fallbackUrl;
+    fetch(url, { method: 'HEAD', cache: 'no-store' })
+      .then((res) => {
+        triggerDownloadUrl(res.ok ? url : mirror, filename);
+      })
+      .catch(() => {
+        triggerDownloadUrl(mirror, filename);
+      })
+      .finally(() => {
+        if (options?.onSuccess) {
+          options.onSuccess();
+        }
+      });
+    return;
   }
-  link.style.display = 'none';
-  document.body.appendChild(link);
-  link.click();
 
-  setTimeout(() => {
-    if (document.body.contains(link)) {
-      document.body.removeChild(link);
-    }
-  }, 500);
+  triggerDownloadUrl(url, filename);
 
   if (options?.onSuccess) {
     options.onSuccess();
