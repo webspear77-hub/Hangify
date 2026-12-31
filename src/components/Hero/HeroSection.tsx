@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
-import { ArrowUpRight, Play, Check, Download, Apple, Monitor } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, Play, Check, Apple, Monitor, Tablet, Share, PlusSquare, X } from 'lucide-react';
 import { Hero3DScene } from './Hero3DScene';
 import { sound } from '../../utils/sound';
 import { downloadOrbitKeeps, Platform } from '../../utils/download';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface HeroSectionProps {
   onOpenDemo?: () => void;
@@ -12,6 +17,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
   const [downloadingPlatform, setDownloadingPlatform] = useState<Platform | null>(null);
   const [downloadedPlatform, setDownloadedPlatform] = useState<Platform | null>(null);
   const [showPlatformMenu, setShowPlatformMenu] = useState(false);
+  const [showIpadModal, setShowIpadModal] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const handleIpadInstall = async () => {
+    sound.playClick();
+    setShowPlatformMenu(false);
+    if (installPrompt) {
+      await installPrompt.prompt();
+      await installPrompt.userChoice.catch(() => undefined);
+      setInstallPrompt(null);
+      return;
+    }
+    setShowIpadModal(true);
+  };
 
   const handleDownload = (platform: Platform = 'windows') => {
     setDownloadingPlatform(platform);
@@ -117,6 +145,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                 )}
               </button>
 
+              {/* Primary: Install for iPad / iOS */}
+              <button
+                type="button"
+                onClick={handleIpadInstall}
+                className="group relative px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-white hover:bg-[#F7FAE8] border-2 border-[#90B800] text-[#111827] font-semibold text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 transition-all duration-300 shadow-sm active:scale-95"
+              >
+                <Tablet size={18} className="text-[#7A9C00]" />
+                <span>Install for iPad / iOS</span>
+                <ArrowUpRight
+                  size={18}
+                  className="text-[#7A9C00] transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                />
+              </button>
+
               {/* Secondary: Try the demo */}
               <button
                 onClick={() => {
@@ -208,6 +250,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                       <div className="text-[10px] text-neutral-500">Same build, for blocked networks</div>
                     </div>
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleIpadInstall}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
+                  >
+                    <Tablet size={15} className="text-[#7A9C00]" />
+                    <div>
+                      <div className="font-semibold text-neutral-900">iPad / iOS Web App (PWA)</div>
+                      <div className="text-[10px] text-neutral-500">Safari → Share → Add to Home Screen</div>
+                    </div>
+                  </button>
                 </div>
               )}
             </div>
@@ -241,6 +294,84 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
 
         </div>
       </div>
+
+      {/* iPad / iOS Install Guide Modal */}
+      {showIpadModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          onClick={() => setShowIpadModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white border border-neutral-200 p-6 shadow-2xl space-y-5 text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <img
+                  src="./apple-touch-icon.png"
+                  alt="Hangify"
+                  className="w-12 h-12 rounded-2xl border border-neutral-200 shadow-sm"
+                />
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#111827]">Install Hangify on iPad</h3>
+                  <p className="text-xs text-neutral-500">Takes 5 seconds in Safari — free, no App Store</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close install guide"
+                onClick={() => setShowIpadModal(false)}
+                className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <ol className="space-y-3 text-sm text-neutral-700">
+              <li className="flex items-center gap-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3">
+                <span className="w-8 h-8 rounded-full bg-[#90B800]/15 text-[#7A9C00] flex items-center justify-center shrink-0">
+                  <Share size={16} />
+                </span>
+                <span>
+                  Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> button.
+                </span>
+              </li>
+              <li className="flex items-center gap-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3">
+                <span className="w-8 h-8 rounded-full bg-[#90B800]/15 text-[#7A9C00] flex items-center justify-center shrink-0">
+                  <PlusSquare size={16} />
+                </span>
+                <span>
+                  Scroll down and tap <strong>Add to Home Screen</strong>.
+                </span>
+              </li>
+              <li className="flex items-center gap-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3">
+                <span className="w-8 h-8 rounded-full bg-[#90B800]/15 text-[#7A9C00] flex items-center justify-center shrink-0">
+                  <Check size={16} />
+                </span>
+                <span>
+                  Tap <strong>Add</strong> — Hangify opens full-screen from your Home Screen.
+                </span>
+              </li>
+            </ol>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              <a
+                href="./?app=true"
+                className="flex-1 text-center px-4 py-3 rounded-full bg-[#90B800] hover:bg-[#7D9F00] text-white font-semibold text-sm transition-colors"
+              >
+                Open Hangify App Now
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowIpadModal(false)}
+                className="px-4 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-sm transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
