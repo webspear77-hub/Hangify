@@ -2,39 +2,234 @@
 
 @layer base {
   :root {
-    --bg-main: #FFFFFF;
-    --bg-card: #FFFFFF;
-    --orange-primary: #90B800;
-    --orange-secondary: #E1E100;
-    --text-primary: #111827;
-    --text-secondary: #4B5563;
-    --text-muted: #6B7280;
-    --border-subtle: #E5E7EB;
+    --bg-main: #0b0d12;
+    --bg-card: #141822;
+    --bg-raised: #1b2030;
+    --orange-primary: #90b800;
+    --orange-secondary: #7fa300;
+    --text-primary: #edeff5;
+    --text-secondary: #c5cbe0;
+    --text-muted: #98a0b4;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
   }
 
   body {
-    background-color: #FFFFFF;
-    color: #111827;
+    background-color: #0b0d12;
+    color: #edeff5;
     font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow-x: hidden;
   }
 }
 
-/* Custom clean scrollbar */
+/* Custom clean scrollbar (Desk Buddy theme) */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFFFFF;
+  background: #0b0d12;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 9999px;
-  border: 2px solid #FFFFFF;
+  border: 2px solid #0b0d12;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #90B800;
+  background: #90b800;
+}
+
+/* ==========================================================================
+   Website Theme — exact color palette from Desk Buddy (BuddyStudio.css)
+   Scoped to .site-theme-bs so modals & software UI stay clean & untouched.
+   ========================================================================== */
+.site-theme-bs {
+  --bs-bg: #0b0d12;
+  --bs-surface: #141822;
+  --bs-raised: #1b2030;
+  --bs-line: rgba(255, 255, 255, 0.09);
+  --bs-line-strong: rgba(255, 255, 255, 0.18);
+  --bs-accent: #90b800;
+  --bs-accent-deep: #7fa300;
+  --bs-text: #edeff5;
+  --bs-muted: #98a0b4;
+
+  color: var(--bs-text);
+  background:
+    radial-gradient(120% 90% at 12% -10%, rgba(144, 184, 0, 0.16) 0%, rgba(144, 184, 0, 0) 55%),
+    radial-gradient(90% 70% at 92% 0%, rgba(80, 120, 220, 0.16) 0%, rgba(80, 120, 220, 0) 60%),
+    linear-gradient(180deg, #10131b 0%, var(--bs-bg) 46%, #080a0e 100%);
+}
+
+/* Page & section backgrounds */
+.site-theme-bs .bg-white {
+  background-color: var(--bs-surface);
+}
+.site-theme-bs main > section.bg-white,
+.site-theme-bs main > section[class*="bg-white"] {
+  background-color: transparent;
+}
+.site-theme-bs header.bg-white,
+.site-theme-bs nav.bg-white,
+.site-theme-bs header[class*="bg-white/"],
+.site-theme-bs nav[class*="bg-white/"] {
+  background-color: rgba(11, 13, 18, 0.78);
+  backdrop-filter: blur(14px);
+}
+.site-theme-bs footer.bg-white,
+.site-theme-bs footer[class*="bg-neutral-"] {
+  background-color: #080a0e;
+}
+.site-theme-bs [class*="bg-white/95"],
+.site-theme-bs [class*="bg-white/90"] {
+  background-color: rgba(20, 24, 34, 0.92);
+}
+.site-theme-bs [class*="bg-white/80"],
+.site-theme-bs [class*="bg-white/70"],
+.site-theme-bs [class*="bg-white/60"] {
+  background-color: rgba(20, 24, 34, 0.78);
+}
+.site-theme-bs .bg-neutral-50,
+.site-theme-bs .bg-gray-50,
+.site-theme-bs .bg-slate-50,
+.site-theme-bs [class*="bg-neutral-50/"] {
+  background-color: #10141e;
+}
+.site-theme-bs .bg-neutral-100,
+.site-theme-bs .bg-gray-100,
+.site-theme-bs .bg-slate-100,
+.site-theme-bs [class*="bg-neutral-100/"] {
+  background-color: var(--bs-raised);
+}
+.site-theme-bs .bg-neutral-200,
+.site-theme-bs .bg-gray-200 {
+  background-color: #23293a;
+}
+.site-theme-bs [class*="bg-[#F7FAE8]"],
+.site-theme-bs [class*="bg-[#F4F6EE]"],
+.site-theme-bs [class*="bg-[#EAF0D8]"] {
+  background-color: rgba(144, 184, 0, 0.14);
+}
+.site-theme-bs .bg-neutral-900,
+.site-theme-bs .bg-black {
+  background-color: var(--bs-raised);
+  border-color: var(--bs-line-strong);
+}
+
+/* Hover backgrounds */
+.site-theme-bs .hover\:bg-neutral-50:hover,
+.site-theme-bs .hover\:bg-neutral-100:hover,
+.site-theme-bs .hover\:bg-gray-50:hover,
+.site-theme-bs .hover\:bg-gray-100:hover {
+  background-color: #22283a;
+}
+.site-theme-bs .hover\:bg-neutral-200:hover {
+  background-color: #2a3147;
+}
+.site-theme-bs .hover\:bg-black:hover {
+  background-color: #252c40;
+}
+.site-theme-bs .hover\:bg-\[\#F7FAE8\]:hover {
+  background-color: rgba(144, 184, 0, 0.22);
+}
+
+/* Gradient backgrounds that used white/light stops */
+.site-theme-bs [class*="from-white"],
+.site-theme-bs [class*="via-white"],
+.site-theme-bs [class*="to-white"],
+.site-theme-bs [class*="from-neutral-50"],
+.site-theme-bs [class*="to-neutral-50"] {
+  --tw-gradient-from: #141822;
+  --tw-gradient-via: #10131b;
+  --tw-gradient-to: #0b0d12;
+}
+
+/* Borders */
+.site-theme-bs .border-neutral-100,
+.site-theme-bs .border-neutral-200,
+.site-theme-bs .border-neutral-300,
+.site-theme-bs .border-gray-100,
+.site-theme-bs .border-gray-200,
+.site-theme-bs .border-gray-300,
+.site-theme-bs [class*="border-neutral-200/"],
+.site-theme-bs [class*="border-neutral-100/"] {
+  border-color: var(--bs-line);
+}
+.site-theme-bs .divide-neutral-200 > :not(:first-child) {
+  border-color: var(--bs-line);
+}
+
+/* Primary & muted typography */
+.site-theme-bs .text-\[\#111827\],
+.site-theme-bs .text-neutral-950,
+.site-theme-bs .text-neutral-900,
+.site-theme-bs .text-neutral-800,
+.site-theme-bs .text-gray-900,
+.site-theme-bs .text-gray-800,
+.site-theme-bs .text-slate-900,
+.site-theme-bs .text-black {
+  color: var(--bs-text);
+}
+.site-theme-bs .text-\[\#4B5563\],
+.site-theme-bs .text-neutral-700,
+.site-theme-bs .text-neutral-600,
+.site-theme-bs .text-gray-700,
+.site-theme-bs .text-gray-600 {
+  color: #c5cbe0;
+}
+.site-theme-bs .text-neutral-500,
+.site-theme-bs .text-neutral-400,
+.site-theme-bs .text-gray-500,
+.site-theme-bs .text-gray-400 {
+  color: var(--bs-muted);
+}
+.site-theme-bs .hover\:text-black:hover,
+.site-theme-bs .hover\:text-neutral-900:hover {
+  color: #ffffff;
+}
+.site-theme-bs .text-\[\#7A9C00\],
+.site-theme-bs .text-\[\#6B8A00\] {
+  color: #b7e21e;
+}
+
+/* Keep white button text crisp on lime accent buttons */
+.site-theme-bs .bg-\[\#90B800\] .text-white,
+.site-theme-bs .bg-\[\#90B800\].text-white,
+.site-theme-bs button.bg-\[\#90B800\],
+.site-theme-bs a.bg-\[\#90B800\] {
+  color: #0b0d12;
+}
+.site-theme-bs .bg-\[\#90B800\] svg {
+  color: #0b0d12;
+}
+
+/* Subtle dark-mode shadows & rings */
+.site-theme-bs .shadow-sm,
+.site-theme-bs .shadow-md,
+.site-theme-bs .shadow-lg,
+.site-theme-bs .shadow-xl,
+.site-theme-bs .shadow-2xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.45);
+}
+
+/* Keep macOS/desktop mockup frame crisp against dark background */
+.site-theme-bs .rounded-2xl.bg-white,
+.site-theme-bs .rounded-3xl.bg-white {
+  background-color: var(--bs-surface);
+  border-color: var(--bs-line-strong);
+}
+
+/* Form controls inside website */
+.site-theme-bs input:not([type="range"]),
+.site-theme-bs textarea,
+.site-theme-bs select {
+  background-color: var(--bs-raised);
+  color: var(--bs-text);
+  border-color: var(--bs-line-strong);
+}
+.site-theme-bs input::placeholder,
+.site-theme-bs textarea::placeholder {
+  color: var(--bs-muted);
 }
 
 /* Luminous green & yellow glow utilities */

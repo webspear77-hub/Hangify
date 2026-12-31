@@ -148,7 +148,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#111827] selection:bg-[#E1E100] selection:text-black font-sans relative overflow-x-hidden">
+    <div className="site-theme-bs min-h-screen text-[#edeff5] selection:bg-[#90b800] selection:text-[#0b0d12] font-sans relative overflow-x-hidden">
       {/* Top Fixed / Sticky Navigation Bar */}
       <Navbar
         onOpenDemo={() => setIsDemoModalOpen(true)}
