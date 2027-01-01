@@ -6,11 +6,8 @@ import {
   ChevronDown,
   Download,
   Eye,
-  Laptop,
-  Monitor,
   RefreshCw,
   SlidersHorizontal,
-  Smartphone,
   TrendingUp,
   Users,
   Zap,
@@ -25,8 +22,10 @@ const C = {
   mint: '#22C99B',
   paleMint: '#EDF7F2',
   ink: '#111714',
-  sub: '#7C8188',
-  line: '#E9EDEA',
+  sub: '#64706B',
+  line: '#E2E8E4',
+  white: '#FFFFFF',
+  surface: '#F6F7F5',
 };
 
 type Period = 'all' | '14d';
@@ -70,6 +69,16 @@ function fmtDate(iso: string | null | undefined) {
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
+function shortBarLabel(raw: string) {
+  const clean = String(raw || '').replace(/\s+\d{4}$/, '').trim();
+  // Convert "Dec 21" -> "21", "Jan 1" -> "Jan 1" so labels never truncate to "Dec ..."
+  const match = clean.match(/^([A-Za-z]{3})\s+(\d{1,2})$/);
+  if (match) {
+    return match[2] === '1' ? `${match[1]} 1` : match[2];
+  }
+  return clean.slice(0, 6);
+}
+
 function getInitials(name: string) {
   const parts = String(name || 'HG')
     .trim()
@@ -82,9 +91,44 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-function Panel({ className = '', children }: { className?: string; children: React.ReactNode }) {
+function useAnimatedNumber(target: number, duration = 650) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const start = performance.now();
+    const from = val;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setVal(Math.round(from + (target - from) * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return val;
+}
+
+/** Explicit white inline styling so global .site-theme-bs dark rules cannot turn cards dark */
+function LightPanel({
+  className = '',
+  style,
+  children,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
   return (
-    <section className={`rounded-[22px] border border-[#E9EDEA] bg-white p-6 ${className}`}>
+    <section
+      className={`rounded-[22px] border p-6 shadow-sm ${className}`}
+      style={{
+        backgroundColor: C.white,
+        color: C.ink,
+        borderColor: C.line,
+        ...style,
+      }}
+    >
       {children}
     </section>
   );
@@ -103,42 +147,49 @@ function Chip({
 }) {
   return (
     <span
-      className={`inline-flex h-8 items-center gap-2 rounded-full px-3 text-[13px] font-medium ${
-        dark ? 'bg-white/10 text-white' : 'bg-[#F6F7F5] text-[#111714]'
-      }`}
+      className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium whitespace-nowrap"
+      style={
+        dark
+          ? { backgroundColor: 'rgba(255,255,255,0.14)', color: '#FFFFFF' }
+          : { backgroundColor: C.surface, color: C.ink, border: `1px solid ${C.line}` }
+      }
     >
-      <Icon className="w-3.5 h-3.5 shrink-0" />
+      <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: dark ? '#FFFFFF' : C.forest }} />
       <span>{label}</span>
-      <span className={dark ? 'text-[#AFE32C] font-semibold' : 'text-[#22C99B] font-semibold'}>
+      <span className="font-semibold" style={{ color: dark ? C.lime : '#0B8A6A' }}>
         {value}
       </span>
     </span>
   );
 }
 
-function DotHistogram() {
+function DotHistogram({ pulseStep }: { pulseStep: number }) {
   const cols = [1, 1, 1, 2, 3, 5, 4, 2, 1, 1, 1];
   return (
     <div className="flex items-end gap-1 shrink-0" aria-hidden="true">
       {cols.map((h, i) => (
         <div key={i} className="flex flex-col-reverse gap-1">
-          {Array.from({ length: h }).map((_, j) => (
-            <span
-              key={j}
-              className="w-2.5 h-2.5 rounded-[3px]"
-              style={{
-                background:
-                  j === 0
-                    ? i > 2 && i < 8
-                      ? C.mint
-                      : '#cfd6d1'
-                    : i > 3 && i < 7
-                    ? '#9ee7cf'
-                    : '#d9f3e9',
-                opacity: j === 0 && (i < 3 || i > 7) ? 0.6 : 1,
-              }}
-            />
-          ))}
+          {Array.from({ length: h }).map((_, j) => {
+            const activeCol = (pulseStep + i) % cols.length === 5;
+            return (
+              <span
+                key={j}
+                className="w-2.5 h-2.5 rounded-[3px] transition-all duration-500"
+                style={{
+                  backgroundColor:
+                    j === 0
+                      ? i > 2 && i < 8
+                        ? C.mint
+                        : '#cfd6d1'
+                      : i > 3 && i < 7
+                      ? '#9ee7cf'
+                      : '#d9f3e9',
+                  opacity: j === 0 && (i < 3 || i > 7) ? 0.55 : 1,
+                  transform: activeCol && j === h - 1 ? 'scale(1.18)' : 'scale(1)',
+                }}
+              />
+            );
+          })}
         </div>
       ))}
     </div>
@@ -159,20 +210,45 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   const [platformFilter, setPlatformFilter] = useState<PlatformKey>('All');
   const [sortNewest, setSortNewest] = useState(true);
   const [animated, setAnimated] = useState(false);
+  const [pulseStep, setPulseStep] = useState(0);
+  const [secondsAgo, setSecondsAgo] = useState(0);
 
+  // Trigger bar entrance animation
   useEffect(() => {
     const id = window.setTimeout(() => setAnimated(true), 80);
     return () => window.clearTimeout(id);
   }, []);
 
-  // Build real platform counts from BOTH analytics.php stats.platforms AND license keys
+  // Real-time subtle animation pulse & elapsed counter
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setPulseStep((s) => (s + 1) % 11);
+      setSecondsAgo((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Real-time auto-refresh every 15 seconds while dashboard is visible
+  useEffect(() => {
+    const poll = window.setInterval(() => {
+      onRefresh();
+      setSecondsAgo(0);
+    }, 15000);
+    return () => window.clearInterval(poll);
+  }, [onRefresh]);
+
+  const handleManualRefresh = () => {
+    onRefresh();
+    setSecondsAgo(0);
+  };
+
+  // Real platform counts from analytics.php stats.platforms AND license keys
   const platformCounts = useMemo(() => {
     const counts = { Windows: 0, macOS: 0, iOS: 0 };
 
     if (stats?.platforms && typeof stats.platforms === 'object') {
       Object.entries(stats.platforms).forEach(([k, v]) => {
-        const n = Number(v) || 0;
-        counts[normalizePlatform(k)] += n;
+        counts[normalizePlatform(k)] += Number(v) || 0;
       });
     }
 
@@ -181,7 +257,6 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       fromLicenses[normalizePlatform(lic.platform)] += 1;
     });
 
-    // Use whichever source has higher real coverage per platform
     return {
       Windows: Math.max(counts.Windows, fromLicenses.Windows),
       macOS: Math.max(counts.macOS, fromLicenses.macOS),
@@ -195,64 +270,51 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     const raw: any[] = Array.isArray(stats?.dailyTrend) ? stats.dailyTrend : [];
     if (raw.length > 0) {
       return raw.slice(-12).map((d) => ({
-        label: String(d.label || d.date || '').replace(/\s+\d{4}$/, ''),
+        fullLabel: String(d.label || d.date || '').replace(/\s+\d{4}$/, ''),
+        shortLabel: shortBarLabel(String(d.label || d.date || '')),
         views: Math.max(0, Number(d.views) || 0),
         downloads: Math.max(0, Number(d.downloads) || 0),
       }));
     }
     const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return labels.map((label) => ({ label, views: 0, downloads: 0 }));
+    return labels.map((label) => ({ fullLabel: label, shortLabel: label, views: 0, downloads: 0 }));
   }, [stats]);
 
   const views14d = dailySeries.reduce((sum, d) => sum + d.views, 0);
   const downloads14d = dailySeries.reduce((sum, d) => sum + d.downloads, 0);
   const peakDayViews = Math.max(0, ...dailySeries.map((d) => d.views));
 
-  const totalViews =
-    period === 'all' ? Number(stats?.summary?.totalViews) || views14d : views14d;
-  const uniqueVisitors = Number(stats?.summary?.uniqueVisitors) || Math.round(totalViews * 0.7);
-  const viewsPerVisitor =
-    uniqueVisitors > 0 ? (totalViews / uniqueVisitors).toFixed(1) : '0.0';
+  const totalViewsRaw = period === 'all' ? Number(stats?.summary?.totalViews) || views14d : views14d;
+  const uniqueVisitors = Number(stats?.summary?.uniqueVisitors) || Math.round(totalViewsRaw * 0.7);
+  const viewsPerVisitor = uniqueVisitors > 0 ? (totalViewsRaw / uniqueVisitors).toFixed(1) : '0.0';
 
-  const totalDownloads =
+  const totalDownloadsRaw =
     period === 'all'
-      ? Math.max(
-          Number(stats?.summary?.totalDownloads) || 0,
-          totalPlatformDownloads,
-          licenseSummary.total || 0
-        )
+      ? Math.max(Number(stats?.summary?.totalDownloads) || 0, totalPlatformDownloads, licenseSummary.total || 0)
       : Math.max(downloads14d, Number(stats?.summary?.sevenDaysDownloads) || 0);
 
   const todayDownloads = Number(stats?.summary?.todayDownloads) || 0;
   const todayViews = Number(stats?.summary?.todayViews) || 0;
 
-  // Activation / license stats
   const totalKeys = Math.max(licenseSummary.total || 0, licenses.length);
-  const activatedCount = licenseSummary.activated || 0;
+  const activatedRaw = licenseSummary.activated || 0;
   const pendingCount = licenseSummary.pending || 0;
-  const uninstalledCount =
-    licenseSummary.uninstalled ?? licenses.filter((l) => Boolean(l.uninstalled)).length;
-  const activationRate = totalKeys > 0 ? Math.round((activatedCount / totalKeys) * 100) : 0;
+  const uninstalledCount = licenseSummary.uninstalled ?? licenses.filter((l) => Boolean(l.uninstalled)).length;
+  const activationRate = totalKeys > 0 ? Math.round((activatedRaw / totalKeys) * 100) : 0;
+
+  // Smooth animated counters
+  const totalDownloads = useAnimatedNumber(totalDownloadsRaw);
+  const totalViews = useAnimatedNumber(totalViewsRaw);
+  const activatedCount = useAnimatedNumber(activatedRaw);
 
   // Bar chart scaling
-  const chartTargets = dailySeries.map((d) => {
-    const scaledDl = d.downloads * 4;
-    const base = d.views + scaledDl;
-    return Math.max(base, 12);
-  });
+  const chartTargets = dailySeries.map((d) => Math.max(d.views + d.downloads * 4, 12));
   const chartMax = Math.max(...chartTargets, 24);
 
   // Platform percentages (Windows, macOS, iOS)
-  const winPct =
-    totalPlatformDownloads > 0
-      ? Math.round((platformCounts.Windows / totalPlatformDownloads) * 100)
-      : 0;
-  const macPct =
-    totalPlatformDownloads > 0
-      ? Math.round((platformCounts.macOS / totalPlatformDownloads) * 100)
-      : 0;
-  const iosPct =
-    totalPlatformDownloads > 0 ? Math.max(0, 100 - winPct - macPct) : 0;
+  const winPct = totalPlatformDownloads > 0 ? Math.round((platformCounts.Windows / totalPlatformDownloads) * 100) : 0;
+  const macPct = totalPlatformDownloads > 0 ? Math.round((platformCounts.macOS / totalPlatformDownloads) * 100) : 0;
+  const iosPct = totalPlatformDownloads > 0 ? Math.max(0, 100 - winPct - macPct) : 0;
 
   const platformBars = [
     {
@@ -260,9 +322,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       pct: winPct,
       count: platformCounts.Windows,
       bg: C.forestMid,
-      fg: '#ffffff',
-      h: Math.max(82, Math.round(70 + (winPct / 100) * 80)),
-      icon: Monitor,
+      fg: '#FFFFFF',
+      h: Math.max(88, Math.round(74 + (winPct / 100) * 76)),
     },
     {
       name: 'macOS',
@@ -270,23 +331,20 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       count: platformCounts.macOS,
       bg: C.lime,
       fg: C.ink,
-      h: Math.max(82, Math.round(70 + (macPct / 100) * 80)),
-      icon: Laptop,
+      h: Math.max(88, Math.round(74 + (macPct / 100) * 76)),
     },
     {
-      name: 'iOS / iPad',
+      name: 'iOS',
       pct: iosPct,
       count: platformCounts.iOS,
       bg: C.mint,
-      fg: '#ffffff',
-      h: Math.max(82, Math.round(70 + (iosPct / 100) * 80)),
-      icon: Smartphone,
+      fg: '#032D21',
+      h: Math.max(88, Math.round(74 + (iosPct / 100) * 76)),
     },
   ];
 
   const topPlatform = [...platformBars].sort((a, b) => b.count - a.count)[0];
 
-  // Unified recent rows (prefer real licenses, fall back to recentDownloads)
   const tableRows = useMemo(() => {
     const fromLicenses = licenses.map((l) => {
       const plat = normalizePlatform(l.platform);
@@ -310,30 +368,27 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     const source =
       fromLicenses.length > 0
         ? fromLicenses
-        : (Array.isArray(stats?.recentDownloads) ? stats.recentDownloads : []).map(
-            (dl: any, idx: number) => {
-              const plat = normalizePlatform(dl.platform || dl.user_agent || 'windows');
-              return {
-                id: String(dl.id || idx),
-                name:
-                  plat === 'macOS'
-                    ? 'Hangify-macOS.dmg'
-                    : plat === 'iOS'
-                    ? 'Hangify iOS / iPad PWA'
-                    : 'Hangify-win-x64-Setup.exe',
-                subtitle: dl.user_agent || `${plat} installer`,
-                dateRaw: dl.created_at || '',
-                dateLabel: dl.created_at || 'Recently',
-                platform: plat,
-                detail: plat === 'iOS' ? 'Safari Web App' : 'Direct Download',
-                status: 'Downloaded',
-              };
-            }
-          );
+        : (Array.isArray(stats?.recentDownloads) ? stats.recentDownloads : []).map((dl: any, idx: number) => {
+            const plat = normalizePlatform(dl.platform || dl.user_agent || 'windows');
+            return {
+              id: String(dl.id || idx),
+              name:
+                plat === 'macOS'
+                  ? 'Hangify-macOS.dmg'
+                  : plat === 'iOS'
+                  ? 'Hangify iOS / iPad PWA'
+                  : 'Hangify-win-x64-Setup.exe',
+              subtitle: dl.user_agent || `${plat} installer`,
+              dateRaw: dl.created_at || '',
+              dateLabel: dl.created_at || 'Recently',
+              platform: plat,
+              detail: plat === 'iOS' ? 'Safari Web App' : 'Direct Download',
+              status: 'Downloaded',
+            };
+          });
 
     const filtered = source.filter(
-      (r: { platform: Exclude<PlatformKey, 'All'> }) =>
-        platformFilter === 'All' || r.platform === platformFilter
+      (r: { platform: Exclude<PlatformKey, 'All'> }) => platformFilter === 'All' || r.platform === platformFilter
     );
 
     return filtered.slice().sort((a: { dateRaw: string }, b: { dateRaw: string }) => {
@@ -342,35 +397,51 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     });
   }, [licenses, stats, platformFilter, sortNewest]);
 
-  const statusBadgeClass = (st: string) => {
-    if (st === 'Activated') return 'bg-[#EDF7F2] text-[#075E4B]';
-    if (st === 'Pending') return 'bg-amber-50 text-amber-700';
-    if (st === 'Uninstalled') return 'bg-rose-50 text-rose-700';
-    return 'bg-[#F0F7D9] text-[#4d6b00]';
+  const statusBadgeStyle = (st: string): React.CSSProperties => {
+    if (st === 'Activated') return { backgroundColor: '#EDF7F2', color: '#075E4B', border: '1px solid #C6E6D7' };
+    if (st === 'Pending') return { backgroundColor: '#FEF3C7', color: '#92400E', border: '1px solid #FDE68A' };
+    if (st === 'Uninstalled') return { backgroundColor: '#FFE4E6', color: '#9F1239', border: '1px solid #FECDD3' };
+    return { backgroundColor: '#F0F7D9', color: '#3F5900', border: '1px solid #D9EC9E' };
   };
 
   return (
-    <div className="rounded-[24px] bg-[#F6F7F5] text-[#111714] p-4 sm:p-6 space-y-5">
+    <div
+      className="rounded-[24px] p-4 sm:p-6 space-y-5"
+      style={{ backgroundColor: C.surface, color: C.ink }}
+    >
       {/* Header row */}
       <div className="flex flex-wrap items-start gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-[#111714]">Dashboard</h2>
-          <p className="mt-0.5 text-sm text-[#7C8188]">
-            Track website traffic, software downloads, and Windows · macOS · iOS performance.
+          <h2 className="text-2xl font-semibold tracking-tight" style={{ color: C.ink }}>
+            Dashboard
+          </h2>
+          <p className="mt-0.5 text-sm" style={{ color: C.sub }}>
+            Real-time website traffic, downloads, and Windows · macOS · iOS analytics.
           </p>
         </div>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#EDF7F2] px-3 text-sm font-medium text-[#075E4B]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#22C99B] animate-pulse" />
-            Live
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <span
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap"
+            style={{ backgroundColor: C.paleMint, color: C.forest, border: '1px solid #C6E6D7' }}
+          >
+            <span
+              className="w-2 h-2 rounded-full animate-pulse"
+              style={{ backgroundColor: C.mint }}
+            />
+            Live · {secondsAgo < 2 ? 'just now' : `${secondsAgo}s ago`}
           </span>
           <button
             type="button"
-            onClick={onRefresh}
+            onClick={handleManualRefresh}
             disabled={isLoading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#E9EDEA] bg-white px-3.5 text-sm font-medium text-[#111714] hover:bg-[#EDF7F2] transition-colors disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors disabled:opacity-60 hover:opacity-90"
+            style={{
+              backgroundColor: C.white,
+              color: C.ink,
+              borderColor: C.line,
+            }}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} style={{ color: C.forest }} />
             <span>Refresh</span>
           </button>
         </div>
@@ -380,28 +451,45 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
       <div className="grid gap-5 xl:grid-cols-3">
         {/* Card 1: Hero forest-green gradient card */}
         <section
-          className="relative overflow-hidden rounded-[22px] p-6 text-white"
+          className="relative overflow-hidden rounded-[22px] p-6 shadow-sm"
           style={{
             background: `linear-gradient(135deg, ${C.forest} 0%, #0a7a60 55%, ${C.forest} 100%)`,
+            color: '#FFFFFF',
           }}
         >
-          <div className="flex items-start justify-between">
-            <p className="font-semibold">Total Downloads</p>
-            <label className="relative">
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-semibold text-[15px]" style={{ color: '#FFFFFF' }}>
+              Total Downloads
+            </p>
+            <label className="relative shrink-0">
               <span className="sr-only">Period</span>
               <select
                 value={period}
                 onChange={(e) => setPeriod(e.target.value as Period)}
-                className="cursor-pointer appearance-none bg-transparent pr-6 text-sm font-medium outline-none [&>option]:text-black"
+                className="cursor-pointer appearance-none rounded-lg pl-2.5 pr-7 py-1 text-xs font-semibold outline-none"
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.16)',
+                  color: '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.22)',
+                }}
               >
-                <option value="all">All time</option>
-                <option value="14d">Last 14 days</option>
+                <option value="all" style={{ color: '#111714', backgroundColor: '#FFFFFF' }}>
+                  All time
+                </option>
+                <option value="14d" style={{ color: '#111714', backgroundColor: '#FFFFFF' }}>
+                  Last 14 days
+                </option>
               </select>
-              <ChevronDown className="pointer-events-none absolute top-1/2 right-0 w-4 h-4 -translate-y-1/2" />
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-1.5 w-3.5 h-3.5 -translate-y-1/2"
+                style={{ color: '#FFFFFF' }}
+              />
             </label>
           </div>
-          <p className="mt-5 text-sm text-[#AFE32C]">Confirmed downloads in this period</p>
-          <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums">
+          <p className="mt-5 text-sm font-medium" style={{ color: C.lime }}>
+            Confirmed downloads in this period
+          </p>
+          <p className="mt-1 text-6xl font-semibold tracking-tight tabular-nums" style={{ color: '#FFFFFF' }}>
             {totalDownloads.toLocaleString('en-US')}
           </p>
           <div className="mt-5 flex flex-col items-start gap-2">
@@ -410,50 +498,69 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           </div>
         </section>
 
-        {/* Card 2: Website Traffic + DotHistogram + Windows/macOS/iOS breakdown */}
-        <Panel>
-          <div className="flex justify-between">
-            <p className="font-medium">Website Traffic</p>
-            <span className="text-sm font-medium">{new Date().getFullYear()}</span>
+        {/* Card 2: Website Traffic + DotHistogram + Windows / macOS / iOS */}
+        <LightPanel>
+          <div className="flex justify-between items-center">
+            <p className="font-semibold text-[15px]" style={{ color: C.ink }}>
+              Website Traffic
+            </p>
+            <span className="text-sm font-medium" style={{ color: C.sub }}>
+              {new Date().getFullYear()}
+            </span>
           </div>
           <div className="mt-4 flex items-end justify-between gap-3">
             <div>
-              <p className="text-sm text-[#7C8188]">Total views in period</p>
-              <p className="text-[42px] leading-tight font-semibold tracking-tight tabular-nums">
+              <p className="text-sm" style={{ color: C.sub }}>
+                Total views in period
+              </p>
+              <p
+                className="text-[42px] leading-tight font-semibold tracking-tight tabular-nums"
+                style={{ color: C.ink }}
+              >
                 {totalViews.toLocaleString('en-US')}
               </p>
             </div>
-            <DotHistogram />
+            <DotHistogram pulseStep={pulseStep} />
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <Chip icon={Eye} label="Today" value={`+${todayViews}`} />
             <Chip icon={Zap} label="Peak day" value={peakDayViews} />
           </div>
-          <div className="mt-5 grid grid-cols-3 gap-3">
+          <div className="mt-5 grid grid-cols-3 gap-2">
             {[
               { name: 'Windows', val: platformCounts.Windows },
               { name: 'macOS', val: platformCounts.macOS },
               { name: 'iOS / iPad', val: platformCounts.iOS },
             ].map((item) => (
-              <div key={item.name} className="border-l-2 border-[#075E4B] pl-3">
-                <p className="truncate text-xs text-[#7C8188]">{item.name}</p>
-                <p className="text-lg font-semibold tabular-nums">{item.val}</p>
+              <div
+                key={item.name}
+                className="border-l-2 pl-2.5 min-w-0"
+                style={{ borderColor: C.forest }}
+              >
+                <p className="text-[11px] font-medium whitespace-nowrap" style={{ color: C.sub }}>
+                  {item.name}
+                </p>
+                <p className="text-lg font-bold tabular-nums" style={{ color: C.ink }}>
+                  {item.val}
+                </p>
               </div>
             ))}
           </div>
-        </Panel>
+        </LightPanel>
 
         {/* Card 3: Active Installs & 40-bar lime progress meter */}
-        <Panel>
-          <p className="text-[42px] leading-none font-semibold tracking-tight tabular-nums">
+        <LightPanel>
+          <p className="text-[42px] leading-none font-semibold tracking-tight tabular-nums" style={{ color: C.ink }}>
             {activatedCount}
           </p>
-          <p className="mt-1 text-sm text-[#7C8188]">Activated PCs with verified free keys</p>
+          <p className="mt-1.5 text-sm" style={{ color: C.sub }}>
+            Activated PCs with verified free keys
+          </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Chip icon={Users} label="Pending keys" value={pendingCount} />
             <Chip icon={Zap} label="Uninstalled" value={uninstalledCount} />
           </div>
-          <div className="mt-5 flex justify-between text-xs text-[#7C8188]">
+          <div className="mt-5 flex justify-between text-xs font-medium" style={{ color: C.sub }}>
             <span>0%</span>
             <span>50%</span>
             <span>100%</span>
@@ -468,48 +575,51 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 key={i}
                 className="flex-1 rounded-[4px] transition-colors duration-500"
                 style={{
-                  background:
-                    animated && i < Math.round((activationRate / 100) * 40)
-                      ? C.lime
-                      : '#EEF3DD',
+                  backgroundColor:
+                    animated && i < Math.round((activationRate / 100) * 40) ? C.lime : '#EAF0DA',
                   transitionDelay: `${i * 14}ms`,
                 }}
               />
             ))}
           </div>
-          <div className="mt-2 flex justify-between text-xs">
-            <span className="text-[#7C8188]">
+          <div className="mt-2.5 flex justify-between text-xs gap-2">
+            <span className="whitespace-nowrap" style={{ color: C.sub }}>
               {viewsPerVisitor} views/visitor
             </span>
-            <span className="font-medium">
+            <span className="font-semibold whitespace-nowrap" style={{ color: C.ink }}>
               Activation rate: {activationRate}%{' '}
-              <Zap className="inline w-3 h-3 text-[#22C99B]" />
+              <Zap className="inline w-3 h-3" style={{ color: C.mint }} />
             </span>
           </div>
-        </Panel>
+        </LightPanel>
       </div>
 
-      {/* Chart Row — exact 1.75fr / 1fr layout from reference image 2 */}
+      {/* Chart Row — exact 1.75fr / 1fr layout */}
       <div className="grid gap-5 xl:grid-cols-[1.75fr_1fr]">
         {/* Left: Traffic & Downloads stacked bar chart with hatched diagonal background */}
-        <Panel>
-          <div className="flex flex-wrap items-center gap-4">
-            <h3 className="font-medium">Traffic &amp; Downloads</h3>
-            <div className="ml-auto flex flex-wrap items-center gap-4 text-sm text-[#7C8188]">
-              <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-[3px]" style={{ background: C.forestMid }} />
+        <LightPanel>
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="font-semibold text-[15px]" style={{ color: C.ink }}>
+              Traffic &amp; Downloads
+            </h3>
+            <div className="ml-auto flex flex-wrap items-center gap-3 text-xs font-medium" style={{ color: C.sub }}>
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: C.forestMid }} />
                 Website views
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-[3px]" style={{ background: C.lime }} />
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-3 h-3 rounded-[3px]" style={{ backgroundColor: C.lime }} />
                 Downloads
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-[3px] border border-[#E9EDEA] bg-[#EDF7F2]" />
+              <span className="flex items-center gap-1.5 whitespace-nowrap">
+                <span
+                  className="w-3 h-3 rounded-[3px] border"
+                  style={{ borderColor: C.line, backgroundColor: C.paleMint }}
+                />
                 Space
               </span>
-              <span className="flex items-center gap-1 font-medium text-[#111714]">
-                Daily <ChevronDown className="w-4 h-4" />
+              <span className="flex items-center gap-1 font-semibold whitespace-nowrap" style={{ color: C.ink }}>
+                Daily <ChevronDown className="w-3.5 h-3.5" />
               </span>
             </div>
           </div>
@@ -519,22 +629,22 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               const target = chartTargets[i];
               const viewsH = (d.views / Math.max(target, 1)) * 100;
               const dlH = ((d.downloads * 4) / Math.max(target, 1)) * 100;
-              const trackPct = Math.max(14, (target / chartMax) * 100);
+              const trackPct = Math.max(16, (target / chartMax) * 100);
 
               return (
                 <div
-                  key={`${d.label}-${i}`}
+                  key={`${d.fullLabel}-${i}`}
                   className="relative flex h-full flex-1 flex-col justify-end"
                   onMouseEnter={() => setHoverIdx(i)}
                   onMouseLeave={() => setHoverIdx(null)}
                 >
                   {hoverIdx === i && (
                     <div
-                      className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-full rounded-xl px-3 py-2 text-xs whitespace-nowrap text-white shadow-xl mb-1.5"
-                      style={{ background: C.forestDark, bottom: `${trackPct}%` }}
+                      className="absolute left-1/2 z-20 -translate-x-1/2 -translate-y-full rounded-xl px-3 py-2 text-xs whitespace-nowrap shadow-xl mb-1.5"
+                      style={{ backgroundColor: C.forestDark, color: '#FFFFFF', bottom: `${trackPct}%` }}
                     >
-                      <p className="font-semibold">{d.label}</p>
-                      <p className="mt-0.5 text-white/80">
+                      <p className="font-semibold">{d.fullLabel}</p>
+                      <p className="mt-0.5 opacity-90">
                         Views {d.views} · Downloads {d.downloads}
                       </p>
                     </div>
@@ -553,7 +663,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                         className={`w-full rounded-[10px] transition-[filter] ${
                           hoverIdx === i ? 'brightness-110' : ''
                         }`}
-                        style={{ height: `${Math.min(72, viewsH)}%`, background: C.forestMid }}
+                        style={{ height: `${Math.min(72, viewsH)}%`, backgroundColor: C.forestMid }}
                       />
                     )}
                     {d.downloads > 0 && (
@@ -561,7 +671,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                         className={`w-full rounded-[10px] transition-[filter] ${
                           hoverIdx === i ? 'brightness-105' : ''
                         }`}
-                        style={{ height: `${Math.max(12, Math.min(48, dlH))}%`, background: C.lime }}
+                        style={{ height: `${Math.max(14, Math.min(48, dlH))}%`, backgroundColor: C.lime }}
                       />
                     )}
                   </div>
@@ -569,40 +679,48 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               );
             })}
           </div>
-          <div className="mt-3 flex gap-1.5 text-center text-xs text-[#7C8188] sm:gap-2">
+          <div className="mt-3 flex gap-1.5 text-center text-[11px] font-medium sm:gap-2" style={{ color: C.sub }}>
             {dailySeries.map((d, i) => (
-              <span key={`${d.label}-lbl-${i}`} className="flex-1 truncate">
-                {d.label}
+              <span key={`${d.fullLabel}-lbl-${i}`} className="flex-1 whitespace-nowrap">
+                {d.shortLabel}
               </span>
             ))}
           </div>
-        </Panel>
+        </LightPanel>
 
-        {/* Right: Platform Mix — Windows, macOS, iOS / iPad */}
-        <Panel className="flex flex-col">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium">Platform Mix</h3>
+        {/* Right: Platform Mix — Windows, macOS, iOS */}
+        <LightPanel className="flex flex-col">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-semibold text-[15px]" style={{ color: C.ink }}>
+              Platform Mix
+            </h3>
             <button
               type="button"
               onClick={onOpenLicenses}
-              className="text-sm font-medium text-[#111714] hover:underline"
+              className="text-xs font-semibold hover:underline whitespace-nowrap"
+              style={{ color: C.forest }}
             >
               Users &amp; Keys →
             </button>
           </div>
-          <div className="mt-6 flex items-start justify-between gap-4">
+          <div className="mt-6 flex items-start justify-between gap-3">
             <div>
-              <p className="text-7xl leading-none font-medium tracking-tighter tabular-nums">
+              <p
+                className="text-6xl leading-none font-semibold tracking-tighter tabular-nums"
+                style={{ color: C.ink }}
+              >
                 {topPlatform.pct}
-                <span className="ml-1 text-3xl text-[#7C8188]">%</span>
+                <span className="ml-1 text-2xl" style={{ color: C.sub }}>
+                  %
+                </span>
               </p>
               <span className="mt-4 inline-flex">
-                <Chip icon={TrendingUp} label="Top platform" value={topPlatform.name} />
+                <Chip icon={TrendingUp} label="Top" value={topPlatform.name} />
               </span>
             </div>
-            <p className="max-w-[180px] text-sm leading-relaxed">
-              {topPlatform.name} leads the way—
-              <span className="text-[#7C8188]">
+            <p className="max-w-[165px] text-xs leading-relaxed" style={{ color: C.ink }}>
+              <span className="font-semibold">{topPlatform.name} leads the way—</span>
+              <span style={{ color: C.sub }}>
                 {' '}
                 {topPlatform.count} of {totalPlatformDownloads} downloads across Windows, macOS &amp; iOS.
               </span>
@@ -620,53 +738,64 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               >
                 <div
                   className="mx-3 mt-3 h-2 rounded-full"
-                  style={{ background: b.bg, opacity: 0.85 }}
+                  style={{ backgroundColor: b.bg, opacity: 0.85 }}
                 />
                 <div
-                  className="mt-5 rounded-2xl p-3.5 transition-[height] duration-700 flex flex-col justify-between"
+                  className="mt-5 rounded-2xl p-3 transition-[height] duration-700 flex flex-col justify-between"
                   style={{
-                    background: b.bg,
+                    backgroundColor: b.bg,
                     color: b.fg,
                     height: animated ? b.h : 0,
                   }}
                 >
-                  <p className="text-2xl font-medium tabular-nums">
+                  <p className="text-xl font-semibold tabular-nums">
                     {b.pct}
-                    <span className="text-sm">%</span>
+                    <span className="text-xs font-medium">%</span>
                   </p>
-                  <p className="text-xs font-medium opacity-90 truncate">{b.name}</p>
+                  <p className="text-[11px] font-semibold whitespace-nowrap">{b.name}</p>
                 </div>
               </div>
             ))}
           </div>
-        </Panel>
+        </LightPanel>
       </div>
 
-      {/* Bottom Table: Recent Downloads & Activations */}
-      <Panel className="p-0 overflow-hidden">
+      {/* Bottom Table: Recent Software Downloads & Keys */}
+      <LightPanel className="!p-0 overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 p-6 pb-4">
-          <h3 className="font-medium">Recent Software Downloads &amp; Keys</h3>
+          <h3 className="font-semibold text-[15px]" style={{ color: C.ink }}>
+            Recent Software Downloads &amp; Keys
+          </h3>
           <div className="ml-auto flex items-center gap-2">
             <label className="relative">
               <span className="sr-only">Filter by platform</span>
               <select
                 value={platformFilter}
                 onChange={(e) => setPlatformFilter(e.target.value as PlatformKey)}
-                className="h-9 cursor-pointer appearance-none rounded-full border border-[#E9EDEA] bg-white pr-9 pl-4 text-sm outline-none"
+                className="h-9 cursor-pointer appearance-none rounded-full border pr-9 pl-4 text-xs font-semibold outline-none"
+                style={{
+                  backgroundColor: C.white,
+                  color: C.ink,
+                  borderColor: C.line,
+                }}
               >
                 {(['All', 'Windows', 'macOS', 'iOS'] as const).map((o) => (
-                  <option key={o} value={o}>
+                  <option key={o} value={o} style={{ color: C.ink, backgroundColor: C.white }}>
                     {o === 'iOS' ? 'iOS / iPad' : o}
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute top-1/2 right-3 w-4 h-4 -translate-y-1/2 text-[#7C8188]" />
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-3 w-3.5 h-3.5 -translate-y-1/2"
+                style={{ color: C.sub }}
+              />
             </label>
             <button
               type="button"
               onClick={onOpenLicenses}
               aria-label="Open all Users & Keys"
-              className="flex w-9 h-9 items-center justify-center rounded-full border border-[#E9EDEA] hover:bg-[#F6F7F5]"
+              className="flex w-9 h-9 items-center justify-center rounded-full border hover:opacity-80"
+              style={{ backgroundColor: C.white, borderColor: C.line, color: C.ink }}
             >
               <SlidersHorizontal className="w-4 h-4" />
             </button>
@@ -676,26 +805,30 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-sm">
             <thead>
-              <tr className="border-y border-[#E9EDEA] bg-[#F6F7F5] text-left text-xs text-[#7C8188]">
-                <th className="px-6 py-3 font-medium">User / Installer</th>
-                <th className="px-3 py-3 font-medium">Platform</th>
-                <th className="px-3 py-3 font-medium">
+              <tr
+                className="border-y text-left text-xs font-semibold"
+                style={{ backgroundColor: C.surface, borderColor: C.line, color: C.sub }}
+              >
+                <th className="px-6 py-3">User / Installer</th>
+                <th className="px-3 py-3">Platform</th>
+                <th className="px-3 py-3">
                   <button
                     type="button"
                     onClick={() => setSortNewest((v) => !v)}
-                    className="inline-flex items-center gap-1 hover:text-[#111714]"
+                    className="inline-flex items-center gap-1 hover:opacity-80"
+                    style={{ color: C.sub }}
                   >
                     Date <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="px-3 py-3 font-medium">Activity</th>
-                <th className="px-6 py-3 font-medium">Status</th>
+                <th className="px-3 py-3">Activity</th>
+                <th className="px-6 py-3">Status</th>
               </tr>
             </thead>
             <tbody>
               {tableRows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-10 text-center text-[#7C8188]">
+                  <td colSpan={5} className="px-6 py-10 text-center" style={{ color: C.sub }}>
                     <Users className="mx-auto mb-2 w-5 h-5" />
                     No downloads or keys recorded for this platform yet.
                   </td>
@@ -704,32 +837,43 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 tableRows.slice(0, 10).map((row: any) => (
                   <tr
                     key={row.id}
-                    className="border-b border-[#E9EDEA] last:border-0 hover:bg-[#F6F7F5]/60"
+                    className="border-b last:border-0"
+                    style={{ borderColor: C.line, backgroundColor: C.white }}
                   >
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-3">
-                        <span className="flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-[#EDF7F2] text-xs font-bold text-[#075E4B]">
+                        <span
+                          className="flex w-9 h-9 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                          style={{ backgroundColor: C.paleMint, color: C.forest }}
+                        >
                           {getInitials(row.name)}
                         </span>
                         <div className="min-w-0">
-                          <p className="font-medium truncate">{row.name}</p>
-                          <p className="truncate text-xs text-[#7C8188]">{row.subtitle}</p>
+                          <p className="font-semibold truncate" style={{ color: C.ink }}>
+                            {row.name}
+                          </p>
+                          <p className="truncate text-xs" style={{ color: C.sub }}>
+                            {row.subtitle}
+                          </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-3.5 font-medium">{row.platform === 'iOS' ? 'iOS / iPad' : row.platform}</td>
-                    <td className="px-3 py-3.5 text-[#7C8188]">
+                    <td className="px-3 py-3.5 font-medium" style={{ color: C.ink }}>
+                      {row.platform === 'iOS' ? 'iOS / iPad' : row.platform}
+                    </td>
+                    <td className="px-3 py-3.5" style={{ color: C.sub }}>
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                         <CalendarClock className="w-3.5 h-3.5" />
                         {row.dateLabel}
                       </span>
                     </td>
-                    <td className="px-3 py-3.5 text-[#7C8188] whitespace-nowrap">{row.detail}</td>
+                    <td className="px-3 py-3.5 whitespace-nowrap" style={{ color: C.sub }}>
+                      {row.detail}
+                    </td>
                     <td className="px-6 py-3.5">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${statusBadgeClass(
-                          row.status
-                        )}`}
+                        className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
+                        style={statusBadgeStyle(row.status)}
                       >
                         {row.status}
                       </span>
@@ -740,7 +884,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </tbody>
           </table>
         </div>
-      </Panel>
+      </LightPanel>
     </div>
   );
 };
