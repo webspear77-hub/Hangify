@@ -12,6 +12,8 @@ import {
   ChevronRight,
   Monitor,
   Apple,
+  Smartphone,
+  Tablet,
   Volume2,
   Check,
   Smile,
@@ -245,6 +247,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
   // Live Preview Stage visibility (Hidden by default on startup for full big screen attractive view)
   const [showLivePreview, setShowLivePreview] = useState(false);
+  const [showGetAppMenu, setShowGetAppMenu] = useState(false);
 
   // Window Maximized State (supports native desktop Electron & web fullscreen)
   const [isWindowMaximized, setIsWindowMaximized] = useState(false);
@@ -1675,11 +1678,11 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         {/* ================= TITLE BAR ================= */}
         <div
           onDoubleClick={handleMaximize}
-          className="h-11 px-4 bg-[#F8FAF2] border-b border-neutral-200 flex items-center justify-between text-xs text-neutral-600 z-30 shrink-0 select-none cursor-default"
+          className="min-h-11 py-1.5 sm:py-0 sm:h-11 px-3 sm:px-4 bg-[#F8FAF2] border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600 z-30 shrink-0 select-none cursor-default"
         >
           {/* Left: Window Control Dots & Brand Title */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="hidden sm:flex items-center gap-1.5">
               <button
                 onClick={() => {
                   if (isNative && (window as any).orbitkeepsNative?.closeCompanionWindow) {
@@ -1712,12 +1715,13 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
               </button>
             </div>
 
-            <div className="h-4 w-[1px] bg-neutral-200 mx-1" />
+            <div className="hidden sm:block h-4 w-[1px] bg-neutral-200 mx-1" />
 
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-[#90B800] shadow-[0_0_8px_#E1E100] animate-pulse" />
-              <span className="font-bold text-neutral-900 tracking-wide text-xs">
-                Hangify Desktop Companion
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-2 h-2 rounded-full bg-[#90B800] shadow-[0_0_8px_#E1E100] animate-pulse shrink-0" />
+              <span className="font-bold text-neutral-900 tracking-wide text-xs truncate">
+                <span className="hidden sm:inline">Hangify Desktop Companion</span>
+                <span className="sm:hidden">Hangify</span>
               </span>
               <span className="text-[10px] text-neutral-500 font-mono hidden sm:inline">
                 v2.4.0 (Windows & macOS Native)
@@ -1726,7 +1730,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           </div>
 
           {/* Right: Action Buttons & Close */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             {/* ONLY show "Back to Website" if running on WEB browser test */}
             {isStandalone && !isNative && (
               <button
@@ -1755,24 +1759,89 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                 <span>{showCharmOnDesktop ? '✨ Desktop Charm: Active' : 'Desktop Charm: Hidden'}</span>
               </button>
             ) : (
-              <>
+              <div className="relative flex items-center gap-1.5">
                 <button
-                  onClick={() => handleDownload('windows')}
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setShowGetAppMenu((v) => !v);
+                  }}
                   className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg bg-[#90B800] hover:bg-[#7D9E00] text-white font-bold text-xs transition-colors shadow-sm whitespace-nowrap"
                 >
-                  <Monitor size={12} strokeWidth={2.5} />
-                  <span className="hidden sm:inline">Download for Windows</span>
-                  <span className="sm:hidden">Get App</span>
+                  <Download size={12} strokeWidth={2.5} />
+                  <span>Get App</span>
+                  <ChevronDown size={12} />
                 </button>
 
-                <button
-                  onClick={() => handleDownload('mac')}
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border border-neutral-200 text-xs transition-colors"
-                >
-                  <Apple size={12} />
-                  <span>Download macOS</span>
-                </button>
-              </>
+                {showGetAppMenu && (
+                  <div
+                    className="absolute right-0 top-9 z-50 w-56 rounded-2xl border p-1.5 shadow-2xl space-y-1"
+                    style={{
+                      backgroundColor: '#141822',
+                      borderColor: 'rgba(144, 184, 0, 0.35)',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowGetAppMenu(false);
+                        handleDownload('windows');
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
+                    >
+                      <Monitor size={14} className="text-[#b7e21e] shrink-0" />
+                      <div>
+                        <div>Windows (x64 .exe)</div>
+                        <div className="text-[10px] font-normal text-[#98a0b4]">Desktop laptop installer</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowGetAppMenu(false);
+                        handleDownload('mac');
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
+                    >
+                      <Apple size={14} className="text-[#edeff5] shrink-0" />
+                      <div>
+                        <div>macOS (.dmg)</div>
+                        <div className="text-[10px] font-normal text-[#98a0b4]">Apple Silicon &amp; Intel</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowGetAppMenu(false);
+                        sound.playClick();
+                        alert('To install on Android: open Chrome menu (⋮) → Install app / Add to Home screen.');
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
+                    >
+                      <Smartphone size={14} className="text-[#b7e21e] shrink-0" />
+                      <div>
+                        <div>Android (PWA)</div>
+                        <div className="text-[10px] font-normal text-[#98a0b4]">Chrome → ⋮ → Install app</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowGetAppMenu(false);
+                        sound.playClick();
+                        alert('To install on iPad / iOS: open Safari → tap Share → Add to Home Screen.');
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
+                    >
+                      <Tablet size={14} className="text-[#b7e21e] shrink-0" />
+                      <div>
+                        <div>iPad / iOS (PWA)</div>
+                        <div className="text-[10px] font-normal text-[#98a0b4]">Safari → Share → Add to Home</div>
+                      </div>
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
             <button
@@ -2043,7 +2112,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           </div>
 
           {/* ================= CENTER CONTENT PANE (TAB VIEWS) ================= */}
-          <div className={`flex-1 bg-white flex flex-col overflow-y-auto min-h-[420px] md:min-h-0 transition-all ${(!showLivePreview || activeTab === 'create') ? 'w-full border-r-0' : 'md:border-r border-neutral-200'}`}>
+          <div className={`flex-1 min-w-0 max-w-full bg-white flex flex-col overflow-y-auto overflow-x-hidden min-h-[420px] md:min-h-0 transition-all ${(!showLivePreview || activeTab === 'create') ? 'w-full border-r-0' : 'md:border-r border-neutral-200'}`}>
             {/* ================= TAB 1: LIBRARY VIEW ================= */}
             {activeTab === 'library' && (
               <div className="p-4 sm:p-6 space-y-5 bg-white">
