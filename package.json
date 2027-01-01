@@ -42,6 +42,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
+      "include": "electron/installer.nsh",
       "artifactName": "Hangify-win-x64-Setup.${ext}"
     },
     "portable": {

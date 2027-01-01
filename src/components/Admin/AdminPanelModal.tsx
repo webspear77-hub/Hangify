@@ -84,11 +84,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
     email: string;
     platform: string;
     activated: boolean;
+    uninstalled?: boolean;
     createdAt: string;
     activatedAt: string | null;
+    uninstalledAt?: string | null;
   }
   const [licenses, setLicenses] = useState<LicenseEntry[]>([]);
-  const [licenseSummary, setLicenseSummary] = useState({ total: 0, activated: 0, pending: 0 });
+  const [licenseSummary, setLicenseSummary] = useState({ total: 0, activated: 0, uninstalled: 0, pending: 0 });
   const [isLoadingLicenses, setIsLoadingLicenses] = useState(false);
   const [licenseSearch, setLicenseSearch] = useState('');
   const [licenseError, setLicenseError] = useState('');
@@ -251,7 +253,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
       const data = await res.json();
       if (res.ok && data?.success && Array.isArray(data.licenses)) {
         setLicenses(data.licenses);
-        setLicenseSummary(data.summary || { total: data.licenses.length, activated: 0, pending: 0 });
+        setLicenseSummary({
+          total: data.summary?.total ?? data.licenses.length,
+          activated: data.summary?.activated ?? 0,
+          uninstalled: data.summary?.uninstalled ?? 0,
+          pending: data.summary?.pending ?? 0,
+        });
       } else {
         setLicenseError(data?.error || 'Could not load download keys from server.');
       }
@@ -1856,14 +1863,17 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
               {/* TAB: USERS & ACTIVATION KEYS */}
               {activeTab === 'licenses' && (() => {
                 const q = licenseSearch.trim().toLowerCase();
-                const filtered = licenses.filter(
-                  (item) =>
-                    !q ||
+                const filtered = licenses.filter((item) => {
+                  if (!q) return true;
+                  const statusLabel = item.uninstalled ? 'uninstalled' : item.activated ? 'activated' : 'pending';
+                  return (
                     item.name.toLowerCase().includes(q) ||
                     item.email.toLowerCase().includes(q) ||
                     item.key.toLowerCase().includes(q) ||
-                    item.platform.toLowerCase().includes(q)
-                );
+                    item.platform.toLowerCase().includes(q) ||
+                    statusLabel.includes(q)
+                  );
+                });
                 const fmtDate = (iso: string | null) => {
                   if (!iso) return '—';
                   const d = new Date(iso);
@@ -1895,7 +1905,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
                         <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Total Keys Issued</div>
                         <div className="text-2xl font-black text-white mt-1">{licenseSummary.total}</div>
@@ -1908,6 +1918,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                         <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Pending Activation</div>
                         <div className="text-2xl font-black text-amber-300 mt-1">{licenseSummary.pending}</div>
                       </div>
+                      <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                        <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Uninstalled</div>
+                        <div className="text-2xl font-black text-rose-400 mt-1">{licenseSummary.uninstalled}</div>
+                      </div>
                     </div>
 
                     <div className="relative">
@@ -1916,7 +1930,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                         type="text"
                         value={licenseSearch}
                         onChange={(e) => setLicenseSearch(e.target.value)}
-                        placeholder="Search by name, email, key, or platform..."
+                        placeholder="Search by name, email, key, platform, or status..."
                         className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-[#90B800] focus:outline-none text-xs text-white placeholder:text-neutral-500"
                       />
                     </div>
@@ -1939,12 +1953,13 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                             <th className="py-3 px-4 font-semibold">Status</th>
                             <th className="py-3 px-4 font-semibold">Downloaded</th>
                             <th className="py-3 px-4 font-semibold">Activated</th>
+                            <th className="py-3 px-4 font-semibold">Uninstalled</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/5">
                           {filtered.length === 0 ? (
                             <tr>
-                              <td colSpan={7} className="py-8 px-4 text-center text-neutral-400">
+                              <td colSpan={8} className="py-8 px-4 text-center text-neutral-400">
                                 {isLoadingLicenses ? 'Loading users...' : 'No download keys yet.'}
                               </td>
                             </tr>
@@ -1958,16 +1973,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                                 <td className="py-3 px-4 whitespace-nowrap">
                                   <span
                                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                      item.activated
+                                      item.uninstalled
+                                        ? 'bg-rose-500/15 text-rose-300 border border-rose-500/35'
+                                        : item.activated
                                         ? 'bg-[#90B800]/20 text-[#b7e21e] border border-[#90B800]/40'
                                         : 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
                                     }`}
                                   >
-                                    {item.activated ? 'Activated' : 'Pending'}
+                                    {item.uninstalled ? 'Uninstalled' : item.activated ? 'Activated' : 'Pending'}
                                   </span>
                                 </td>
                                 <td className="py-3 px-4 text-neutral-400 whitespace-nowrap">{fmtDate(item.createdAt)}</td>
                                 <td className="py-3 px-4 text-neutral-400 whitespace-nowrap">{fmtDate(item.activatedAt)}</td>
+                                <td className="py-3 px-4 text-neutral-400 whitespace-nowrap">{fmtDate(item.uninstalledAt || null)}</td>
                               </tr>
                             ))
                           )}

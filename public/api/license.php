@@ -3,9 +3,11 @@
  * Hangify One-Time Activation Key API (1 key = 1 PC)
  *
  * Actions:
- *   POST ?action=issue    { email, platform } -> creates a unique HG-XXXX-XXXX-XXXX key
- *   POST ?action=activate { key, deviceId }   -> locks key to this PC's hashed device ID
- *   POST ?action=verify   { key, deviceId }   -> checks if key is bound to this PC
+ *   POST ?action=issue     { name, email, platform } -> creates a unique HG-XXXX-XXXX-XXXX key
+ *   POST ?action=activate  { key, deviceId }         -> locks key to this PC's hashed device ID
+ *   POST ?action=verify    { key, deviceId }         -> checks if key is bound to this PC
+ *   POST ?action=uninstall { key, deviceId }         -> records uninstall timestamp for this PC
+ *   GET  ?action=list                                -> lists issued keys with status & dates
  */
 
 header('Content-Type: application/json; charset=utf-8');
@@ -124,6 +126,7 @@ if ($action === 'issue') {
             'deviceId' => null,
             'createdAt' => gmdate('c'),
             'activatedAt' => null,
+            'uninstalledAt' => null,
         ];
 
         return [
@@ -143,19 +146,27 @@ if ($action === 'list') {
     withStore($dataFile, function (array &$store) {
         $items = [];
         $activatedCount = 0;
+        $uninstalledCount = 0;
 
         foreach ($store as $row) {
             if (!is_array($row)) continue;
-            $isActivated = !empty($row['deviceId']);
-            if ($isActivated) $activatedCount++;
+            $hasDevice = !empty($row['deviceId']);
+            $isUninstalled = !empty($row['uninstalledAt']);
+            if ($isUninstalled) {
+                $uninstalledCount++;
+            } elseif ($hasDevice) {
+                $activatedCount++;
+            }
             $items[] = [
                 'key' => (string)($row['key'] ?? ''),
                 'name' => (string)($row['name'] ?? ''),
                 'email' => (string)($row['email'] ?? ''),
                 'platform' => (string)($row['platform'] ?? 'windows'),
-                'activated' => $isActivated,
+                'activated' => $hasDevice,
+                'uninstalled' => $isUninstalled,
                 'createdAt' => (string)($row['createdAt'] ?? ''),
                 'activatedAt' => $row['activatedAt'] ?? null,
+                'uninstalledAt' => $row['uninstalledAt'] ?? null,
             ];
         }
 
@@ -172,7 +183,8 @@ if ($action === 'list') {
                 'summary' => [
                     'total' => $total,
                     'activated' => $activatedCount,
-                    'pending' => $total - $activatedCount,
+                    'uninstalled' => $uninstalledCount,
+                    'pending' => max(0, $total - $activatedCount - $uninstalledCount),
                 ],
                 'licenses' => $items,
             ],
@@ -207,6 +219,7 @@ if ($action === 'activate') {
         if ($record['deviceId'] === null || $record['deviceId'] === '') {
             $record['deviceId'] = $deviceId;
             $record['activatedAt'] = gmdate('c');
+            $record['uninstalledAt'] = null;
             return [
                 'save' => true,
                 'status' => 200,
@@ -220,12 +233,16 @@ if ($action === 'activate') {
         }
 
         if (hash_equals((string)$record['deviceId'], $deviceId)) {
+            $wasUninstalled = !empty($record['uninstalledAt']);
+            if ($wasUninstalled) {
+                $record['uninstalledAt'] = null;
+            }
             return [
-                'save' => false,
+                'save' => $wasUninstalled,
                 'status' => 200,
                 'payload' => [
                     'success' => true,
-                    'status' => 'already_activated',
+                    'status' => $wasUninstalled ? 'reactivated' : 'already_activated',
                     'key' => $key,
                     'email' => $record['email'] ?? '',
                 ],
@@ -268,6 +285,48 @@ if ($action === 'verify') {
             'save' => false,
             'status' => 200,
             'payload' => ['valid' => true],
+        ];
+    });
+}
+
+if ($action === 'uninstall') {
+    $key = strtoupper(trim((string)($body['key'] ?? '')));
+    $deviceId = trim((string)($body['deviceId'] ?? ($body['deviceIdHash'] ?? '')));
+
+    if (!$key || !$deviceId) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Missing key or device ID.']);
+        exit;
+    }
+
+    withStore($dataFile, function (array &$store) use ($key, $deviceId) {
+        if (!isset($store[$key])) {
+            return [
+                'save' => false,
+                'status' => 404,
+                'payload' => ['success' => false, 'error' => 'Activation key not found.'],
+            ];
+        }
+
+        $record = &$store[$key];
+        if (!empty($record['deviceId']) && !hash_equals((string)$record['deviceId'], $deviceId)) {
+            return [
+                'save' => false,
+                'status' => 403,
+                'payload' => ['success' => false, 'error' => 'Device ID mismatch.'],
+            ];
+        }
+
+        $record['uninstalledAt'] = gmdate('c');
+        return [
+            'save' => true,
+            'status' => 200,
+            'payload' => [
+                'success' => true,
+                'status' => 'uninstalled',
+                'key' => $key,
+                'uninstalledAt' => $record['uninstalledAt'],
+            ],
         ];
     });
 }
