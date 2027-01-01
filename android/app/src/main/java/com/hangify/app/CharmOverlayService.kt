@@ -16,6 +16,7 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
+import android.hardware.input.InputManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -32,7 +33,9 @@ import java.net.URL
 import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -40,6 +43,19 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+/**
+ * Floating Android charm overlay using TWO tight dynamic windows (ZERO full-screen blocker):
+ *
+ * 1) ropeView  (FLAG_NOT_TOUCHABLE)
+ *    - Dynamically sized strictly to the 22-point Cubic Bezier rope bounding box.
+ *    - On Android 12+ (API 31+), capped at InputManager.maximumObscuringOpacityForTouch (<= 0.8f)
+ *      so touches pass straight through even directly beneath the rope.
+ *
+ * 2) charmView (touchable, full alpha = 1.0f)
+ *    - Dynamically sized cut-to-cut around the charm's rotated opaque pixels (alpha > 24).
+ *    - Renders the charm crisp at 100% brightness with NO oval/drop shadow and NO cropping.
+ *    - Zero wasted dead zone outside the charm: every other pixel on screen stays 100% clickable.
+ */
 class CharmOverlayService : Service() {
 
     companion object {
@@ -71,12 +87,24 @@ class CharmOverlayService : Service() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var windowManager: WindowManager? = null
-    private var drawView: HangingCharmCanvasView? = null
-    private var hitView: View? = null
-    private var hitParams: WindowManager.LayoutParams? = null
+    private var ropeView: RopeCanvasView? = null
+    private var ropeParams: WindowManager.LayoutParams? = null
+    private var charmView: CharmCanvasView? = null
+    private var charmParams: WindowManager.LayoutParams? = null
+    private var engine: OverlayPhysicsEngine? = null
     private var currentRopeUrl = ""
-    private var lastHitX = Int.MIN_VALUE
-    private var lastHitY = Int.MIN_VALUE
+
+    private var lastRopeX = Int.MIN_VALUE
+    private var lastRopeY = Int.MIN_VALUE
+    private var lastRopeW = Int.MIN_VALUE
+    private var lastRopeH = Int.MIN_VALUE
+    private var lastRopeAlpha = -1f
+
+    private var lastCharmX = Int.MIN_VALUE
+    private var lastCharmY = Int.MIN_VALUE
+    private var lastCharmW = Int.MIN_VALUE
+    private var lastCharmH = Int.MIN_VALUE
+    private var lastCharmVisible = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -121,6 +149,26 @@ class CharmOverlayService : Service() {
         return START_STICKY
     }
 
+    private fun getMaxSafePassThroughAlpha(): Float {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val im = getSystemService(Context.INPUT_SERVICE) as? InputManager
+            (im?.maximumObscuringOpacityForTouch ?: 0.8f).coerceIn(0.1f, 0.8f)
+        } else {
+            1.0f
+        }
+    }
+
+    private fun getScreenSize(): Pair<Float, Float> {
+        val wm = windowManager
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && wm != null) {
+            val b = wm.currentWindowMetrics.bounds
+            Pair(b.width().toFloat().coerceAtLeast(1f), b.height().toFloat().coerceAtLeast(1f))
+        } else {
+            val dm = resources.displayMetrics
+            Pair(dm.widthPixels.toFloat().coerceAtLeast(1f), dm.heightPixels.toFloat().coerceAtLeast(1f))
+        }
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private fun ensureWindowsCreated(
         ropeDp: Int,
@@ -130,7 +178,7 @@ class CharmOverlayService : Service() {
         opacityPct: Int,
         isElastic: Boolean
     ) {
-        if (drawView != null && hitView != null) return
+        if (ropeView != null && charmView != null && engine != null) return
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val density = resources.displayMetrics.density
@@ -141,9 +189,7 @@ class CharmOverlayService : Service() {
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
-        // Window 1: Full-screen non-touchable draw surface -> ZERO cropping EVER, 100% pass-through touches!
-        val dv = HangingCharmCanvasView(
-            this,
+        val eng = OverlayPhysicsEngine(
             ropeDp * density,
             ropeWidthDp * density,
             charmSizePercent,
@@ -151,9 +197,13 @@ class CharmOverlayService : Service() {
             opacityPct,
             isElastic
         )
-        val drawParams = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
+        engine = eng
+
+        // Window 1: Thin non-touchable rope window strictly hugging the Bezier cord
+        val rv = RopeCanvasView(this, eng)
+        val rp = WindowManager.LayoutParams(
+            1,
+            1,
             overlayType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
@@ -162,47 +212,59 @@ class CharmOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
+            x = 0
+            y = 0
+            alpha = min(eng.opacityFraction, getMaxSafePassThroughAlpha())
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         }
-        windowManager?.addView(dv, drawParams)
-        drawView = dv
+        windowManager?.addView(rv, rp)
+        ropeView = rv
+        ropeParams = rp
 
-        // Window 2: Compact touch handle centered strictly on the charm -> never blocks sliders or apps!
-        val handleSize = (88 * density).toInt()
-        val hv = View(this)
-        val hp = WindowManager.LayoutParams(
-            handleSize,
-            handleSize,
+        // Window 2: Cut-to-cut touchable charm window (full alpha = 1.0f, ZERO shadow, ZERO dead zone!)
+        // Starts hidden (0x0) until a charm bitmap is ready.
+        val cv = CharmCanvasView(this, eng).apply {
+            visibility = View.GONE
+        }
+        val cp = WindowManager.LayoutParams(
+            0,
+            0,
             overlayType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = (resources.displayMetrics.widthPixels * (horizPct / 100f) - handleSize / 2f).toInt()
-            y = (ropeDp * density).toInt()
+            x = 0
+            y = 0
+            alpha = 1.0f
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
-
-        hv.setOnTouchListener { _, event ->
-            dv.handleExternalTouch(event)
+        cv.setOnTouchListener { _, event ->
+            eng.handleTouch(event)
         }
+        windowManager?.addView(cv, cp)
+        charmView = cv
+        charmParams = cp
 
-        windowManager?.addView(hv, hp)
-        hitView = hv
-        hitParams = hp
+        eng.start()
     }
 
     fun updateCharmBitmapDirect(bmp: Bitmap?, fallbackUrl: String = "") {
         mainHandler.post {
-            val dv = drawView ?: return@post
+            val eng = engine ?: return@post
             if (bmp != null) {
-                dv.setCharmBitmap(bmp)
+                eng.setCharmBitmap(bmp)
             } else if (fallbackUrl.isNotBlank()) {
-                dv.loadCharmFromSource(fallbackUrl)
+                eng.loadCharmFromSource(fallbackUrl)
             }
         }
     }
@@ -217,9 +279,9 @@ class CharmOverlayService : Service() {
         isElastic: Boolean
     ) {
         mainHandler.post {
-            val dv = drawView ?: return@post
+            val eng = engine ?: return@post
             val density = resources.displayMetrics.density
-            dv.setConfig(
+            eng.setConfig(
                 ropeDp * density,
                 ropeWidthDp * density,
                 charmSizePercent,
@@ -229,24 +291,79 @@ class CharmOverlayService : Service() {
             )
             if (ropeUrl.isNotBlank() && ropeUrl != currentRopeUrl) {
                 currentRopeUrl = ropeUrl
-                dv.loadRopeFromSource(ropeUrl)
+                eng.loadRopeFromSource(ropeUrl)
             }
         }
     }
 
-    private fun moveHitHandleTo(centerX: Float, centerY: Float) {
-        val hv = hitView ?: return
-        val hp = hitParams ?: return
+    private fun syncRopeWindow(x: Int, y: Int, w: Int, h: Int, safeAlpha: Float) {
+        val rv = ropeView ?: return
+        val rp = ropeParams ?: return
         val wm = windowManager ?: return
-        val targetX = (centerX - hp.width / 2f).toInt()
-        val targetY = (centerY - hp.height / 2f).toInt()
-        if (abs(targetX - lastHitX) < 3 && abs(targetY - lastHitY) < 3) return
-        lastHitX = targetX
-        lastHitY = targetY
-        hp.x = targetX
-        hp.y = targetY
+        val clampedW = w.coerceAtLeast(1)
+        val clampedH = h.coerceAtLeast(1)
+        val posChanged = abs(x - lastRopeX) >= 2 || abs(y - lastRopeY) >= 2
+        val sizeChanged = abs(clampedW - lastRopeW) >= 2 || abs(clampedH - lastRopeH) >= 2
+        val alphaChanged = abs(safeAlpha - lastRopeAlpha) >= 0.01f
+        if (!posChanged && !sizeChanged && !alphaChanged) return
+
+        lastRopeX = x
+        lastRopeY = y
+        lastRopeW = clampedW
+        lastRopeH = clampedH
+        lastRopeAlpha = safeAlpha
+        rp.x = x
+        rp.y = y
+        rp.width = clampedW
+        rp.height = clampedH
+        rp.alpha = safeAlpha
         try {
-            wm.updateViewLayout(hv, hp)
+            wm.updateViewLayout(rv, rp)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun syncCharmWindow(visible: Boolean, x: Int, y: Int, w: Int, h: Int) {
+        val cv = charmView ?: return
+        val cp = charmParams ?: return
+        val wm = windowManager ?: return
+
+        if (!visible) {
+            if (!lastCharmVisible) return
+            lastCharmVisible = false
+            lastCharmW = 0
+            lastCharmH = 0
+            cv.visibility = View.GONE
+            cp.width = 0
+            cp.height = 0
+            try {
+                wm.updateViewLayout(cv, cp)
+            } catch (_: Exception) {
+            }
+            return
+        }
+
+        val clampedW = w.coerceAtLeast(1)
+        val clampedH = h.coerceAtLeast(1)
+        val visChanged = !lastCharmVisible
+        val posChanged = abs(x - lastCharmX) >= 2 || abs(y - lastCharmY) >= 2
+        val sizeChanged = abs(clampedW - lastCharmW) >= 2 || abs(clampedH - lastCharmH) >= 2
+        if (!visChanged && !posChanged && !sizeChanged) return
+
+        lastCharmVisible = true
+        lastCharmX = x
+        lastCharmY = y
+        lastCharmW = clampedW
+        lastCharmH = clampedH
+        cp.x = x
+        cp.y = y
+        cp.width = clampedW
+        cp.height = clampedH
+        if (visChanged) {
+            cv.visibility = View.VISIBLE
+        }
+        try {
+            wm.updateViewLayout(cv, cp)
         } catch (_: Exception) {
         }
     }
@@ -254,17 +371,20 @@ class CharmOverlayService : Service() {
     override fun onDestroy() {
         isRunning = false
         activeInstance = null
-        drawView?.stopPhysics()
+        engine?.stop()
+        engine = null
         try {
-            if (hitView != null) windowManager?.removeView(hitView)
+            if (charmView != null) windowManager?.removeView(charmView)
         } catch (_: Exception) {
         }
         try {
-            if (drawView != null) windowManager?.removeView(drawView)
+            if (ropeView != null) windowManager?.removeView(ropeView)
         } catch (_: Exception) {
         }
-        hitView = null
-        drawView = null
+        charmView = null
+        ropeView = null
+        charmParams = null
+        ropeParams = null
         super.onDestroy()
     }
 
@@ -313,36 +433,36 @@ class CharmOverlayService : Service() {
      * - 22-point Cubic Bezier cord (zero spaghetti folding / kinking!)
      * - Smooth harmonic pendulum free-swing with soft ambient breeze
      * - Elastic rubber stretch & vertical bounce when ropeType === 'elastic'
-     * - Full-screen coordinate space -> ZERO cropping anywhere on screen!
+     * - Zero shadows, exact cut-to-cut window bounds for both rope and charm!
      */
-    private inner class HangingCharmCanvasView(
-        context: Context,
+    private inner class OverlayPhysicsEngine(
         initialRopePx: Float,
         initialRopeWidthPx: Float,
         initialCharmSizePercent: Int,
         initialHorizPct: Float,
         initialOpacityPct: Int,
         initialElastic: Boolean
-    ) : View(context) {
-        private val handler = Handler(Looper.getMainLooper())
+    ) {
         private val density = resources.displayMetrics.density
-        private val ropePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#C7922E")
-            strokeWidth = initialRopeWidthPx.coerceAtLeast(3f)
-            strokeCap = Paint.Cap.ROUND
-        }
-        private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
-        private var ropeLength = initialRopePx.coerceIn(55f * density, 380f * density)
-        private var ropeWidthPx = initialRopeWidthPx.coerceIn(3f * density, 24f * density)
-        private var charmSizePercent = initialCharmSizePercent.coerceIn(60, 180)
-        private var horizPct = initialHorizPct.coerceIn(10f, 92f)
-        private var opacityAlpha = ((initialOpacityPct.coerceIn(20, 100) / 100f) * 255).toInt()
-        private var isElastic = initialElastic
+        var ropeLength = initialRopePx.coerceIn(55f * density, 380f * density)
+            private set
+        var ropeWidthPx = initialRopeWidthPx.coerceIn(3f * density, 24f * density)
+            private set
+        var charmSizePercent = initialCharmSizePercent.coerceIn(60, 180)
+            private set
+        var horizPct = initialHorizPct.coerceIn(10f, 92f)
+            private set
+        var opacityFraction = (initialOpacityPct.coerceIn(20, 100) / 100f)
+            private set
+        var isElastic = initialElastic
+            private set
 
-        private var charmBitmap: Bitmap? = null
-        private var ropeBitmap: Bitmap? = null
+        var charmBitmap: Bitmap? = null
+            private set
+        var ropeBitmap: Bitmap? = null
+            private set
+        private var opaqueBounds = RectF(0f, 0f, 1f, 1f)
 
         // Smooth Harmonic Pendulum + Elastic Spring state
         private var angle = 0.08f
@@ -362,12 +482,14 @@ class CharmOverlayService : Service() {
         private var lastDragTime = 0L
         private var lastTickTime = System.nanoTime()
 
-        private var currentAttachX = 0f
-        private var currentAttachY = 0f
-        private var currentAngle = 0f
-        private val curveX = FloatArray(22)
-        private val curveY = FloatArray(22)
-        private var frameCounter = 0
+        var currentAttachX = 0f
+            private set
+        var currentAttachY = 0f
+            private set
+        var currentAngle = 0f
+            private set
+        val curveX = FloatArray(22)
+        val curveY = FloatArray(22)
 
         private val ticker = object : Runnable {
             override fun run() {
@@ -375,28 +497,31 @@ class CharmOverlayService : Service() {
                 val dt = ((nowNs - lastTickTime) / 1_000_000_000f).coerceIn(0.008f, 0.033f)
                 lastTickTime = nowNs
                 stepPhysics(dt)
-                invalidate()
-                // Keep touch handle smoothly synced to charm center (without choking WindowManager)
-                frameCounter++
-                if (!isDragging && (frameCounter % 2 == 0)) {
-                    val boxH = computeCharmBoxSize()
-                    moveHitHandleTo(currentAttachX, currentAttachY + boxH * 0.42f)
-                }
-                handler.postDelayed(this, 16L)
+                syncAllWindows()
+                ropeView?.invalidate()
+                charmView?.invalidate()
+                mainHandler.postDelayed(this, 16L)
             }
         }
 
-        init {
-            handler.post(ticker)
+        fun start() {
+            lastTickTime = System.nanoTime()
+            stepPhysics(0.016f)
+            syncAllWindows()
+            mainHandler.post(ticker)
         }
 
-        private fun computeCharmBoxSize(): Float {
+        fun stop() {
+            mainHandler.removeCallbacks(ticker)
+        }
+
+        fun computeCharmBoxSize(): Float {
             return (64f * density) * (charmSizePercent / 100f)
         }
 
         private fun anchorX(): Float {
-            val w = if (width > 0) width.toFloat() else resources.displayMetrics.widthPixels.toFloat()
-            return w * (horizPct / 100f)
+            val (screenW, _) = getScreenSize()
+            return screenW * (horizPct / 100f)
         }
 
         fun setConfig(
@@ -411,19 +536,60 @@ class CharmOverlayService : Service() {
             ropeWidthPx = widthPx.coerceIn(3f * density, 24f * density)
             charmSizePercent = sizePercent.coerceIn(60, 180)
             horizPct = horizontalPercent.coerceIn(10f, 92f)
-            opacityAlpha = ((opacityPct.coerceIn(20, 100) / 100f) * 255).toInt()
+            opacityFraction = (opacityPct.coerceIn(20, 100) / 100f)
             isElastic = elastic
-            ropePaint.strokeWidth = ropeWidthPx
-            invalidate()
+            stepPhysics(0.008f)
+            syncAllWindows()
+            ropeView?.invalidate()
+            charmView?.invalidate()
         }
 
         fun setCharmBitmap(bmp: Bitmap) {
             charmBitmap = bmp
-            invalidate()
+            opaqueBounds = computeOpaqueBounds(bmp)
+            syncAllWindows()
+            charmView?.invalidate()
         }
 
-        fun stopPhysics() {
-            handler.removeCallbacks(ticker)
+        private fun computeOpaqueBounds(bmp: Bitmap): RectF {
+            val bw = bmp.width
+            val bh = bmp.height
+            if (bw <= 0 || bh <= 0 || !bmp.hasAlpha()) return RectF(0f, 0f, 1f, 1f)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && bmp.config == Bitmap.Config.HARDWARE) {
+                return RectF(0f, 0f, 1f, 1f)
+            }
+            val row = IntArray(bw)
+            val stepY = max(1, bh / 160)
+            val stepX = max(1, bw / 160)
+            var minX = bw
+            var minY = bh
+            var maxX = -1
+            var maxY = -1
+            var y = 0
+            while (y < bh) {
+                bmp.getPixels(row, 0, bw, 0, y, bw, 1)
+                var x = 0
+                while (x < bw) {
+                    val a = (row[x] ushr 24) and 0xFF
+                    if (a > 24) {
+                        if (x < minX) minX = x
+                        if (x > maxX) maxX = x
+                        if (y < minY) minY = y
+                        if (y > maxY) maxY = y
+                    }
+                    x += stepX
+                }
+                y += stepY
+            }
+            if (maxX < minX || maxY < minY) return RectF(0f, 0f, 1f, 1f)
+            val padX = stepX + 1
+            val padY = stepY + 1
+            return RectF(
+                ((minX - padX).coerceAtLeast(0)) / bw.toFloat(),
+                ((minY - padY).coerceAtLeast(0)) / bh.toFloat(),
+                ((maxX + padX).coerceAtMost(bw)) / bw.toFloat(),
+                ((maxY + padY).coerceAtMost(bh)) / bh.toFloat()
+            )
         }
 
         private fun fetchBitmap(src: String, onDone: (Bitmap?) -> Unit) {
@@ -444,9 +610,9 @@ class CharmOverlayService : Service() {
                         conn.disconnect()
                         decoded
                     }
-                    handler.post { onDone(bmp) }
+                    mainHandler.post { onDone(bmp) }
                 } catch (_: Exception) {
-                    handler.post { onDone(null) }
+                    mainHandler.post { onDone(null) }
                 }
             }
         }
@@ -454,8 +620,7 @@ class CharmOverlayService : Service() {
         fun loadCharmFromSource(src: String) {
             fetchBitmap(src) { bmp ->
                 if (bmp != null) {
-                    charmBitmap = bmp
-                    invalidate()
+                    setCharmBitmap(bmp)
                 }
             }
         }
@@ -464,12 +629,12 @@ class CharmOverlayService : Service() {
             fetchBitmap(src) { bmp ->
                 if (bmp != null) {
                     ropeBitmap = bmp
-                    invalidate()
+                    ropeView?.invalidate()
                 }
             }
         }
 
-        fun handleExternalTouch(event: MotionEvent): Boolean {
+        fun handleTouch(event: MotionEvent): Boolean {
             val now = System.currentTimeMillis()
             val rx = event.rawX
             val ry = event.rawY
@@ -501,7 +666,6 @@ class CharmOverlayService : Service() {
                     isDragging = false
                     val moved = hypot((rx - dragStartRawX).toDouble(), (ry - dragStartRawY).toDouble()).toFloat()
                     if (moved < 16f * density) {
-                        // Crisp tap-to-swing whip impulse
                         val dir = if (rx >= currentAttachX) -1f else 1f
                         angularVel += dir * 3.0f
                         if (isElastic) stretchVel += 220f * density
@@ -510,8 +674,7 @@ class CharmOverlayService : Service() {
                         angularVel = ((dragVelX / effectiveLen) * 0.72f).coerceIn(-6.5f, 6.5f)
                         dragVelX = 0f
                     }
-                    val boxH = computeCharmBoxSize()
-                    moveHitHandleTo(currentAttachX, currentAttachY + boxH * 0.42f)
+                    syncAllWindows()
                     return true
                 }
             }
@@ -521,8 +684,7 @@ class CharmOverlayService : Service() {
         private fun stepPhysics(dt: Float) {
             val ax = anchorX()
             val ay = 0f
-            val screenW = if (width > 0) width.toFloat() else resources.displayMetrics.widthPixels.toFloat()
-            val screenH = if (height > 0) height.toFloat() else resources.displayMetrics.heightPixels.toFloat()
+            val (screenW, screenH) = getScreenSize()
             val box = computeCharmBoxSize()
 
             val attachX: Float
@@ -550,13 +712,11 @@ class CharmOverlayService : Service() {
                 attachAngle = atan2((attachX - ax).toDouble(), max(15f, attachY - ay).toDouble()).toFloat()
                 angle = attachAngle
 
-                // Subtle lateral bowing from drag velocity (identical to Windows desktop!)
                 val targetSway = (-dragVelX * 0.032f).coerceIn(-48f * density, 48f * density)
                 swayVelX += (targetSway - swayX) * 14f * dt
                 swayVelX *= 0.86f.pow(dt * 60f)
                 swayX += swayVelX * dt
             } else {
-                // Smooth Harmonic Pendulum (exact match to RealisticHangingCharm.tsx)
                 idleTime += dt
                 val normLen = (ropeLength / (125f * density)).coerceAtLeast(0.45f)
                 val gravity = 5.4f / normLen
@@ -567,7 +727,6 @@ class CharmOverlayService : Service() {
                 angle += angularVel * dt
                 angle = angle.coerceIn(-1.25f, 1.25f)
 
-                // Elastic vertical spring return (bouncy when Elastic, crisp tight when Standard!)
                 val springK = if (isElastic) 42f else 95f
                 val springDamp = if (isElastic) 0.89f else 0.72f
                 stretchVel += (-stretch * springK) * dt
@@ -578,7 +737,6 @@ class CharmOverlayService : Service() {
                     stretchVel = 0f
                 }
 
-                // Subtle whip lag along the rope during free swing
                 val targetSway = (-angularVel * ropeLength * 0.09f).coerceIn(-42f * density, 42f * density)
                 swayVelX += (targetSway - swayX) * 12f * dt
                 swayVelX *= 0.84f.pow(dt * 60f)
@@ -594,7 +752,7 @@ class CharmOverlayService : Service() {
             currentAttachY = attachY
             currentAngle = attachAngle
 
-            // Build exact 22-point Cubic Bezier curve (matching RealisticHangingCharm.tsx lines 1681–1699!)
+            // Build exact 22-point Cubic Bezier curve (matching Desktop RealisticHangingCharm.tsx!)
             val dirX = sin(attachAngle.toDouble()).toFloat()
             val dirY = cos(attachAngle.toDouble()).toFloat()
             val chordDist = hypot((attachX - ax).toDouble(), (attachY - ay).toDouble()).toFloat()
@@ -613,22 +771,100 @@ class CharmOverlayService : Service() {
             }
         }
 
+        private fun syncAllWindows() {
+            // 1. Tight rope bounding box (FLAG_NOT_TOUCHABLE + Android 12+ safe pass-through alpha)
+            val drawW = (ropeWidthPx * 1.15f).coerceAtLeast(4f * density)
+            val ropePad = ceil(drawW * 0.7f + 2f)
+            var minRX = curveX[0]
+            var maxRX = curveX[0]
+            var minRY = curveY[0]
+            var maxRY = curveY[0]
+            for (i in 1 until 22) {
+                if (curveX[i] < minRX) minRX = curveX[i]
+                if (curveX[i] > maxRX) maxRX = curveX[i]
+                if (curveY[i] < minRY) minRY = curveY[i]
+                if (curveY[i] > maxRY) maxRY = curveY[i]
+            }
+            val rLeft = floor(minRX - ropePad).toInt()
+            val rTop = floor(minRY - 2f).toInt()
+            val rRight = ceil(maxRX + ropePad).toInt()
+            val rBottom = ceil(maxRY + 4f).toInt()
+            val safeRopeAlpha = min(opacityFraction, getMaxSafePassThroughAlpha())
+            syncRopeWindow(rLeft, rTop, rRight - rLeft, rBottom - rTop, safeRopeAlpha)
+
+            // 2. Exact cut-to-cut rotated bounding box of the charm's opaque pixels
+            val bmp = charmBitmap
+            if (bmp == null || bmp.width <= 0 || bmp.height <= 0) {
+                syncCharmWindow(false, 0, 0, 0, 0)
+                return
+            }
+
+            val maxBox = computeCharmBoxSize()
+            val scale = min(maxBox / bmp.width.toFloat(), maxBox / bmp.height.toFloat())
+            val cw = bmp.width * scale
+            val ch = bmp.height * scale
+            val topOffset = -ch * 0.12f
+
+            val locL = -cw / 2f + cw * opaqueBounds.left
+            val locR = -cw / 2f + cw * opaqueBounds.right
+            val locT = topOffset + ch * opaqueBounds.top
+            val locB = topOffset + ch * opaqueBounds.bottom
+
+            val angleRad = -currentAngle
+            val cosA = cos(angleRad.toDouble()).toFloat()
+            val sinA = sin(angleRad.toDouble()).toFloat()
+
+            val x1 = currentAttachX + locL * cosA - locT * sinA
+            val y1 = currentAttachY + locL * sinA + locT * cosA
+            val x2 = currentAttachX + locR * cosA - locT * sinA
+            val y2 = currentAttachY + locR * sinA + locT * cosA
+            val x3 = currentAttachX + locR * cosA - locB * sinA
+            val y3 = currentAttachY + locR * sinA + locB * cosA
+            val x4 = currentAttachX + locL * cosA - locB * sinA
+            val y4 = currentAttachY + locL * sinA + locB * cosA
+
+            val minCX = min(min(x1, x2), min(x3, x4))
+            val maxCX = max(max(x1, x2), max(x3, x4))
+            val minCY = min(min(y1, y2), min(y3, y4))
+            val maxCY = max(max(y1, y2), max(y3, y4))
+
+            val aaMargin = 2f
+            val cLeft = floor(minCX - aaMargin).toInt()
+            val cTop = floor(minCY - aaMargin).toInt()
+            val cRight = ceil(maxCX + aaMargin).toInt()
+            val cBottom = ceil(maxCY + aaMargin).toInt()
+            syncCharmWindow(true, cLeft, cTop, cRight - cLeft, cBottom - cTop)
+        }
+    }
+
+    private inner class RopeCanvasView(
+        context: Context,
+        private val eng: OverlayPhysicsEngine
+    ) : View(context) {
+        private val density = resources.displayMetrics.density
+        private val ropePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#C7922E")
+            strokeCap = Paint.Cap.ROUND
+        }
+        private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            val rBmp = ropeBitmap
-            val drawW = (ropeWidthPx * 1.15f).coerceAtLeast(4f * density)
-            bitmapPaint.alpha = opacityAlpha
-            ropePaint.alpha = opacityAlpha
-            shadowPaint.color = Color.argb((opacityAlpha * 0.22f).toInt(), 0, 0, 0)
+            val originX = (ropeParams?.x ?: 0).toFloat()
+            val originY = (ropeParams?.y ?: 0).toFloat()
+            val rBmp = eng.ropeBitmap
+            val drawW = (eng.ropeWidthPx * 1.15f).coerceAtLeast(4f * density)
 
-            // 1. Draw silky-smooth 22-point Cubic Bezier photographic rope
+            canvas.save()
+            canvas.translate(-originX, -originY)
+
             if (rBmp != null && rBmp.width > 0 && rBmp.height > 0) {
                 val src = Rect(0, 0, rBmp.width, rBmp.height)
                 for (i in 0 until 21) {
-                    val x1 = curveX[i]
-                    val y1 = curveY[i]
-                    val x2 = curveX[i + 1]
-                    val y2 = curveY[i + 1]
+                    val x1 = eng.curveX[i]
+                    val y1 = eng.curveY[i]
+                    val x2 = eng.curveX[i + 1]
+                    val y2 = eng.curveY[i + 1]
                     val dx = x2 - x1
                     val dy = y2 - y1
                     val segLen = sqrt(dx * dx + dy * dy).coerceAtLeast(0.5f)
@@ -642,29 +878,42 @@ class CharmOverlayService : Service() {
                     canvas.restore()
                 }
             } else {
+                ropePaint.strokeWidth = eng.ropeWidthPx
                 for (i in 0 until 21) {
-                    canvas.drawLine(curveX[i], curveY[i], curveX[i + 1], curveY[i + 1], ropePaint)
+                    canvas.drawLine(eng.curveX[i], eng.curveY[i], eng.curveX[i + 1], eng.curveY[i + 1], ropePaint)
                 }
             }
 
-            // 2. Draw crisp actual charm bitmap (never cropped!)
-            val bmp = charmBitmap ?: return
+            canvas.restore()
+        }
+    }
+
+    private inner class CharmCanvasView(
+        context: Context,
+        private val eng: OverlayPhysicsEngine
+    ) : View(context) {
+        private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val bmp = eng.charmBitmap ?: return
             if (bmp.width <= 0 || bmp.height <= 0) return
 
-            val maxBox = computeCharmBoxSize()
+            val originX = (charmParams?.x ?: 0).toFloat()
+            val originY = (charmParams?.y ?: 0).toFloat()
+            val maxBox = eng.computeCharmBoxSize()
             val scale = min(maxBox / bmp.width.toFloat(), maxBox / bmp.height.toFloat())
             val cw = bmp.width * scale
             val ch = bmp.height * scale
             val topOffset = -ch * 0.12f
-            val angleDeg = -Math.toDegrees(currentAngle.toDouble()).toFloat()
+            val angleDeg = -Math.toDegrees(eng.currentAngle.toDouble()).toFloat()
 
+            bitmapPaint.alpha = (eng.opacityFraction * 255).toInt().coerceIn(0, 255)
+
+            // Crisp charm drawn with ZERO drop/oval shadow
             canvas.save()
-            canvas.translate(currentAttachX, currentAttachY)
+            canvas.translate(eng.currentAttachX - originX, eng.currentAttachY - originY)
             canvas.rotate(angleDeg)
-            canvas.drawOval(
-                RectF(-cw * 0.34f, topOffset + ch * 0.88f, cw * 0.34f, topOffset + ch * 1.03f),
-                shadowPaint
-            )
             val dst = RectF(-cw / 2f, topOffset, cw / 2f, topOffset + ch)
             canvas.drawBitmap(bmp, null, dst, bitmapPaint)
             canvas.restore()
