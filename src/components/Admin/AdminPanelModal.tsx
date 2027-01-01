@@ -45,6 +45,7 @@ import {
   DEFAULT_SOCIAL_LINKS,
 } from '../../utils/creatorProfile';
 import { getAssetUrl } from '../../utils/assetUrl';
+import { AnalyticsDashboard } from './AnalyticsDashboard';
 
 const AVAILABLE_PLATFORMS: { value: SocialPlatform; label: string; placeholder: string }[] = [
   { value: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/your_handle' },
@@ -964,173 +965,23 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
             <div className="flex-1 p-6 overflow-y-auto">
               {/* TAB 1: ANALYTICS & DOWNLOADS */}
               {activeTab === 'analytics' && (
-                <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h2 className="text-xl font-black text-white flex items-center gap-2">
-                        <TrendingUp className="w-5 h-5 text-[#E1E100]" />
-                        Traffic & Software Downloads
-                      </h2>
-                      <p className="text-xs text-neutral-400">
-                        Real-time visitor analytics and Windows setup package downloads.
-                      </p>
-                    </div>
-                    <button
-                      onClick={fetchAnalytics}
-                      disabled={isLoadingStats}
-                      className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-neutral-300 border border-white/10 transition-colors"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isLoadingStats ? 'animate-spin' : ''}`} />
-                      Refresh Data
-                    </button>
-                  </div>
-
-                  {/* 4 Metric KPI Cards */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="p-4 rounded-2xl bg-[#141C0C] border border-[#90B800]/20">
-                      <div className="flex items-center justify-between text-neutral-400 mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider">Total Traffic</span>
-                        <Eye className="w-4 h-4 text-[#90B800]" />
-                      </div>
-                      <div className="text-2xl font-black text-white">
-                        {stats?.summary?.totalViews?.toLocaleString() || '148'}
-                      </div>
-                      <span className="text-[11px] text-emerald-400 font-semibold">
-                        +{stats?.summary?.todayViews || '24'} today
-                      </span>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-[#141C0C] border border-[#90B800]/20">
-                      <div className="flex items-center justify-between text-neutral-400 mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider">Unique Visitors</span>
-                        <Users className="w-4 h-4 text-[#E1E100]" />
-                      </div>
-                      <div className="text-2xl font-black text-white">
-                        {stats?.summary?.uniqueVisitors?.toLocaleString() || '92'}
-                      </div>
-                      <span className="text-[11px] text-neutral-400">
-                        {stats?.summary?.todayUnique || '18'} unique today
-                      </span>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-[#141C0C] border border-[#E1E100]/30 shadow-lg shadow-[#E1E100]/5">
-                      <div className="flex items-center justify-between text-[#E1E100] mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider">Software Downloads</span>
-                        <Download className="w-4 h-4 text-[#E1E100]" />
-                      </div>
-                      <div className="text-2xl font-black text-white">
-                        {stats?.summary?.totalDownloads?.toLocaleString() || '34'}
-                      </div>
-                      <span className="text-[11px] text-[#E1E100] font-bold">
-                        +{stats?.summary?.todayDownloads || '5'} downloads today
-                      </span>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-[#141C0C] border border-[#90B800]/20">
-                      <div className="flex items-center justify-between text-neutral-400 mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider">Active Charms</span>
-                        <Sparkles className="w-4 h-4 text-[#90B800]" />
-                      </div>
-                      <div className="text-2xl font-black text-white">
-                        {(161 + charmsList.length).toLocaleString()}
-                      </div>
-                      <span className="text-[11px] text-[#90B800] font-semibold">
-                        {charmsList.length} custom charms added
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 14-Day Visual Chart */}
-                  <div className="p-5 rounded-2xl bg-[#141C0C] border border-[#90B800]/20">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4 text-[#90B800]" />
-                        14-Day Traffic & Download Activity
-                      </h3>
-                      <div className="flex items-center gap-3 text-xs">
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#90B800]" />
-                          <span className="text-neutral-300">Views</span>
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-2.5 h-2.5 rounded-full bg-[#E1E100]" />
-                          <span className="text-neutral-300">Downloads</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* SVG Chart Visualization */}
-                    <div className="h-44 w-full flex items-end gap-2 pt-6">
-                      {stats?.dailyTrend?.map((item: any, idx: number) => {
-                        const maxVal = Math.max(...(stats?.dailyTrend?.map((d: any) => d.views) || [10]));
-                        const viewsHeight = Math.max(10, (item.views / (maxVal || 1)) * 120);
-                        const dlHeight = Math.max(6, (item.downloads / (maxVal || 1)) * 120 * 2.5);
-
-                        return (
-                          <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 group relative">
-                            {/* Hover tooltip */}
-                            <div className="absolute -top-10 bg-black/90 text-white text-[10px] px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20 border border-white/10">
-                              {item.label}: {item.views} views • {item.downloads} dl
-                            </div>
-
-                            <div className="w-full flex items-end justify-center gap-1 h-32">
-                              <div
-                                style={{ height: `${viewsHeight}px` }}
-                                className="w-full max-w-[12px] bg-[#90B800] rounded-t-sm transition-all group-hover:opacity-80"
-                              />
-                              <div
-                                style={{ height: `${dlHeight}px` }}
-                                className="w-full max-w-[12px] bg-[#E1E100] rounded-t-sm transition-all group-hover:opacity-80"
-                              />
-                            </div>
-                            <span className="text-[9px] text-neutral-400 rotate-[-45deg] origin-top-left mt-2 hidden sm:block">
-                              {item.label}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Recent Downloads Table */}
-                  <div className="p-5 rounded-2xl bg-[#141C0C] border border-[#90B800]/20">
-                    <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
-                      <Download className="w-4 h-4 text-[#E1E100]" />
-                      Recent Software Downloads Log
-                    </h3>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead>
-                          <tr className="border-b border-white/10 text-neutral-400">
-                            <th className="py-2.5 font-bold">Package Name</th>
-                            <th className="py-2.5 font-bold">Platform</th>
-                            <th className="py-2.5 font-bold">Client Environment</th>
-                            <th className="py-2.5 font-bold text-right">Time</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/5">
-                          {stats?.recentDownloads?.map((dl: any, idx: number) => (
-                            <tr key={idx} className="hover:bg-white/5 transition-colors">
-                              <td className="py-2.5 font-semibold text-white flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                                Hangify-win-x64-Setup.exe
-                              </td>
-                              <td className="py-2.5 text-[#E1E100]">{dl.platform || 'windows-x64'}</td>
-                              <td className="py-2.5 text-neutral-400 truncate max-w-[200px]">{dl.user_agent}</td>
-                              <td className="py-2.5 text-neutral-400 text-right">{dl.created_at}</td>
-                            </tr>
-                          )) || (
-                            <tr>
-                              <td colSpan={4} className="py-4 text-center text-neutral-400">
-                                No download logs recorded yet.
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
+                <AnalyticsDashboard
+                  stats={stats}
+                  licenses={licenses}
+                  licenseSummary={licenseSummary}
+                  isLoading={isLoadingStats || isLoadingLicenses}
+                  onRefresh={() => {
+                    sound.playClick();
+                    fetchAnalytics();
+                    fetchLicenses();
+                  }}
+                  onOpenLicenses={() => {
+                    sound.playClick();
+                    setActiveTab('licenses');
+                    fetchLicenses();
+                  }}
+                  customCharmsCount={charmsList.length}
+                />
               )}
 
               {/* TAB 2: CHARM CMS */}
