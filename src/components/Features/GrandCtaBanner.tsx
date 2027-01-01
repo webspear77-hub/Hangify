@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Laptop, Compass, Sparkles, Monitor, Apple } from 'lucide-react';
+import { ArrowUpRight, Monitor, Apple, Smartphone, Tablet } from 'lucide-react';
 import { RealisticHangingCharm } from '../Physics/RealisticHangingCharm';
 import { sound } from '../../utils/sound';
 import { downloadOrbitKeeps } from '../../utils/download';
@@ -50,7 +50,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
           </svg>
 
           {/* Hanging Charm Rig on the Right (Desktop & Tablet: hangs down to the Windows button level) */}
-          <div className="hidden sm:block absolute right-10 md:right-20 lg:right-32 top-0 w-48 sm:w-56 h-full z-20 pointer-events-auto">
+          <div className="hidden sm:block absolute right-10 md:right-20 lg:right-32 top-0 w-48 sm:w-56 h-full z-30 pointer-events-auto" style={{ touchAction: 'none' }}>
             <RealisticHangingCharm
               charmId="evil-eye"
               ropeStyle="thread"
@@ -62,19 +62,19 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
           </div>
 
           {/* Mobile: Hanging Charm on right edge reaching right down to touch the Windows button */}
-          <div className="sm:hidden absolute right-2 top-0 w-28 h-[390px] z-20 pointer-events-auto">
+          <div className="sm:hidden absolute right-1 top-0 w-28 h-[420px] z-30 pointer-events-auto" style={{ touchAction: 'none' }}>
             <RealisticHangingCharm
               charmId="evil-eye"
               ropeStyle="thread"
-              ropeLength={235}
+              ropeLength={275}
               scale={0.95}
-              initialSwing={10}
+              initialSwing={12}
               className="w-full h-full"
             />
           </div>
 
           {/* Left Content Area */}
-          <div className="relative z-20 max-w-2xl space-y-6 sm:space-y-7 pr-16 sm:pr-0">
+          <div className="relative z-20 max-w-2xl space-y-6 sm:space-y-7 pr-16 sm:pr-0 pointer-events-none">
             
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2">
@@ -91,10 +91,10 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
             </h2>
 
             {/* Interactive Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-3">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-3.5 pt-3 pointer-events-auto">
               <button
                 onClick={() => handleDownload('windows')}
-                className="group px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
+                className="group px-5 sm:px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
               >
                 <Monitor size={17} className="text-[#E1E100]" />
                 <span>Windows (x64)</span>
@@ -106,7 +106,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
 
               <button
                 onClick={() => handleDownload('mac')}
-                className="group px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
+                className="group px-5 sm:px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
               >
                 <Apple size={17} className="text-[#E1E100]" />
                 <span>macOS</span>
@@ -115,6 +115,32 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
                   className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                 />
               </button>
+
+              <a
+                href="./?app=true"
+                onClick={() => sound.playClick()}
+                className="group px-5 sm:px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
+              >
+                <Smartphone size={17} className="text-[#E1E100]" />
+                <span>Android</span>
+                <ArrowUpRight
+                  size={15}
+                  className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                />
+              </a>
+
+              <a
+                href="./?app=true"
+                onClick={() => sound.playClick()}
+                className="group px-5 sm:px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
+              >
+                <Tablet size={17} className="text-[#E1E100]" />
+                <span>iPad / iOS</span>
+                <ArrowUpRight
+                  size={15}
+                  className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                />
+              </a>
 
               <button
                 onClick={() => {
@@ -132,7 +158,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
             </div>
 
             {/* Footnote details */}
-            <div className="pt-4 text-xs font-semibold text-[#283C00]/90 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="pt-4 text-xs font-semibold text-[#283C00]/90 flex flex-wrap items-center gap-x-3 gap-y-1 pointer-events-auto">
               <span>Free download</span>
               <span>•</span>
               <span>Windows 10/11, macOS 12+, iPad/iOS &amp; Android</span>

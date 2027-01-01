@@ -2124,6 +2124,13 @@ export const RealisticHangingCharm: React.FC<RealisticHangingCharmProps> = ({
         // ignore
       }
       sound.playClick();
+    } else if (renderedCharms.length > 0 && Math.abs(mx - renderedCharms[0].x) < 60 && my > 0 && my < renderedCharms[0].y + 80) {
+      // Friendly tap-anywhere-on-rope/charm impulse for mobile touch
+      const sim = simRef.current;
+      const dir = mx >= renderedCharms[0].x ? -1 : 1;
+      sim.angularVelocity += dir * 2.4;
+      sim.angularVelocity2 += dir * 1.4;
+      sound.playClick();
     }
   };
 
@@ -2213,7 +2220,7 @@ export const RealisticHangingCharm: React.FC<RealisticHangingCharmProps> = ({
     <div
       ref={containerRef}
       className={`w-full h-full relative select-none ${cursorClass} ${className}`}
-      style={{ overflow: 'visible' }}
+      style={{ overflow: 'visible', touchAction: interactive ? 'none' : 'auto' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
