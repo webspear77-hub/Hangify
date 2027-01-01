@@ -459,12 +459,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
               Hangify will open full-screen like a native app from your home screen. A native floating-overlay Play Store app is coming next after beta testing!
             </p>
 
-            <div className="flex items-center justify-end gap-2 pt-1">
+            <div className="flex items-center gap-2 pt-1">
               <a
-                href="./?standalone=true"
-                className="px-4 py-3 rounded-full bg-[#90B800] hover:bg-[#7A9C00] text-white font-semibold text-sm transition-colors"
+                href="./?app=true"
+                className="flex-1 text-center px-4 py-3 rounded-full bg-[#90B800] hover:bg-[#7A9C00] text-white font-semibold text-sm transition-colors"
               >
-                Open App View
+                Open Hangify App Now
               </a>
               <button
                 type="button"

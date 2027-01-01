@@ -137,6 +137,7 @@ export const App: React.FC = () => {
         setIsOverlayMode(true);
       } else if (
         params.get('app') === 'true' ||
+        params.get('standalone') === 'true' ||
         params.get('view') === 'app' ||
         params.get('software') === 'true' ||
         hash === '#app' ||
