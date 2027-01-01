@@ -3419,13 +3419,26 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                     aria-checked={showCharmOnDesktop}
                     onClick={() => {
                       sound.playClick();
-                      handleToggleShowCharm(!showCharmOnDesktop);
+                      const next = !showCharmOnDesktop;
+                      handleToggleShowCharm(next);
+                      const androidBridge = (window as any).HangifyAndroid;
+                      if (androidBridge) {
+                        if (next && androidBridge.showOverlay) {
+                          const iconPath = activeCharm?.icon || '/charms/evil-eye.png';
+                          const fullUrl = iconPath.startsWith('http')
+                            ? iconPath
+                            : `${window.location.origin}${iconPath.startsWith('/') ? '' : '/'}${iconPath}`;
+                          androidBridge.showOverlay(fullUrl, activeCharm?.name || 'Hangify Charm');
+                        } else if (!next && androidBridge.hideOverlay) {
+                          androidBridge.hideOverlay();
+                        }
+                      }
                     }}
                     className="w-full flex items-center justify-between gap-4 cursor-pointer group py-1.5 select-none text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90B800] focus-visible:ring-offset-2"
                   >
                     <span>
                       <span className="block text-sm text-neutral-800 group-hover:text-black transition-colors font-medium">
-                        Show charm on desktop
+                        Show charm on desktop &amp; mobile
                       </span>
                       <span className="block text-[11px] text-neutral-500 font-normal">
                         Turn off to hide the hanging charm and rope — your setup stays saved
@@ -3442,6 +3455,29 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         }`}
                       />
                     </span>
+                  </button>
+
+                  {/* Explicit Mobile Screen Hang Button (works directly inside Android APK & falls back cleanly on web) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      const androidBridge = (window as any).HangifyAndroid;
+                      const iconPath = activeCharm?.icon || '/charms/evil-eye.png';
+                      const fullUrl = iconPath.startsWith('http')
+                        ? iconPath
+                        : `${window.location.origin}${iconPath.startsWith('/') ? '' : '/'}${iconPath}`;
+                      if (androidBridge?.showOverlay) {
+                        androidBridge.showOverlay(fullUrl, activeCharm?.name || 'Hangify Charm');
+                        setShowCharmOnDesktop(true);
+                      } else {
+                        setShowLivePreview(true);
+                      }
+                    }}
+                    className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[#90B800] hover:bg-[#7D9F00] text-[#0B0D12] font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-sm active:scale-[0.99]"
+                  >
+                    <Smartphone size={14} />
+                    <span>Hang {activeCharm?.name || 'Charm'} on Mobile Screen</span>
                   </button>
                   {!showCharmOnDesktop && (
                     <div className="flex items-start gap-2 rounded-xl bg-neutral-50 border border-neutral-200 px-3 py-2">
