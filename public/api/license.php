@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed.']);
     exit;
@@ -94,8 +94,16 @@ function withStore(string $dataFile, callable $fn): void {
 }
 
 if ($action === 'issue') {
+    $name = trim(strip_tags((string)($body['name'] ?? '')));
+    $name = substr($name, 0, 120);
     $email = strtolower(trim((string)($body['email'] ?? '')));
     $platform = trim((string)($body['platform'] ?? 'windows'));
+
+    if (!$name) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'error' => 'Please enter your name.']);
+        exit;
+    }
 
     if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         http_response_code(400);
@@ -103,13 +111,14 @@ if ($action === 'issue') {
         exit;
     }
 
-    withStore($dataFile, function (array &$store) use ($email, $platform) {
+    withStore($dataFile, function (array &$store) use ($name, $email, $platform) {
         do {
             $key = generateKey();
         } while (isset($store[$key]));
 
         $store[$key] = [
             'key' => $key,
+            'name' => $name,
             'email' => $email,
             'platform' => substr($platform, 0, 32),
             'deviceId' => null,
@@ -123,7 +132,49 @@ if ($action === 'issue') {
             'payload' => [
                 'success' => true,
                 'key' => $key,
+                'name' => $name,
                 'email' => $email,
+            ],
+        ];
+    });
+}
+
+if ($action === 'list') {
+    withStore($dataFile, function (array &$store) {
+        $items = [];
+        $activatedCount = 0;
+
+        foreach ($store as $row) {
+            if (!is_array($row)) continue;
+            $isActivated = !empty($row['deviceId']);
+            if ($isActivated) $activatedCount++;
+            $items[] = [
+                'key' => (string)($row['key'] ?? ''),
+                'name' => (string)($row['name'] ?? ''),
+                'email' => (string)($row['email'] ?? ''),
+                'platform' => (string)($row['platform'] ?? 'windows'),
+                'activated' => $isActivated,
+                'createdAt' => (string)($row['createdAt'] ?? ''),
+                'activatedAt' => $row['activatedAt'] ?? null,
+            ];
+        }
+
+        usort($items, function ($a, $b) {
+            return strcmp($b['createdAt'], $a['createdAt']);
+        });
+
+        $total = count($items);
+        return [
+            'save' => false,
+            'status' => 200,
+            'payload' => [
+                'success' => true,
+                'summary' => [
+                    'total' => $total,
+                    'activated' => $activatedCount,
+                    'pending' => $total - $activatedCount,
+                ],
+                'licenses' => $items,
             ],
         ];
     });

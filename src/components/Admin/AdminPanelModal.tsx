@@ -75,7 +75,23 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Tabs
-  const [activeTab, setActiveTab] = useState<'analytics' | 'charms' | 'categories' | 'creator' | 'settings'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'licenses' | 'charms' | 'categories' | 'creator' | 'settings'>('analytics');
+
+  // Issued download keys / users
+  interface LicenseEntry {
+    key: string;
+    name: string;
+    email: string;
+    platform: string;
+    activated: boolean;
+    createdAt: string;
+    activatedAt: string | null;
+  }
+  const [licenses, setLicenses] = useState<LicenseEntry[]>([]);
+  const [licenseSummary, setLicenseSummary] = useState({ total: 0, activated: 0, pending: 0 });
+  const [isLoadingLicenses, setIsLoadingLicenses] = useState(false);
+  const [licenseSearch, setLicenseSearch] = useState('');
+  const [licenseError, setLicenseError] = useState('');
 
   // Creator & Founder Profile
   const {
@@ -227,9 +243,29 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
     });
   };
 
+  const fetchLicenses = async () => {
+    setIsLoadingLicenses(true);
+    setLicenseError('');
+    try {
+      const res = await fetch('/api/license.php?action=list', { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && data?.success && Array.isArray(data.licenses)) {
+        setLicenses(data.licenses);
+        setLicenseSummary(data.summary || { total: data.licenses.length, activated: 0, pending: 0 });
+      } else {
+        setLicenseError(data?.error || 'Could not load download keys from server.');
+      }
+    } catch {
+      setLicenseError('Could not connect to /api/license.php.');
+    } finally {
+      setIsLoadingLicenses(false);
+    }
+  };
+
   useEffect(() => {
     if (isAuthenticated && isOpen) {
       fetchAnalytics();
+      fetchLicenses();
     }
   }, [isAuthenticated, isOpen]);
 
@@ -825,6 +861,22 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
               >
                 <BarChart3 className="w-4 h-4" />
                 <span>Traffic & Downloads</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  setActiveTab('licenses');
+                  fetchLicenses();
+                }}
+                className={`flex-1 md:flex-none flex items-center gap-2.5 px-4 py-3 rounded-2xl text-xs font-bold transition-all text-left ${
+                  activeTab === 'licenses'
+                    ? 'bg-[#90B800] text-black shadow-lg shadow-[#90B800]/20'
+                    : 'text-neutral-300 hover:bg-white/5'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span>Users &amp; Keys</span>
               </button>
 
               <button
@@ -1800,6 +1852,131 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
                   </div>
                 </div>
               )}
+
+              {/* TAB: USERS & ACTIVATION KEYS */}
+              {activeTab === 'licenses' && (() => {
+                const q = licenseSearch.trim().toLowerCase();
+                const filtered = licenses.filter(
+                  (item) =>
+                    !q ||
+                    item.name.toLowerCase().includes(q) ||
+                    item.email.toLowerCase().includes(q) ||
+                    item.key.toLowerCase().includes(q) ||
+                    item.platform.toLowerCase().includes(q)
+                );
+                const fmtDate = (iso: string | null) => {
+                  if (!iso) return '—';
+                  const d = new Date(iso);
+                  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
+                };
+                return (
+                  <div className="space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h2 className="text-xl font-black text-white flex items-center gap-2">
+                          <Users className="w-5 h-5 text-[#90B800]" />
+                          Downloads &amp; Activation Keys
+                        </h2>
+                        <p className="text-xs text-neutral-400">
+                          Everyone who entered their Name &amp; Email to download Hangify
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          fetchLicenses();
+                        }}
+                        disabled={isLoadingLicenses}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white transition-colors disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isLoadingLicenses ? 'animate-spin' : ''}`} />
+                        <span>Refresh</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                        <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Total Keys Issued</div>
+                        <div className="text-2xl font-black text-white mt-1">{licenseSummary.total}</div>
+                      </div>
+                      <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                        <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Activated PCs</div>
+                        <div className="text-2xl font-black text-[#90B800] mt-1">{licenseSummary.activated}</div>
+                      </div>
+                      <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                        <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Pending Activation</div>
+                        <div className="text-2xl font-black text-amber-300 mt-1">{licenseSummary.pending}</div>
+                      </div>
+                    </div>
+
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={licenseSearch}
+                        onChange={(e) => setLicenseSearch(e.target.value)}
+                        placeholder="Search by name, email, key, or platform..."
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-[#90B800] focus:outline-none text-xs text-white placeholder:text-neutral-500"
+                      />
+                    </div>
+
+                    {licenseError && (
+                      <div className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-xs text-red-200 flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                        <span>{licenseError}</span>
+                      </div>
+                    )}
+
+                    <div className="rounded-2xl bg-white/5 border border-white/10 overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-xs">
+                        <thead>
+                          <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-neutral-400">
+                            <th className="py-3 px-4 font-semibold">Name</th>
+                            <th className="py-3 px-4 font-semibold">Email</th>
+                            <th className="py-3 px-4 font-semibold">Key</th>
+                            <th className="py-3 px-4 font-semibold">Platform</th>
+                            <th className="py-3 px-4 font-semibold">Status</th>
+                            <th className="py-3 px-4 font-semibold">Downloaded</th>
+                            <th className="py-3 px-4 font-semibold">Activated</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/5">
+                          {filtered.length === 0 ? (
+                            <tr>
+                              <td colSpan={7} className="py-8 px-4 text-center text-neutral-400">
+                                {isLoadingLicenses ? 'Loading users...' : 'No download keys yet.'}
+                              </td>
+                            </tr>
+                          ) : (
+                            filtered.map((item) => (
+                              <tr key={item.key} className="hover:bg-white/[0.03]">
+                                <td className="py-3 px-4 font-semibold text-white whitespace-nowrap">{item.name || '—'}</td>
+                                <td className="py-3 px-4 text-neutral-200 whitespace-nowrap">{item.email}</td>
+                                <td className="py-3 px-4 font-mono text-[#b7e21e] whitespace-nowrap">{item.key}</td>
+                                <td className="py-3 px-4 text-neutral-300 whitespace-nowrap capitalize">{item.platform}</td>
+                                <td className="py-3 px-4 whitespace-nowrap">
+                                  <span
+                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                      item.activated
+                                        ? 'bg-[#90B800]/20 text-[#b7e21e] border border-[#90B800]/40'
+                                        : 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
+                                    }`}
+                                  >
+                                    {item.activated ? 'Activated' : 'Pending'}
+                                  </span>
+                                </td>
+                                <td className="py-3 px-4 text-neutral-400 whitespace-nowrap">{fmtDate(item.createdAt)}</td>
+                                <td className="py-3 px-4 text-neutral-400 whitespace-nowrap">{fmtDate(item.activatedAt)}</td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* TAB 4: DATABASE & SETTINGS */}
               {activeTab === 'settings' && (

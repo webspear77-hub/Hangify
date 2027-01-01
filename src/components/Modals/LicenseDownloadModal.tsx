@@ -23,6 +23,7 @@ export const LicenseDownloadModal: React.FC<LicenseDownloadModalProps> = ({
   platform,
   onClose,
 }) => {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [issuedKey, setIssuedKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -41,8 +42,13 @@ export const LicenseDownloadModal: React.FC<LicenseDownloadModalProps> = ({
 
   const handleIssueAndDownload = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed || !trimmed.includes('@')) {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName) {
+      setError('Please enter your name to get your free 1-PC key.');
+      return;
+    }
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
       setError('Please enter a valid email address to get your free 1-PC key.');
       return;
     }
@@ -53,7 +59,7 @@ export const LicenseDownloadModal: React.FC<LicenseDownloadModalProps> = ({
       const res = await fetch('/api/license.php?action=issue', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmed, platform }),
+        body: JSON.stringify({ name: trimmedName, email: trimmedEmail, platform }),
       });
       const data = await res.json();
       if (!res.ok || !data?.success || !data?.key) {
@@ -114,6 +120,22 @@ export const LicenseDownloadModal: React.FC<LicenseDownloadModalProps> = ({
         {!issuedKey ? (
           <form onSubmit={handleIssueAndDownload} className="space-y-4">
             <div className="space-y-1.5">
+              <label htmlFor="hangify-dl-name" className="block text-xs font-semibold text-[#98a0b4] uppercase tracking-wider">
+                Your Name
+              </label>
+              <input
+                id="hangify-dl-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your full name"
+                autoFocus
+                className="w-full rounded-xl bg-[#1b2030] border border-white/15 focus:border-[#90b800] focus:outline-none px-4 py-3 text-sm text-[#edeff5] placeholder:text-[#98a0b4]/60"
+              />
+            </div>
+
+            <div className="space-y-1.5">
               <label htmlFor="hangify-dl-email" className="block text-xs font-semibold text-[#98a0b4] uppercase tracking-wider">
                 Your Email
               </label>
@@ -124,7 +146,6 @@ export const LicenseDownloadModal: React.FC<LicenseDownloadModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                autoFocus
                 className="w-full rounded-xl bg-[#1b2030] border border-white/15 focus:border-[#90b800] focus:outline-none px-4 py-3 text-sm text-[#edeff5] placeholder:text-[#98a0b4]/60"
               />
             </div>
