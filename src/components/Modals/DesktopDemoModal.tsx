@@ -1065,24 +1065,88 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const activeSelectedCharmId = slotCharmIds[activeSlotIndex] || 'spiderManSwinging';
   const activeCharm = findCharm(activeSelectedCharmId);
 
-  // Live-sync selected charm, real rope texture, rope length, and rope thickness to native Android overlay
+  // Live-sync selected charm (rasterized from SVG to crisp 320x320 transparent PNG so Android renders ALL 161+ charms!),
+  // real photographic rope texture, rope length, rope thickness, and charm size to the native Android overlay.
   useEffect(() => {
     const androidBridge = (window as any).HangifyAndroid;
     if (!androidBridge?.updateOverlay) return;
+    let cancelled = false;
+
     const toAbsUrl = (p: string) =>
-      p.startsWith('http') ? p : `${window.location.origin}${p.startsWith('/') ? '' : '/'}${p}`;
-    const charmUrl = toAbsUrl(activeCharm?.icon || '/charms/evil-eye.png');
+      p.startsWith('http') || p.startsWith('data:')
+        ? p
+        : `${window.location.origin}${p.startsWith('/') ? '' : '/'}${p}`;
+
+    const rawCharmUrl = toAbsUrl(activeCharm?.icon || '/charms/Evil-Eye.svg');
     const ropeUrl = toAbsUrl(ROPE_IMAGE_PATHS[selectedRopeStyle] || '/ropes/thread.png');
-    const ropeLenDp = Math.max(55, Math.min(240, Math.round(ropeLengthPx * 0.45 + 60)));
+    const ropeLenDp = Math.max(55, Math.min(260, Math.round(ropeLengthPx * 0.45 + 60)));
     const ropeWidDp = Math.max(3, Math.min(18, ropeWidthPx));
-    androidBridge.updateOverlay(
-      charmUrl,
-      activeCharm?.name || 'Hangify Charm',
-      ropeUrl,
-      ropeLenDp,
-      ropeWidDp
-    );
-  }, [activeCharm?.id, activeCharm?.icon, activeCharm?.name, selectedRopeStyle, ropeLengthPx, ropeWidthPx]);
+    const sizePct = Math.max(50, Math.min(220, Math.round(charmSizePercent)));
+    const charmName = activeCharm?.name || 'Hangify Charm';
+
+    const pushToAndroid = (charmDataOrUrl: string) => {
+      if (cancelled) return;
+      try {
+        androidBridge.updateOverlay(
+          charmDataOrUrl,
+          charmName,
+          ropeUrl,
+          ropeLenDp,
+          ropeWidDp,
+          sizePct
+        );
+      } catch {
+        // Fallback for older APK without 6-arg signature
+        try {
+          androidBridge.updateOverlay(charmDataOrUrl, charmName, ropeUrl, ropeLenDp, ropeWidDp);
+        } catch {}
+      }
+    };
+
+    // Rasterize SVG/image onto offscreen 320x320 transparent PNG canvas for Android BitmapFactory
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const size = 320;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          pushToAndroid(rawCharmUrl);
+          return;
+        }
+        const iw = img.naturalWidth || img.width || size;
+        const ih = img.naturalHeight || img.height || size;
+        const scale = Math.min(size / iw, size / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+        const pngDataUrl = canvas.toDataURL('image/png');
+        pushToAndroid(pngDataUrl);
+      } catch {
+        pushToAndroid(rawCharmUrl);
+      }
+    };
+    img.onerror = () => {
+      if (!cancelled) pushToAndroid(rawCharmUrl);
+    };
+    img.src = rawCharmUrl;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeCharm?.id,
+    activeCharm?.icon,
+    activeCharm?.name,
+    selectedRopeStyle,
+    ropeLengthPx,
+    ropeWidthPx,
+    charmSizePercent,
+  ]);
 
   // Filter charms
   const filteredCharms = charmsCatalog.filter((charm) => {
@@ -1778,7 +1842,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
               </button>
             )}
 
-            {/* Quick Actions / Desktop Mode Toggle */}
+            {/* Quick Actions / Desktop Mode Toggle (hide Get App inside the Android APK) */}
             {isNative ? (
               <button
                 onClick={() => {
@@ -1794,7 +1858,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                 <span className={`w-2 h-2 rounded-full ${showCharmOnDesktop ? 'bg-[#22C55E] shadow-[0_0_8px_#22C55E] animate-pulse' : 'bg-neutral-400'}`} />
                 <span>{showCharmOnDesktop ? '✨ Desktop Charm: Active' : 'Desktop Charm: Hidden'}</span>
               </button>
-            ) : (
+            ) : !isAndroidApp ? (
               <div className="relative flex items-center gap-1.5">
                 <button
                   type="button"
@@ -1878,7 +1942,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                   </div>
                 )}
               </div>
-            )}
+            ) : null}
 
             <button
               onClick={handleNudge}

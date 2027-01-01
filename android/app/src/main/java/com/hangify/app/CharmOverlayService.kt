@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import android.util.Base64
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -39,11 +40,12 @@ class CharmOverlayService : Service() {
     companion object {
         const val ACTION_SHOW = "com.hangify.app.SHOW_OVERLAY"
         const val ACTION_STOP = "com.hangify.app.STOP_OVERLAY"
-        const val EXTRA_CHARM_URL = "charm_url"
         const val EXTRA_CHARM_NAME = "charm_name"
+        const val EXTRA_CHARM_URL = "charm_url"
         const val EXTRA_ROPE_URL = "rope_url"
         const val EXTRA_ROPE_PX = "rope_px"
         const val EXTRA_ROPE_WIDTH = "rope_width"
+        const val EXTRA_CHARM_SIZE = "charm_size"
         const val EXTRA_X_OFFSET = "x_offset"
         private const val CHANNEL_ID = "hangify_overlay_channel"
         private const val NOTIFICATION_ID = 1001
@@ -51,12 +53,14 @@ class CharmOverlayService : Service() {
         @Volatile
         var isRunning: Boolean = false
             private set
+
+        @Volatile
+        var latestCharmBitmap: Bitmap? = null
     }
 
     private var windowManager: WindowManager? = null
     private var overlayView: HangingCharmView? = null
     private var layoutParams: WindowManager.LayoutParams? = null
-    private var currentCharmUrl = ""
     private var currentRopeUrl = ""
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -79,14 +83,14 @@ class CharmOverlayService : Service() {
             return START_NOT_STICKY
         }
 
-        val charmUrl = intent?.getStringExtra(EXTRA_CHARM_URL)
-            ?: "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/evil-eye.png"
-        val charmName = intent?.getStringExtra(EXTRA_CHARM_NAME) ?: "Nazar Evil Eye"
+        val charmUrl = intent?.getStringExtra(EXTRA_CHARM_URL) ?: ""
+        val charmName = intent?.getStringExtra(EXTRA_CHARM_NAME) ?: "Hangify Charm"
         val ropeUrl = intent?.getStringExtra(EXTRA_ROPE_URL)
             ?: "https://dainty-lightskyblue-gull-75.hostingersite.com/ropes/thread.png"
         val ropeDp = intent?.getIntExtra(EXTRA_ROPE_PX, 130) ?: 130
-        val ropeWidthDp = intent?.getFloatExtra(EXTRA_ROPE_WIDTH, 7f) ?: 7f
-        val xOffset = intent?.getIntExtra(EXTRA_X_OFFSET, 95) ?: 95
+        val ropeWidthDp = intent?.getFloatExtra(EXTRA_ROPE_WIDTH, 8.5f) ?: 8.5f
+        val charmSizePercent = intent?.getIntExtra(EXTRA_CHARM_SIZE, 145) ?: 145
+        val xOffset = intent?.getIntExtra(EXTRA_X_OFFSET, 85) ?: 85
 
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(NOTIFICATION_ID, buildNotification("$charmName hanging on screen"))
@@ -94,10 +98,10 @@ class CharmOverlayService : Service() {
         val density = resources.displayMetrics.density
         if (overlayView == null) {
             windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-            val widthPx = (250 * density).toInt()
-            val heightPx = (400 * density).toInt()
+            val widthPx = (340 * density).toInt()
+            val heightPx = (480 * density).toInt()
 
-            val view = HangingCharmView(this, ropeDp * density, ropeWidthDp * density)
+            val view = HangingCharmView(this, ropeDp * density, ropeWidthDp * density, charmSizePercent)
             val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             } else {
@@ -122,16 +126,20 @@ class CharmOverlayService : Service() {
             windowManager?.addView(view, layoutParams)
             overlayView = view
         } else {
-            overlayView?.setRopeConfig(ropeDp * density, ropeWidthDp * density)
+            overlayView?.setConfig(ropeDp * density, ropeWidthDp * density, charmSizePercent)
         }
 
-        if (charmUrl != currentCharmUrl) {
-            currentCharmUrl = charmUrl
-            overlayView?.loadCharmBitmap(charmUrl)
+        // Apply latest rasterized bitmap directly (works for ALL 161+ SVGs & custom uploads!)
+        val cachedBmp = latestCharmBitmap
+        if (cachedBmp != null) {
+            overlayView?.setCharmBitmap(cachedBmp)
+        } else if (charmUrl.isNotBlank()) {
+            overlayView?.loadCharmFromSource(charmUrl)
         }
-        if (ropeUrl != currentRopeUrl) {
+
+        if (ropeUrl != currentRopeUrl && ropeUrl.isNotBlank()) {
             currentRopeUrl = ropeUrl
-            overlayView?.loadRopeBitmap(ropeUrl)
+            overlayView?.loadRopeFromSource(ropeUrl)
         }
         return START_STICKY
     }
@@ -192,31 +200,25 @@ class CharmOverlayService : Service() {
     private inner class HangingCharmView(
         context: Context,
         initialRopePx: Float,
-        initialRopeWidthPx: Float
+        initialRopeWidthPx: Float,
+        initialCharmSizePercent: Int
     ) : View(context) {
         private val handler = Handler(Looper.getMainLooper())
+        private val density = resources.displayMetrics.density
         private val ropePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#C7922E")
             strokeWidth = initialRopeWidthPx.coerceAtLeast(3f)
             strokeCap = Paint.Cap.ROUND
         }
-        private val ropeHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#F3D27A")
-            strokeWidth = (initialRopeWidthPx * 0.35f).coerceAtLeast(1.5f)
-            strokeCap = Paint.Cap.ROUND
-        }
-        private val fallbackOuter = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0B3FBF") }
-        private val fallbackWhite = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        private val fallbackCyan = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#55C8F5") }
-        private val fallbackPupil = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#111714") }
         private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(60, 0, 0, 0)
+            color = Color.argb(55, 0, 0, 0)
         }
         private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
         private var ropeLength = initialRopePx
         private var ropeWidthPx = initialRopeWidthPx
-        private var angle = 0.18f
+        private var charmSizePercent = initialCharmSizePercent.coerceIn(50, 220)
+        private var angle = 0.14f
         private var angularVel = 0f
         private var isDragging = false
         private var lastTouchX = 0f
@@ -225,8 +227,6 @@ class CharmOverlayService : Service() {
         private var dragStartY = 0f
         private var charmBitmap: Bitmap? = null
         private var ropeBitmap: Bitmap? = null
-        private val density = resources.displayMetrics.density
-        private val charmMaxSize = 96f * density
 
         private val ticker = object : Runnable {
             override fun run() {
@@ -237,7 +237,7 @@ class CharmOverlayService : Service() {
                     val angularAcc = -(gravity / normL) * sin(angle.toDouble()).toFloat()
                     angularVel += angularAcc * dt
                     angularVel *= 0.985f
-                    angle += angularVel * dt
+                    angle = (angle + angularVel * dt).coerceIn(-0.68f, 0.68f)
                 }
                 invalidate()
                 handler.postDelayed(this, 16L)
@@ -248,11 +248,16 @@ class CharmOverlayService : Service() {
             handler.post(ticker)
         }
 
-        fun setRopeConfig(lengthPx: Float, widthPx: Float) {
-            ropeLength = lengthPx.coerceIn(55f * density, 240f * density)
+        fun setConfig(lengthPx: Float, widthPx: Float, sizePercent: Int) {
+            ropeLength = lengthPx.coerceIn(55f * density, 260f * density)
             ropeWidthPx = widthPx.coerceIn(3f * density, 18f * density)
+            charmSizePercent = sizePercent.coerceIn(50, 220)
             ropePaint.strokeWidth = ropeWidthPx
-            ropeHighlightPaint.strokeWidth = (ropeWidthPx * 0.35f).coerceAtLeast(1.5f)
+            invalidate()
+        }
+
+        fun setCharmBitmap(bmp: Bitmap) {
+            charmBitmap = bmp
             invalidate()
         }
 
@@ -260,16 +265,24 @@ class CharmOverlayService : Service() {
             handler.removeCallbacks(ticker)
         }
 
-        private fun fetchBitmap(urlString: String, onDone: (Bitmap?) -> Unit) {
+        private fun fetchBitmap(src: String, onDone: (Bitmap?) -> Unit) {
             thread {
                 try {
-                    val conn = URL(urlString).openConnection() as HttpURLConnection
-                    conn.connectTimeout = 6000
-                    conn.readTimeout = 6000
-                    conn.instanceFollowRedirects = true
-                    conn.connect()
-                    val bmp = BitmapFactory.decodeStream(conn.inputStream)
-                    conn.disconnect()
+                    val bmp = if (src.startsWith("data:image/")) {
+                        val comma = src.indexOf(',')
+                        val b64 = if (comma >= 0) src.substring(comma + 1) else src
+                        val bytes = Base64.decode(b64, Base64.DEFAULT)
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    } else {
+                        val conn = URL(src).openConnection() as HttpURLConnection
+                        conn.connectTimeout = 6000
+                        conn.readTimeout = 6000
+                        conn.instanceFollowRedirects = true
+                        conn.connect()
+                        val decoded = BitmapFactory.decodeStream(conn.inputStream)
+                        conn.disconnect()
+                        decoded
+                    }
                     handler.post { onDone(bmp) }
                 } catch (_: Exception) {
                     handler.post { onDone(null) }
@@ -277,8 +290,8 @@ class CharmOverlayService : Service() {
             }
         }
 
-        fun loadCharmBitmap(urlString: String) {
-            fetchBitmap(urlString) { bmp ->
+        fun loadCharmFromSource(src: String) {
+            fetchBitmap(src) { bmp ->
                 if (bmp != null) {
                     charmBitmap = bmp
                     invalidate()
@@ -286,8 +299,8 @@ class CharmOverlayService : Service() {
             }
         }
 
-        fun loadRopeBitmap(urlString: String) {
-            fetchBitmap(urlString) { bmp ->
+        fun loadRopeFromSource(src: String) {
+            fetchBitmap(src) { bmp ->
                 if (bmp != null) {
                     ropeBitmap = bmp
                     invalidate()
@@ -303,7 +316,7 @@ class CharmOverlayService : Service() {
             val cy = anchorY + ropeLength * cos(angle.toDouble()).toFloat()
             val angleDeg = -Math.toDegrees(angle.toDouble()).toFloat()
 
-            // 1. Draw real photographic rope texture along the swinging cord (with gold fallback)
+            // 1. Draw real photographic rope texture
             val rBmp = ropeBitmap
             if (rBmp != null && rBmp.width > 0 && rBmp.height > 0) {
                 canvas.save()
@@ -322,37 +335,28 @@ class CharmOverlayService : Service() {
                 canvas.restore()
             } else {
                 canvas.drawLine(anchorX, anchorY, cx, cy, ropePaint)
-                canvas.drawLine(anchorX - 1f, anchorY, cx - 1f, cy, ropeHighlightPaint)
             }
 
-            // 2. Draw charm with exact aspect ratio & ZERO side cropping
-            val bmp = charmBitmap
+            // 2. Draw crisp actual charm bitmap scaled by charmSizePercent (zero cropping!)
+            val bmp = charmBitmap ?: return
+            if (bmp.width <= 0 || bmp.height <= 0) return
+
+            val maxBox = (68f * density) * (charmSizePercent / 100f)
+            val scale = min(maxBox / bmp.width.toFloat(), maxBox / bmp.height.toFloat())
+            val drawW = bmp.width * scale
+            val drawH = bmp.height * scale
+            val topOffset = -drawH * 0.12f
+
             canvas.save()
             canvas.translate(cx, cy)
             canvas.rotate(angleDeg)
 
-            if (bmp != null && bmp.width > 0 && bmp.height > 0) {
-                val scale = min(charmMaxSize / bmp.width.toFloat(), charmMaxSize / bmp.height.toFloat())
-                val drawW = bmp.width * scale
-                val drawH = bmp.height * scale
-                val topOffset = -drawH * 0.14f
-
-                // Soft shadow under charm
-                canvas.drawOval(
-                    RectF(-drawW * 0.36f, topOffset + drawH * 0.88f, drawW * 0.36f, topOffset + drawH * 1.04f),
-                    shadowPaint
-                )
-
-                val dst = RectF(-drawW / 2f, topOffset, drawW / 2f, topOffset + drawH)
-                canvas.drawBitmap(bmp, null, dst, bitmapPaint)
-            } else {
-                val r = 34f * density
-                canvas.drawOval(RectF(-r * 0.7f, r * 1.3f, r * 0.7f, r * 1.65f), shadowPaint)
-                canvas.drawCircle(0f, r * 0.85f, r * 0.82f, fallbackOuter)
-                canvas.drawCircle(0f, r * 0.85f, r * 0.50f, fallbackWhite)
-                canvas.drawCircle(0f, r * 0.85f, r * 0.32f, fallbackCyan)
-                canvas.drawCircle(0f, r * 0.85f, r * 0.16f, fallbackPupil)
-            }
+            canvas.drawOval(
+                RectF(-drawW * 0.34f, topOffset + drawH * 0.88f, drawW * 0.34f, topOffset + drawH * 1.03f),
+                shadowPaint
+            )
+            val dst = RectF(-drawW / 2f, topOffset, drawW / 2f, topOffset + drawH)
+            canvas.drawBitmap(bmp, null, dst, bitmapPaint)
             canvas.restore()
         }
 
@@ -360,12 +364,12 @@ class CharmOverlayService : Service() {
             val anchorX = width / 2f
             val now = System.currentTimeMillis()
             val cx = anchorX + ropeLength * sin(angle.toDouble()).toFloat()
-            val cy = ropeLength * cos(angle.toDouble()).toFloat() + (32f * density)
+            val cy = ropeLength * cos(angle.toDouble()).toFloat() + (34f * density)
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     val dist = hypot((event.x - cx).toDouble(), (event.y - cy).toDouble())
-                    if (dist <= 72f * density) {
+                    if (dist <= 82f * density) {
                         isDragging = true
                         dragStartX = event.x
                         dragStartY = event.y
@@ -380,9 +384,9 @@ class CharmOverlayService : Service() {
                     if (!isDragging) return false
                     val dx = event.x - anchorX
                     val dy = event.y.coerceAtLeast(30f)
-                    val newAngle = Math.atan2(dx.toDouble(), dy.toDouble()).toFloat().coerceIn(-1.15f, 1.15f)
+                    val newAngle = Math.atan2(dx.toDouble(), dy.toDouble()).toFloat().coerceIn(-0.68f, 0.68f)
                     val dt = ((now - lastTouchTime).coerceAtLeast(8L)) / 1000f
-                    angularVel = ((event.x - lastTouchX) / (ropeLength * dt)).coerceIn(-6f, 6f)
+                    angularVel = ((event.x - lastTouchX) / (ropeLength * dt)).coerceIn(-5f, 5f)
                     angle = newAngle
                     lastTouchX = event.x
                     lastTouchTime = now
@@ -395,7 +399,7 @@ class CharmOverlayService : Service() {
                     val moved = hypot((event.x - dragStartX).toDouble(), (event.y - dragStartY).toDouble())
                     if (moved < 18f && abs(angularVel) < 0.8f) {
                         val dir = if (event.x >= cx) -1f else 1f
-                        angularVel = dir * 3.8f
+                        angularVel = dir * 3.4f
                     }
                     return true
                 }

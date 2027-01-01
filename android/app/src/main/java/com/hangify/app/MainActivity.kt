@@ -3,12 +3,14 @@ package com.hangify.app
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Base64
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -29,20 +31,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var toggleBtn: Button
-    private var selectedCharmName = "Nazar Evil Eye"
-    private var selectedCharmUrl = "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/evil-eye.png"
+    private var selectedCharmName = "Hangify Charm"
+    private var selectedCharmUrl = ""
     private var selectedRopeUrl = "https://dainty-lightskyblue-gull-75.hostingersite.com/ropes/thread.png"
-    private var selectedRopeLengthDp = 130
-    private var selectedRopeWidthDp = 7f
-
-    private val builtInCharms = listOf(
-        "Nazar Evil Eye" to "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/evil-eye.png",
-        "Hamsa Hand" to "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/hamsa.png",
-        "Spider-Man" to "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/spider-man.png",
-        "Hulk Fist" to "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/hulk-fist.png",
-        "Nimbu-Mirchi" to "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/nimbu-mirchi.png",
-        "Ghanta Bell" to "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/ghanta.png"
-    )
+    private var selectedRopeLengthDp = 125
+    private var selectedRopeWidthDp = 8.5f
+    private var selectedCharmSizePercent = 145
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,19 +79,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val pickBtn = Button(this).apply {
-            text = "Charm"
-            isAllCaps = false
-            textSize = 12f
-            setTextColor(Color.parseColor("#EDEFF5"))
-            background = GradientDrawable().apply {
-                setColor(Color.parseColor("#232A3B"))
-                cornerRadius = 999f
-            }
-            setPadding((14 * density).toInt(), (6 * density).toInt(), (14 * density).toInt(), (6 * density).toInt())
-            setOnClickListener { showCharmPicker() }
-        }
-
         toggleBtn = Button(this).apply {
             text = "Hang on Screen"
             isAllCaps = false
@@ -107,7 +88,7 @@ class MainActivity : AppCompatActivity() {
                 setColor(Color.parseColor("#90B800"))
                 cornerRadius = 999f
             }
-            setPadding((16 * density).toInt(), (6 * density).toInt(), (16 * density).toInt(), (6 * density).toInt())
+            setPadding((20 * density).toInt(), (6 * density).toInt(), (20 * density).toInt(), (6 * density).toInt())
             setOnClickListener {
                 if (CharmOverlayService.isRunning) {
                     stopCharmOverlay()
@@ -117,11 +98,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val spacer = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            (38 * density).toInt()
-        ).apply { marginEnd = (6 * density).toInt() }
-        bar.addView(pickBtn, spacer)
         bar.addView(
             toggleBtn,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (38 * density).toInt())
@@ -155,22 +131,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showCharmPicker() {
-        val names = builtInCharms.map { it.first }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("Choose Floating Charm")
-            .setItems(names) { _, which ->
-                val (name, url) = builtInCharms[which]
-                selectedCharmName = name
-                selectedCharmUrl = url
-                Toast.makeText(this, "Selected: $name", Toast.LENGTH_SHORT).show()
-                if (CharmOverlayService.isRunning) {
-                    startCharmOverlay()
-                } else {
-                    ensurePermissionAndStartOverlay()
-                }
+    private fun decodeAndCacheBitmap(dataUrl: String) {
+        if (!dataUrl.startsWith("data:image/")) return
+        try {
+            val comma = dataUrl.indexOf(',')
+            val b64 = if (comma >= 0) dataUrl.substring(comma + 1) else dataUrl
+            val bytes = Base64.decode(b64, Base64.DEFAULT)
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            if (bmp != null) {
+                CharmOverlayService.latestCharmBitmap = bmp
             }
-            .show()
+        } catch (_: Exception) {
+        }
     }
 
     private fun ensurePermissionAndStartOverlay() {
@@ -195,12 +167,15 @@ class MainActivity : AppCompatActivity() {
     private fun startCharmOverlay() {
         val intent = Intent(this, CharmOverlayService::class.java).apply {
             action = CharmOverlayService.ACTION_SHOW
-            putExtra(CharmOverlayService.EXTRA_CHARM_URL, selectedCharmUrl)
             putExtra(CharmOverlayService.EXTRA_CHARM_NAME, selectedCharmName)
+            if (!selectedCharmUrl.startsWith("data:")) {
+                putExtra(CharmOverlayService.EXTRA_CHARM_URL, selectedCharmUrl)
+            }
             putExtra(CharmOverlayService.EXTRA_ROPE_URL, selectedRopeUrl)
             putExtra(CharmOverlayService.EXTRA_ROPE_PX, selectedRopeLengthDp)
             putExtra(CharmOverlayService.EXTRA_ROPE_WIDTH, selectedRopeWidthDp)
-            putExtra(CharmOverlayService.EXTRA_X_OFFSET, 95)
+            putExtra(CharmOverlayService.EXTRA_CHARM_SIZE, selectedCharmSizePercent)
+            putExtra(CharmOverlayService.EXTRA_X_OFFSET, 85)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent)
@@ -237,9 +212,10 @@ class MainActivity : AppCompatActivity() {
 
     inner class HangifyBridge {
         @JavascriptInterface
-        fun showOverlay(charmUrl: String, charmName: String) {
+        fun showOverlay(charmDataOrUrl: String, charmName: String) {
+            decodeAndCacheBitmap(charmDataOrUrl)
             runOnUiThread {
-                selectedCharmUrl = charmUrl
+                selectedCharmUrl = charmDataOrUrl
                 selectedCharmName = charmName
                 ensurePermissionAndStartOverlay()
             }
@@ -247,18 +223,21 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun updateOverlay(
-            charmUrl: String,
+            charmDataOrUrl: String,
             charmName: String,
             ropeUrl: String,
             ropeLengthDp: Int,
-            ropeWidthDp: Float
+            ropeWidthDp: Float,
+            charmSizePercent: Int
         ) {
+            decodeAndCacheBitmap(charmDataOrUrl)
             runOnUiThread {
-                if (charmUrl.isNotBlank()) selectedCharmUrl = charmUrl
+                if (charmDataOrUrl.isNotBlank()) selectedCharmUrl = charmDataOrUrl
                 if (charmName.isNotBlank()) selectedCharmName = charmName
                 if (ropeUrl.isNotBlank()) selectedRopeUrl = ropeUrl
-                selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 240)
+                selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 260)
                 selectedRopeWidthDp = ropeWidthDp.coerceIn(3f, 18f)
+                selectedCharmSizePercent = charmSizePercent.coerceIn(50, 220)
                 if (CharmOverlayService.isRunning) {
                     startCharmOverlay()
                 }
