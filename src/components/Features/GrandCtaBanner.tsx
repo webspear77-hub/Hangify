@@ -49,8 +49,8 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
             <circle cx="75%" cy="50%" r="620" fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeOpacity="0.05" />
           </svg>
 
-          {/* Hanging Charm Rig on the Right (Nazar Evil Eye with Authentic Physics) */}
-          <div className="absolute right-6 sm:right-16 md:right-24 lg:right-32 top-0 w-44 sm:w-56 h-full z-20 pointer-events-auto">
+          {/* Hanging Charm Rig on the Right (Desktop & Tablet: zero text overlap) */}
+          <div className="hidden sm:block absolute right-10 md:right-20 lg:right-32 top-0 w-48 sm:w-56 h-full z-20 pointer-events-auto">
             <RealisticHangingCharm
               charmId="evil-eye"
               ropeStyle="thread"
@@ -61,8 +61,22 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
             />
           </div>
 
+          {/* Mobile: Compact Hanging Charm tucked cleanly at top-right ABOVE text */}
+          <div className="sm:hidden relative w-full h-36 -mt-8 mb-2 flex justify-center pointer-events-auto">
+            <div className="w-36 h-36">
+              <RealisticHangingCharm
+                charmId="evil-eye"
+                ropeStyle="thread"
+                ropeLength={48}
+                scale={0.95}
+                initialSwing={12}
+                className="w-full h-full"
+              />
+            </div>
+          </div>
+
           {/* Left Content Area */}
-          <div className="relative z-20 max-w-2xl space-y-7">
+          <div className="relative z-20 max-w-2xl space-y-6 sm:space-y-7">
             
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2">
@@ -123,9 +137,9 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
             <div className="pt-4 text-xs font-semibold text-[#283C00]/90 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>Free download</span>
               <span>•</span>
-              <span>Windows 10/11 & macOS 12+</span>
+              <span>Windows 10/11, macOS 12+, iPad/iOS &amp; Android</span>
               <span>•</span>
-              <span>Apple Silicon, Intel & ARM64</span>
+              <span>Apple Silicon, Intel, ARM64 &amp; PWA</span>
               <span>•</span>
               <a
                 href="#help"

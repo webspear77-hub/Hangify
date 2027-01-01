@@ -158,7 +158,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="sm:hidden bg-white/98 border-b border-neutral-200 px-6 py-6 space-y-4 shadow-lg">
+        <div
+          className="sm:hidden border-b px-6 py-6 space-y-4 shadow-2xl"
+          style={{
+            backgroundColor: '#0F131C',
+            borderColor: 'rgba(255, 255, 255, 0.12)',
+          }}
+        >
           {navLinks.map((link) => (
             <a
               key={link.label}
@@ -167,18 +173,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
                 sound.playClick();
                 setMobileMenuOpen(false);
               }}
-              className="block text-base py-2 text-neutral-700 hover:text-[#90B800]"
+              className="block text-base font-medium py-2 transition-colors hover:text-[#B7E21E]"
+              style={{ color: link.highlight ? '#B7E21E' : '#EDEFF5' }}
             >
               {link.label}
             </a>
           ))}
-          <div className="pt-4 border-t border-neutral-200 flex flex-col gap-2.5">
+          <div
+            className="pt-4 border-t flex flex-col gap-2.5"
+            style={{ borderColor: 'rgba(255, 255, 255, 0.12)' }}
+          >
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 downloadOrbitKeeps({ platform: 'windows' });
               }}
-              className="w-full py-3 rounded-full bg-[#90B800] hover:bg-[#7D9F00] text-white font-semibold text-center flex items-center justify-center gap-2 shadow-md transition-colors"
+              className="w-full py-3 rounded-full bg-[#90B800] hover:bg-[#7D9F00] font-semibold text-center flex items-center justify-center gap-2 shadow-md transition-colors"
+              style={{ color: '#0B0D12' }}
             >
               <span>Download for Windows</span>
               <ArrowUpRight size={16} />
@@ -188,7 +199,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
                 setMobileMenuOpen(false);
                 downloadOrbitKeeps({ platform: 'mac' });
               }}
-              className="w-full py-3 rounded-full bg-neutral-900 hover:bg-black text-white font-semibold text-center flex items-center justify-center gap-2 shadow-md transition-colors"
+              className="w-full py-3 rounded-full font-semibold text-center flex items-center justify-center gap-2 shadow-md transition-colors border"
+              style={{ backgroundColor: '#1B2030', color: '#EDEFF5', borderColor: 'rgba(255,255,255,0.12)' }}
             >
               <Apple size={16} />
               <span>Download for macOS</span>
@@ -197,9 +209,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
+                if (onOpenDemo) onOpenDemo();
+              }}
+              className="w-full py-2.5 rounded-full text-sm font-medium transition-colors border"
+              style={{ backgroundColor: '#141822', color: '#EDEFF5', borderColor: 'rgba(144,184,0,0.45)' }}
+            >
+              Try iOS / Android &amp; Demo
+            </button>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
                 if (onOpenCustomModal) onOpenCustomModal();
               }}
-              className="w-full py-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200/80 border border-neutral-200 text-neutral-800 text-sm font-medium transition-colors"
+              className="w-full py-2.5 rounded-full text-sm font-medium transition-colors border"
+              style={{ backgroundColor: '#141822', color: '#C5CBE0', borderColor: 'rgba(255,255,255,0.1)' }}
             >
               Create a Charm
             </button>

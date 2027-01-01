@@ -1731,9 +1731,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
             {isStandalone && !isNative && (
               <button
                 onClick={onClose}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-200 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-200 transition-colors whitespace-nowrap"
               >
-                <span>Back to Website</span>
+                <span className="hidden sm:inline">Back to Website</span>
+                <span className="sm:hidden">Back</span>
               </button>
             )}
 
@@ -1757,10 +1758,11 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
               <>
                 <button
                   onClick={() => handleDownload('windows')}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#90B800] hover:bg-[#7D9E00] text-white font-bold text-xs transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg bg-[#90B800] hover:bg-[#7D9E00] text-white font-bold text-xs transition-colors shadow-sm whitespace-nowrap"
                 >
                   <Monitor size={12} strokeWidth={2.5} />
-                  <span>Download for Windows</span>
+                  <span className="hidden sm:inline">Download for Windows</span>
+                  <span className="sm:hidden">Get App</span>
                 </button>
 
                 <button
@@ -1836,9 +1838,9 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         </div>
 
         {/* ================= MAIN APP BODY (SIDEBAR + CONTENT + PREVIEW) ================= */}
-        <div className="flex-1 flex overflow-hidden relative">
+        <div className="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden relative">
           {/* ================= LEFT SIDEBAR (Matching CustomizeWindow OpenPaneLength 300) ================= */}
-          <div className="w-72 lg:w-[300px] bg-[#F9FAF6] border-r border-neutral-200 flex flex-col justify-between shrink-0 select-none overflow-y-auto">
+          <div className="w-full md:w-72 lg:w-[300px] max-h-[42vh] md:max-h-none bg-[#F9FAF6] border-b md:border-b-0 md:border-r border-neutral-200 flex flex-col justify-between shrink-0 select-none overflow-y-auto">
             {/* Top Navigation Items */}
             <div className="p-3.5 space-y-1">
               <div className="px-3 py-2 mb-2 flex items-center gap-2 text-neutral-900 font-bold text-sm">
@@ -2041,7 +2043,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           </div>
 
           {/* ================= CENTER CONTENT PANE (TAB VIEWS) ================= */}
-          <div className={`flex-1 bg-white flex flex-col overflow-y-auto transition-all ${(!showLivePreview || activeTab === 'create') ? 'w-full border-r-0' : 'border-r border-neutral-200'}`}>
+          <div className={`flex-1 bg-white flex flex-col overflow-y-auto min-h-[420px] md:min-h-0 transition-all ${(!showLivePreview || activeTab === 'create') ? 'w-full border-r-0' : 'md:border-r border-neutral-200'}`}>
             {/* ================= TAB 1: LIBRARY VIEW ================= */}
             {activeTab === 'library' && (
               <div className="p-4 sm:p-6 space-y-5 bg-white">
@@ -4146,7 +4148,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
           {/* ================= RIGHT LIVE PREVIEW STAGE (TOGGLEABLE VIA BUTTON; HIDDEN BY DEFAULT FOR FULL BIG SCREEN) ================= */}
           {activeTab !== 'create' && showLivePreview && (
-            <div className="flex flex-col w-72 sm:w-80 md:w-96 lg:flex-1 relative bg-gradient-to-br from-[#FAFAF7] via-[#F4F6EE] to-[#EBF0DC] overflow-hidden border-l border-neutral-200 shrink-0 animate-fadeIn">
+            <div className="flex flex-col w-full md:w-80 lg:flex-1 min-h-[260px] md:min-h-0 relative bg-gradient-to-br from-[#FAFAF7] via-[#F4F6EE] to-[#EBF0DC] overflow-hidden border-t md:border-t-0 md:border-l border-neutral-200 shrink-0 animate-fadeIn">
               {/* Concentric Wallpaper Rings */}
               <svg
                 className="absolute inset-0 w-full h-full pointer-events-none"

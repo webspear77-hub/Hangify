@@ -121,16 +121,43 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
               {/* Outer Radiant Glow Rings */}
               <div className="absolute -inset-2 rounded-[36px] bg-gradient-to-tr from-cyan-500/20 via-[#90B800]/25 to-amber-500/25 blur-xl opacity-75 group-hover:opacity-100 transition-all duration-700 pointer-events-none" />
 
+              {/* Subtle mobile/idle floating tilt animation keyframes */}
+              <style>{`
+                @keyframes hangifyCreatorFloat {
+                  0%, 100% { transform: perspective(1200px) rotateX(1.2deg) rotateY(-1.8deg) translateY(0px); }
+                  50% { transform: perspective(1200px) rotateX(-1.2deg) rotateY(1.8deg) translateY(-6px); }
+                }
+              `}</style>
+
               {/* 3D Tilted Card Container */}
               <div
                 ref={cardRef}
                 style={{
-                  transform: `perspective(1200px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg) scale3d(${isHovered ? 1.02 : 1}, ${isHovered ? 1.02 : 1}, 1)`,
+                  transform: isHovered
+                    ? `perspective(1200px) rotateX(${rotate.x}deg) rotateY(${rotate.y}deg) scale3d(1.02, 1.02, 1)`
+                    : undefined,
                   transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+                  animation: isHovered ? 'none' : 'hangifyCreatorFloat 6.5s ease-in-out infinite',
                   transformStyle: 'preserve-3d',
                 }}
                 className="relative rounded-[32px] overflow-hidden border border-white/15 bg-gradient-to-b from-neutral-900/90 to-black/90 shadow-[0_30px_90px_rgba(0,0,0,0.8)] backdrop-blur-2xl"
               >
+                {/* Mobile Top Badges Row — cleanly ABOVE the portrait, zero head overlap */}
+                <div className="sm:hidden flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0e131e] border-b border-white/10">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 border border-white/15">
+                    <Award size={12} className="text-[#E1E100]" />
+                    <span className="text-[11px] font-semibold text-white whitespace-nowrap">
+                      Creator &amp; Founder
+                    </span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                    <span className="text-[10px] font-medium text-cyan-200 whitespace-nowrap">
+                      {profile.badge}
+                    </span>
+                  </div>
+                </div>
+
                 {/* Portrait Image */}
                 <div className="relative aspect-[4/5] sm:aspect-[16/14] lg:aspect-[4/5] w-full overflow-hidden bg-neutral-950">
                   <img
@@ -147,7 +174,7 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                   />
 
                   {/* Cinematic Edge Gradients & Vignette */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17] via-transparent to-black/30 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F17]/70 via-transparent to-black/20 pointer-events-none" />
                   <div className="absolute inset-0 bg-gradient-to-r from-cyan-950/20 via-transparent to-amber-950/20 pointer-events-none" />
 
                   {/* Interactive Glare / Specular Reflection */}
@@ -158,22 +185,22 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                     }}
                   />
 
-                  {/* Top-Left Floating Badge: Creator Status */}
+                  {/* Desktop Top-Left Floating Badge */}
                   <div
                     style={{ transform: 'translateZ(45px)' }}
-                    className="absolute top-5 left-5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-white/20 backdrop-blur-md shadow-lg"
+                    className="hidden sm:inline-flex absolute top-5 left-5 items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-white/20 backdrop-blur-md shadow-lg"
                   >
                     <Award size={14} className="text-[#E1E100]" />
                     <span className="text-xs font-semibold text-white tracking-wide">
-                      Creator & Founder
+                      Creator &amp; Founder
                     </span>
                     <span className="w-1.5 h-1.5 rounded-full bg-[#90B800]" />
                   </div>
 
-                  {/* Top-Right Floating Badge: Physics Simulation Engine */}
+                  {/* Desktop Top-Right Floating Badge */}
                   <div
                     style={{ transform: 'translateZ(40px)' }}
-                    className="absolute top-5 right-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md shadow-lg"
+                    className="hidden sm:inline-flex absolute top-5 right-5 items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md shadow-lg"
                   >
                     <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
                     <span className="text-[11px] font-medium text-cyan-200">
@@ -181,10 +208,10 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                     </span>
                   </div>
 
-                  {/* Bottom Cinematic Identity Bar */}
+                  {/* Desktop Bottom Cinematic Identity Bar */}
                   <div
                     style={{ transform: 'translateZ(55px)' }}
-                    className="absolute bottom-6 left-6 right-6 p-5 rounded-2xl bg-black/75 border border-white/15 backdrop-blur-xl shadow-2xl"
+                    className="hidden sm:block absolute bottom-6 left-6 right-6 p-5 rounded-2xl bg-black/75 border border-white/15 backdrop-blur-xl shadow-2xl"
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div>
@@ -199,7 +226,7 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                         </p>
                       </div>
 
-                      <div className="hidden sm:flex flex-col items-end text-right">
+                      <div className="flex flex-col items-end text-right">
                         <span className="text-[11px] uppercase tracking-wider text-neutral-400 font-mono">
                           Native Precision
                         </span>
@@ -209,6 +236,19 @@ export const CreatorShowcaseSection: React.FC<CreatorShowcaseSectionProps> = ({ 
                       </div>
                     </div>
                   </div>
+                </div>
+
+                {/* Mobile Bottom Identity Bar — sits cleanly BELOW the photo, zero body overlap */}
+                <div className="sm:hidden p-4 bg-[#0e131e] border-t border-white/10">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-black text-white tracking-tight">
+                      {profile.name}
+                    </h3>
+                    <CheckCircle2 size={16} className="text-[#90B800] fill-[#90B800]/20 flex-shrink-0" />
+                  </div>
+                  <p className="text-xs text-[#B2DC10] font-semibold mt-0.5">
+                    {profile.title}
+                  </p>
                 </div>
 
                 {/* 3D Border Trim */}
