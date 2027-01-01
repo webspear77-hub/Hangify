@@ -286,6 +286,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
     try {
       const res = await fetch('/api/auth.php?action=login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
@@ -296,17 +297,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
         setIsAuthenticated(true);
         localStorage.setItem('hangify_admin_token', data.token);
       } else {
-        // Local fallback check
-        if ((username === 'admin' && password === 'HangifyAdmin@2026') || password === 'admin') {
-          sound.playChime();
-          const mockToken = 'mock_' + Date.now();
-          setAuthToken(mockToken);
-          setIsAuthenticated(true);
-          localStorage.setItem('hangify_admin_token', mockToken);
-        } else {
-          setAuthError(data.message || 'Invalid username or password.');
-          sound.playClick();
-        }
+        setAuthError(data.message || 'Invalid username or password.');
+        sound.playClick();
       }
     } catch {
       // Offline fallback
@@ -466,6 +458,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
     try {
       const res = await fetch('/api/auth.php?action=change_password', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
           ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
@@ -475,6 +468,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({ isOpen, onClos
       const data = await res.json();
       if (data.success) {
         sound.playChime();
+        if (data.token) {
+          setAuthToken(data.token);
+          localStorage.setItem('hangify_admin_token', data.token);
+        }
         setPassMessage({ type: 'success', text: 'Password successfully updated!' });
         setCurrentPass('');
         setNewPass('');

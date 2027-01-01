@@ -12,6 +12,79 @@ $defaultAdmin = [
     'password_hash' => password_hash('HangifyAdmin@2026', PASSWORD_DEFAULT),
 ];
 
+function getBearerToken(): string {
+    $authHeader = '';
+    if (!empty($_SERVER['HTTP_AUTHORIZATION'])) {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'];
+    } elseif (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        $authHeader = $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    } elseif (function_exists('getallheaders')) {
+        $headers = getallheaders();
+        foreach ($headers as $k => $v) {
+            if (strtolower($k) === 'authorization') {
+                $authHeader = $v;
+                break;
+            }
+        }
+    }
+    if (stripos($authHeader, 'Bearer ') === 0) {
+        return trim(substr($authHeader, 7));
+    }
+    return '';
+}
+
+function getTokenStore(): array {
+    return getJsonData('admin_tokens.json', ['tokens' => []]);
+}
+
+function saveAdminToken(string $token, string $username): void {
+    $store = getTokenStore();
+    $tokens = is_array($store['tokens'] ?? null) ? $store['tokens'] : [];
+    // Keep only recent valid tokens (max 10)
+    $tokens = array_slice($tokens, -9);
+    $tokens[] = [
+        'hash' => hash('sha256', $token),
+        'username' => $username,
+        'createdAt' => gmdate('c'),
+    ];
+    saveJsonData('admin_tokens.json', ['tokens' => $tokens]);
+}
+
+function revokeAdminToken(string $token): void {
+    if (!$token) return;
+    $targetHash = hash('sha256', $token);
+    $store = getTokenStore();
+    $tokens = is_array($store['tokens'] ?? null) ? $store['tokens'] : [];
+    $filtered = array_values(array_filter($tokens, function ($entry) use ($targetHash) {
+        return is_array($entry) && !hash_equals((string)($entry['hash'] ?? ''), $targetHash);
+    }));
+    saveJsonData('admin_tokens.json', ['tokens' => $filtered]);
+}
+
+function isRequestAuthenticated(): bool {
+    if (!empty($_SESSION['hangify_admin_auth'])) {
+        return true;
+    }
+    $token = getBearerToken();
+    if (!$token) {
+        return false;
+    }
+    if (!empty($_SESSION['hangify_auth_token']) && hash_equals((string)$_SESSION['hangify_auth_token'], $token)) {
+        return true;
+    }
+    $targetHash = hash('sha256', $token);
+    $store = getTokenStore();
+    $tokens = is_array($store['tokens'] ?? null) ? $store['tokens'] : [];
+    foreach ($tokens as $entry) {
+        if (is_array($entry) && !empty($entry['hash']) && hash_equals((string)$entry['hash'], $targetHash)) {
+            $_SESSION['hangify_admin_auth'] = true;
+            $_SESSION['hangify_admin_user'] = (string)($entry['username'] ?? 'admin');
+            return true;
+        }
+    }
+    return false;
+}
+
 function getAdminUser() {
     global $defaultAdmin;
     $pdo = getDbConnection();
@@ -26,8 +99,7 @@ function getAdminUser() {
         }
         return $admin;
     } else {
-        $admins = getJsonData('admin.json', $defaultAdmin);
-        return $admins;
+        return getJsonData('admin.json', $defaultAdmin);
     }
 }
 
@@ -57,14 +129,16 @@ if ($action === 'login') {
     $admin = getAdminUser();
 
     if ($username === $admin['username'] && password_verify($password, $admin['password_hash'])) {
+        $token = bin2hex(random_bytes(24));
         $_SESSION['hangify_admin_auth'] = true;
         $_SESSION['hangify_admin_user'] = $username;
-        $_SESSION['hangify_auth_token'] = bin2hex(random_bytes(24));
+        $_SESSION['hangify_auth_token'] = $token;
+        saveAdminToken($token, $username);
 
         jsonResponse([
             'success' => true,
             'message' => 'Authentication successful',
-            'token' => $_SESSION['hangify_auth_token'],
+            'token' => $token,
             'username' => $username,
         ]);
     } else {
@@ -76,12 +150,7 @@ if ($action === 'login') {
 }
 
 if ($action === 'check') {
-    $headers = getallheaders();
-    $authHeader = $headers['Authorization'] ?? '';
-    $token = str_replace('Bearer ', '', $authHeader);
-
-    $isLoggedIn = !empty($_SESSION['hangify_admin_auth']) || (!empty($token) && !empty($_SESSION['hangify_auth_token']) && $token === $_SESSION['hangify_auth_token']);
-
+    $isLoggedIn = isRequestAuthenticated();
     jsonResponse([
         'authenticated' => (bool)$isLoggedIn,
         'username' => $isLoggedIn ? ($_SESSION['hangify_admin_user'] ?? 'admin') : null,
@@ -90,20 +159,23 @@ if ($action === 'check') {
 }
 
 if ($action === 'logout') {
+    $token = getBearerToken();
+    revokeAdminToken($token);
     unset($_SESSION['hangify_admin_auth']);
     unset($_SESSION['hangify_admin_user']);
     unset($_SESSION['hangify_auth_token']);
-    session_destroy();
+    @session_destroy();
     jsonResponse(['success' => true, 'message' => 'Logged out successfully']);
 }
 
 if ($action === 'change_password') {
-    if (empty($_SESSION['hangify_admin_auth'])) {
-        jsonResponse(['success' => false, 'message' => 'Unauthorized'], 401);
-    }
     $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
-    $currentPassword = $input['current_password'] ?? '';
-    $newPassword = $input['new_password'] ?? '';
+    $currentPassword = (string)($input['current_password'] ?? '');
+    $newPassword = (string)($input['new_password'] ?? '');
+
+    if ($currentPassword === '' || $newPassword === '') {
+        jsonResponse(['success' => false, 'message' => 'Current and new passwords are required.'], 400);
+    }
 
     $admin = getAdminUser();
     if (!password_verify($currentPassword, $admin['password_hash'])) {
@@ -114,7 +186,19 @@ if ($action === 'change_password') {
     }
 
     updateAdminPassword($newPassword);
-    jsonResponse(['success' => true, 'message' => 'Password updated successfully!']);
+
+    // Refresh session & token so the admin stays signed in after changing password
+    $newToken = bin2hex(random_bytes(24));
+    $_SESSION['hangify_admin_auth'] = true;
+    $_SESSION['hangify_admin_user'] = (string)($admin['username'] ?? 'admin');
+    $_SESSION['hangify_auth_token'] = $newToken;
+    saveAdminToken($newToken, (string)($admin['username'] ?? 'admin'));
+
+    jsonResponse([
+        'success' => true,
+        'message' => 'Password updated successfully!',
+        'token' => $newToken,
+    ]);
 }
 
 jsonResponse(['message' => 'Hangify Auth API active'], 200);
