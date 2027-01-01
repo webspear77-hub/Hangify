@@ -30,10 +30,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 import kotlin.math.abs
-import kotlin.math.cos
+import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.min
-import kotlin.math.sin
+import kotlin.math.sqrt
 
 class CharmOverlayService : Service() {
 
@@ -129,7 +129,6 @@ class CharmOverlayService : Service() {
             overlayView?.setConfig(ropeDp * density, ropeWidthDp * density, charmSizePercent)
         }
 
-        // Apply latest rasterized bitmap directly (works for ALL 161+ SVGs & custom uploads!)
         val cachedBmp = latestCharmBitmap
         if (cachedBmp != null) {
             overlayView?.setCharmBitmap(cachedBmp)
@@ -197,6 +196,11 @@ class CharmOverlayService : Service() {
             .build()
     }
 
+    private class RopeNode(var x: Float, var y: Float) {
+        var prevX: Float = x
+        var prevY: Float = y
+    }
+
     private inner class HangingCharmView(
         context: Context,
         initialRopePx: Float,
@@ -205,6 +209,8 @@ class CharmOverlayService : Service() {
     ) : View(context) {
         private val handler = Handler(Looper.getMainLooper())
         private val density = resources.displayMetrics.density
+        private val nodeCount = 10
+
         private val ropePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#C7922E")
             strokeWidth = initialRopeWidthPx.coerceAtLeast(3f)
@@ -218,27 +224,22 @@ class CharmOverlayService : Service() {
         private var ropeLength = initialRopePx
         private var ropeWidthPx = initialRopeWidthPx
         private var charmSizePercent = initialCharmSizePercent.coerceIn(50, 220)
-        private var angle = 0.14f
-        private var angularVel = 0f
-        private var isDragging = false
-        private var lastTouchX = 0f
-        private var lastTouchTime = 0L
-        private var dragStartX = 0f
-        private var dragStartY = 0f
         private var charmBitmap: Bitmap? = null
         private var ropeBitmap: Bitmap? = null
 
+        private val nodes = MutableList(nodeCount) { RopeNode(0f, 0f) }
+        private var initialized = false
+        private var draggedNodeIndex = -1
+        private var dragX = 0f
+        private var dragY = 0f
+        private var dragStartX = 0f
+        private var dragStartY = 0f
+        private var lastTouchX = 0f
+        private var lastTouchY = 0f
+
         private val ticker = object : Runnable {
             override fun run() {
-                if (!isDragging) {
-                    val gravity = 18.0f
-                    val dt = 1f / 60f
-                    val normL = (ropeLength / (125f * density)).coerceAtLeast(0.45f)
-                    val angularAcc = -(gravity / normL) * sin(angle.toDouble()).toFloat()
-                    angularVel += angularAcc * dt
-                    angularVel *= 0.985f
-                    angle = (angle + angularVel * dt).coerceIn(-0.68f, 0.68f)
-                }
+                stepVerletPhysics()
                 invalidate()
                 handler.postDelayed(this, 16L)
             }
@@ -246,6 +247,89 @@ class CharmOverlayService : Service() {
 
         init {
             handler.post(ticker)
+        }
+
+        private fun initNodesIfNeeded() {
+            if (initialized || width <= 0) return
+            val anchorX = width / 2f
+            val segLen = ropeLength / (nodeCount - 1)
+            for (i in 0 until nodeCount) {
+                val nx = anchorX + (i * 2.2f * density) // gentle starting swing
+                val ny = i * segLen
+                nodes[i].x = nx
+                nodes[i].y = ny
+                nodes[i].prevX = nx - (i * 0.4f)
+                nodes[i].prevY = ny
+            }
+            initialized = true
+        }
+
+        private fun stepVerletPhysics() {
+            initNodesIfNeeded()
+            if (!initialized) return
+
+            val anchorX = width / 2f
+            val segLen = ropeLength / (nodeCount - 1)
+            val gravity = 0.72f * density
+            val damping = 0.985f
+
+            // Verlet integration
+            for (i in 1 until nodeCount) {
+                if (i == draggedNodeIndex) {
+                    val n = nodes[i]
+                    n.prevX = n.x
+                    n.prevY = n.y
+                    n.x = dragX.coerceIn(24f * density, width - 24f * density)
+                    n.y = dragY.coerceIn(10f * density, height - 36f * density)
+                    continue
+                }
+                val n = nodes[i]
+                val vx = (n.x - n.prevX) * damping
+                val vy = (n.y - n.prevY) * damping
+                n.prevX = n.x
+                n.prevY = n.y
+                n.x += vx
+                n.y += vy + gravity
+            }
+
+            // Constraint relaxation (8 iterations for crisp, zero-stretch Windows-style cord)
+            for (iter in 0 until 8) {
+                // Pin top anchor
+                nodes[0].x = anchorX
+                nodes[0].y = 0f
+
+                if (draggedNodeIndex > 0) {
+                    nodes[draggedNodeIndex].x = dragX.coerceIn(24f * density, width - 24f * density)
+                    nodes[draggedNodeIndex].y = dragY.coerceIn(10f * density, height - 36f * density)
+                }
+
+                for (i in 0 until nodeCount - 1) {
+                    val a = nodes[i]
+                    val b = nodes[i + 1]
+                    val dx = b.x - a.x
+                    val dy = b.y - a.y
+                    val dist = sqrt(dx * dx + dy * dy).coerceAtLeast(0.001f)
+                    val diff = (dist - segLen) / dist
+
+                    val aFixed = (i == 0 || i == draggedNodeIndex)
+                    val bFixed = (i + 1 == draggedNodeIndex)
+
+                    if (!aFixed && !bFixed) {
+                        val ox = dx * 0.5f * diff
+                        val oy = dy * 0.5f * diff
+                        a.x += ox
+                        a.y += oy
+                        b.x -= ox
+                        b.y -= oy
+                    } else if (aFixed && !bFixed) {
+                        b.x -= dx * diff
+                        b.y -= dy * diff
+                    } else if (!aFixed && bFixed) {
+                        a.x += dx * diff
+                        a.y += dy * diff
+                    }
+                }
+            }
         }
 
         fun setConfig(lengthPx: Float, widthPx: Float, sizePercent: Int) {
@@ -310,96 +394,118 @@ class CharmOverlayService : Service() {
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
-            val anchorX = width / 2f
-            val anchorY = 0f
-            val cx = anchorX + ropeLength * sin(angle.toDouble()).toFloat()
-            val cy = anchorY + ropeLength * cos(angle.toDouble()).toFloat()
-            val angleDeg = -Math.toDegrees(angle.toDouble()).toFloat()
+            initNodesIfNeeded()
+            if (!initialized) return
 
-            // 1. Draw real photographic rope texture
             val rBmp = ropeBitmap
-            if (rBmp != null && rBmp.width > 0 && rBmp.height > 0) {
-                canvas.save()
-                canvas.translate(anchorX, anchorY)
-                canvas.rotate(angleDeg)
-                val drawW = ropeWidthPx.coerceAtLeast(6f * density)
-                val tileH = (drawW * (rBmp.height.toFloat() / rBmp.width.toFloat())).coerceAtLeast(8f * density)
-                val src = Rect(0, 0, rBmp.width, rBmp.height)
-                var y = 0f
-                while (y < ropeLength) {
-                    val segEnd = min(y + tileH, ropeLength)
-                    val dst = RectF(-drawW / 2f, y, drawW / 2f, segEnd)
+            val drawW = ropeWidthPx.coerceAtLeast(6f * density)
+
+            // 1. Draw curved multi-segment photographic rope
+            for (i in 0 until nodeCount - 1) {
+                val a = nodes[i]
+                val b = nodes[i + 1]
+                val dx = b.x - a.x
+                val dy = b.y - a.y
+                val segDist = sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+                val segAngle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat() - 90f
+
+                if (rBmp != null && rBmp.width > 0 && rBmp.height > 0) {
+                    canvas.save()
+                    canvas.translate(a.x, a.y)
+                    canvas.rotate(segAngle)
+                    val src = Rect(0, 0, rBmp.width, rBmp.height)
+                    // +1.5px overlap keeps bent segments seamless with zero gaps
+                    val dst = RectF(-drawW / 2f, -1f, drawW / 2f, segDist + 1.5f)
                     canvas.drawBitmap(rBmp, src, dst, bitmapPaint)
-                    y += tileH
+                    canvas.restore()
+                } else {
+                    canvas.drawLine(a.x, a.y, b.x, b.y, ropePaint)
                 }
-                canvas.restore()
-            } else {
-                canvas.drawLine(anchorX, anchorY, cx, cy, ropePaint)
             }
 
-            // 2. Draw crisp actual charm bitmap scaled by charmSizePercent (zero cropping!)
+            // 2. Draw actual charm bitmap at end of flexible Verlet rope
             val bmp = charmBitmap ?: return
             if (bmp.width <= 0 || bmp.height <= 0) return
 
+            val tip = nodes[nodeCount - 1]
+            val prev = nodes[nodeCount - 2]
+            val tipAngleDeg = Math.toDegrees(atan2((tip.y - prev.y).toDouble(), (tip.x - prev.x).toDouble())).toFloat() - 90f
+
             val maxBox = (68f * density) * (charmSizePercent / 100f)
             val scale = min(maxBox / bmp.width.toFloat(), maxBox / bmp.height.toFloat())
-            val drawW = bmp.width * scale
-            val drawH = bmp.height * scale
-            val topOffset = -drawH * 0.12f
+            val cw = bmp.width * scale
+            val ch = bmp.height * scale
+            val topOffset = -ch * 0.12f
 
             canvas.save()
-            canvas.translate(cx, cy)
-            canvas.rotate(angleDeg)
-
+            canvas.translate(tip.x, tip.y)
+            canvas.rotate(tipAngleDeg)
             canvas.drawOval(
-                RectF(-drawW * 0.34f, topOffset + drawH * 0.88f, drawW * 0.34f, topOffset + drawH * 1.03f),
+                RectF(-cw * 0.34f, topOffset + ch * 0.88f, cw * 0.34f, topOffset + ch * 1.03f),
                 shadowPaint
             )
-            val dst = RectF(-drawW / 2f, topOffset, drawW / 2f, topOffset + drawH)
+            val dst = RectF(-cw / 2f, topOffset, cw / 2f, topOffset + ch)
             canvas.drawBitmap(bmp, null, dst, bitmapPaint)
             canvas.restore()
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            val anchorX = width / 2f
-            val now = System.currentTimeMillis()
-            val cx = anchorX + ropeLength * sin(angle.toDouble()).toFloat()
-            val cy = ropeLength * cos(angle.toDouble()).toFloat() + (34f * density)
+            initNodesIfNeeded()
+            if (!initialized) return false
 
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
-                    val dist = hypot((event.x - cx).toDouble(), (event.y - cy).toDouble())
-                    if (dist <= 82f * density) {
-                        isDragging = true
+                    // Check distance to EVERY node along the rope + charm tip so user can grab ANYWHERE!
+                    var closestIdx = -1
+                    var closestDist = Float.MAX_VALUE
+                    val grabRadius = 56f * density
+
+                    for (i in 1 until nodeCount) {
+                        val n = nodes[i]
+                        val d = hypot((event.x - n.x).toDouble(), (event.y - n.y).toDouble()).toFloat()
+                        val bonus = if (i == nodeCount - 1) 24f * density else 0f // extra easy to grab charm
+                        if (d <= grabRadius + bonus && d < closestDist) {
+                            closestDist = d
+                            closestIdx = i
+                        }
+                    }
+
+                    if (closestIdx != -1) {
+                        draggedNodeIndex = closestIdx
+                        dragX = event.x
+                        dragY = event.y
                         dragStartX = event.x
                         dragStartY = event.y
                         lastTouchX = event.x
-                        lastTouchTime = now
-                        angularVel = 0f
+                        lastTouchY = event.y
                         return true
                     }
                     return false
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (!isDragging) return false
-                    val dx = event.x - anchorX
-                    val dy = event.y.coerceAtLeast(30f)
-                    val newAngle = Math.atan2(dx.toDouble(), dy.toDouble()).toFloat().coerceIn(-0.68f, 0.68f)
-                    val dt = ((now - lastTouchTime).coerceAtLeast(8L)) / 1000f
-                    angularVel = ((event.x - lastTouchX) / (ropeLength * dt)).coerceIn(-5f, 5f)
-                    angle = newAngle
-                    lastTouchX = event.x
-                    lastTouchTime = now
+                    if (draggedNodeIndex == -1) return false
+                    lastTouchX = dragX
+                    lastTouchY = dragY
+                    dragX = event.x
+                    dragY = event.y
                     invalidate()
                     return true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (!isDragging) return false
-                    isDragging = false
-                    val moved = hypot((event.x - dragStartX).toDouble(), (event.y - dragStartY).toDouble())
-                    if (moved < 18f && abs(angularVel) < 0.8f) {
-                        val dir = if (event.x >= cx) -1f else 1f
-                        angularVel = dir * 3.4f
+                    if (draggedNodeIndex == -1) return false
+                    val idx = draggedNodeIndex
+                    draggedNodeIndex = -1
+                    val moved = hypot((event.x - dragStartX).toDouble(), (event.y - dragStartY).toDouble()).toFloat()
+                    if (moved < 18f * density) {
+                        // Quick tap impulse — whips the rope & charm organically!
+                        val dir = if (event.x >= nodes[nodeCount - 1].x) -1f else 1f
+                        nodes[idx].prevX -= dir * 18f * density
+                    } else {
+                        // Preserve flick velocity from drag release
+                        val vx = (dragX - lastTouchX).coerceIn(-28f * density, 28f * density)
+                        val vy = (dragY - lastTouchY).coerceIn(-20f * density, 20f * density)
+                        nodes[idx].prevX = nodes[idx].x - vx * 0.85f
+                        nodes[idx].prevY = nodes[idx].y - vy * 0.85f
                     }
                     return true
                 }
