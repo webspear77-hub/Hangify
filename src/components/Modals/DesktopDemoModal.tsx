@@ -1775,7 +1775,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
                 {showGetAppMenu && (
                   <div
-                    className="absolute right-0 top-9 z-50 w-56 rounded-2xl border p-1.5 shadow-2xl space-y-1"
+                    className="absolute left-0 sm:left-auto sm:right-0 top-9 z-50 w-56 rounded-2xl border p-1.5 shadow-2xl space-y-1"
                     style={{
                       backgroundColor: '#141822',
                       borderColor: 'rgba(144, 184, 0, 0.35)',
