@@ -125,10 +125,11 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Brand Info (Left) */}
           <div className="space-y-2 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="relative w-8 h-8 flex items-center justify-center">
-                <div className="absolute inset-0 rounded-full border border-[#90B800]" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#90B800] shadow-[0_0_12px_#E1E100]" />
-              </div>
+              <img
+                src="./app-icon.png"
+                alt="Hangify logo"
+                className="w-9 h-9 rounded-xl object-cover shadow-[0_6px_18px_rgba(144,184,0,0.24)] ring-1 ring-[#90B800]/30"
+              />
               <span className="font-extrabold tracking-tight text-2xl text-neutral-900">
                 Hangify<span className="text-[10px] text-neutral-400 ml-1">™</span>
               </span>

@@ -52,15 +52,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
           className="flex items-center gap-3 group focus:outline-none"
           onClick={() => sound.playClick()}
         >
-          {/* Custom OrbitKeeps Original Logo Icon in Lime & Yellow */}
-          <div className="relative w-8 h-8 flex items-center justify-center">
-            {/* Outer orbital ring */}
-            <div className="absolute inset-0 rounded-full border border-[#90B800]/70 group-hover:border-[#90B800] transition-all duration-500 transform -rotate-12 group-hover:rotate-45" />
-            <div className="absolute inset-1 rounded-full border border-dashed border-[#E1E100] group-hover:rotate-180 transition-all duration-1000" />
-            {/* Core luminous charm */}
-            <div className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#90B800] to-[#E1E100] shadow-[0_0_12px_#90B800]" />
-            <div className="absolute top-0.5 right-1 w-1.5 h-1.5 rounded-full bg-[#E1E100]" />
-          </div>
+          {/* Hangify Official App Icon */}
+          <img
+            src="./app-icon.png"
+            alt="Hangify logo"
+            className="w-9 h-9 rounded-xl object-cover shadow-[0_6px_18px_rgba(144,184,0,0.28)] ring-1 ring-[#90B800]/30 transition-transform duration-300 group-hover:scale-105"
+          />
 
           <div className="flex items-center gap-1.5">
             <span className="font-bold tracking-tight text-lg sm:text-xl text-neutral-900 group-hover:text-black transition-colors">
