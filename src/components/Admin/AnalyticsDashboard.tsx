@@ -727,32 +727,113 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </p>
           </div>
           <div className="mt-auto grid grid-cols-3 items-end gap-2 pt-6">
-            {platformBars.map((b) => (
+            <style>{`
+              @keyframes hangifyWaveA {
+                0% { transform: translateX(0); }
+                100% { transform: translateX(-50%); }
+              }
+              @keyframes hangifyWaveB {
+                0% { transform: translateX(-50%); }
+                100% { transform: translateX(0); }
+              }
+              @keyframes hangifyLiquidBob {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-5px); }
+              }
+              @keyframes hangifyBubbleRise {
+                0% { transform: translateY(16px) scale(0.7); opacity: 0; }
+                25% { opacity: 0.45; }
+                80% { opacity: 0.25; }
+                100% { transform: translateY(-110px) scale(1.1); opacity: 0; }
+              }
+            `}</style>
+            {platformBars.map((b, idx) => (
               <div
                 key={b.name}
-                className="overflow-hidden rounded-2xl"
+                className="relative overflow-hidden rounded-2xl"
                 style={{
                   backgroundImage:
                     'repeating-linear-gradient(135deg, #EDF7F2 0 6px, #dff1e8 6px 9px)',
                 }}
               >
                 <div
-                  className="mx-3 mt-3 h-2 rounded-full"
+                  className="mx-3 mt-3 h-2 rounded-full relative z-10"
                   style={{ backgroundColor: b.bg, opacity: 0.85 }}
                 />
                 <div
-                  className="mt-5 rounded-2xl p-3 transition-[height] duration-700 flex flex-col justify-between"
-                  style={{
-                    backgroundColor: b.bg,
-                    color: b.fg,
-                    height: animated ? b.h : 0,
-                  }}
+                  className="relative mt-6 transition-[height] duration-1000 ease-out"
+                  style={{ height: animated ? b.h : 0 }}
                 >
-                  <p className="text-xl font-semibold tabular-nums">
-                    {b.pct}
-                    <span className="text-xs font-medium">%</span>
-                  </p>
-                  <p className="text-[11px] font-semibold whitespace-nowrap">{b.name}</p>
+                  {/* Animated liquid container with gentle slow bob */}
+                  <div
+                    className="absolute inset-x-0 bottom-0 -top-2 flex flex-col justify-end"
+                    style={{
+                      animation: `hangifyLiquidBob ${5.4 + idx * 0.9}s ease-in-out ${idx * -1.4}s infinite`,
+                    }}
+                  >
+                    {/* Dual drifting SVG wave crests */}
+                    <div className="relative h-5 w-full overflow-hidden shrink-0">
+                      <svg
+                        viewBox="0 0 240 20"
+                        preserveAspectRatio="none"
+                        className="absolute bottom-0 left-0 h-5 w-[200%]"
+                        style={{
+                          animation: `hangifyWaveB ${9 + idx * 1.2}s linear infinite`,
+                          opacity: 0.45,
+                        }}
+                      >
+                        <path
+                          d="M0,10 C30,2 60,18 90,10 C120,2 150,18 180,10 C210,2 240,18 240,10 L240,20 L0,20 Z"
+                          fill={b.bg}
+                        />
+                      </svg>
+                      <svg
+                        viewBox="0 0 240 20"
+                        preserveAspectRatio="none"
+                        className="absolute bottom-0 left-0 h-5 w-[200%]"
+                        style={{
+                          animation: `hangifyWaveA ${6.2 + idx * 0.8}s linear infinite`,
+                        }}
+                      >
+                        <path
+                          d="M0,10 C20,17 40,3 60,10 C80,17 100,3 120,10 C140,17 160,3 180,10 C200,17 220,3 240,10 L240,20 L0,20 Z"
+                          fill={b.bg}
+                        />
+                      </svg>
+                    </div>
+
+                    {/* Main liquid body with soft rising bubbles */}
+                    <div
+                      className="relative flex-1 overflow-hidden rounded-b-2xl px-3 pb-3 pt-1 flex flex-col justify-between"
+                      style={{ backgroundColor: b.bg, color: b.fg }}
+                    >
+                      <span
+                        className="pointer-events-none absolute bottom-0 left-[22%] w-2 h-2 rounded-full bg-white/50"
+                        style={{
+                          animation: `hangifyBubbleRise ${5.5 + idx * 0.7}s ease-in ${idx * 0.8}s infinite`,
+                        }}
+                      />
+                      <span
+                        className="pointer-events-none absolute bottom-0 left-[62%] w-1.5 h-1.5 rounded-full bg-white/45"
+                        style={{
+                          animation: `hangifyBubbleRise ${6.8 + idx * 0.5}s ease-in ${idx * 1.3 + 1.5}s infinite`,
+                        }}
+                      />
+                      <span
+                        className="pointer-events-none absolute bottom-0 left-[78%] w-2.5 h-2.5 rounded-full bg-white/30"
+                        style={{
+                          animation: `hangifyBubbleRise ${7.6 + idx * 0.6}s ease-in ${idx * 0.6 + 2.8}s infinite`,
+                        }}
+                      />
+                      <p className="relative z-10 text-xl font-semibold tabular-nums">
+                        {b.pct}
+                        <span className="text-xs font-medium">%</span>
+                      </p>
+                      <p className="relative z-10 text-[11px] font-semibold whitespace-nowrap">
+                        {b.name}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}
