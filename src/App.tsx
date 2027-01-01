@@ -141,7 +141,9 @@ export const App: React.FC = () => {
         params.get('view') === 'app' ||
         params.get('software') === 'true' ||
         hash === '#app' ||
-        hash === '#software'
+        hash === '#software' ||
+        window.matchMedia?.('(display-mode: standalone)')?.matches ||
+        (window.navigator as any)?.standalone === true
       ) {
         setIsStandaloneApp(true);
       } else if (
