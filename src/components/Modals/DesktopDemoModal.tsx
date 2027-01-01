@@ -57,6 +57,7 @@ import {
   registerCustomCharm,
   deleteCustomCharm,
 } from '../../data/charmsCatalog';
+import { getCharmAnchor } from '../../data/charmAnchors';
 import { CATEGORY_FEED_CARDS, CategoryFeedCardItem } from '../../data/categoryCardsData';
 import { processCharmImage, IsolationMode } from '../../utils/backgroundRemoval';
 import { CharmThumbnails } from '../../utils/charmThumbnails';
@@ -1065,73 +1066,122 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const activeSelectedCharmId = slotCharmIds[activeSlotIndex] || 'spiderManSwinging';
   const activeCharm = findCharm(activeSelectedCharmId);
 
-  // 1) Rasterize selected SVG/PNG charm to 320x320 transparent PNG ONLY when the charm changes
+  // 1) Rasterize all active charms (1, 2, or 3) preserving exact aspect ratio & send with anchors!
+  const cachedAndroidCharmsRef = useRef<Map<string, string>>(new Map());
   const cachedAndroidCharmRef = useRef<{ url: string; data: string }>({ url: '', data: '' });
 
-  useEffect(() => {
+  const rasterizeAndroidCharmUrl = (rawCharmUrl: string): Promise<string> => {
+    const existing = cachedAndroidCharmsRef.current.get(rawCharmUrl);
+    if (existing) return Promise.resolve(existing);
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const maxDim = 320;
+          const iw = img.naturalWidth || img.width || maxDim;
+          const ih = img.naturalHeight || img.height || maxDim;
+          const scale = maxDim / Math.max(iw, ih, 1);
+          const cw = Math.max(1, Math.round(iw * scale));
+          const ch = Math.max(1, Math.round(ih * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(rawCharmUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, cw, ch);
+          const dataUrl = canvas.toDataURL('image/png');
+          cachedAndroidCharmsRef.current.set(rawCharmUrl, dataUrl);
+          resolve(dataUrl);
+        } catch {
+          resolve(rawCharmUrl);
+        }
+      };
+      img.onerror = () => resolve(rawCharmUrl);
+      img.src = rawCharmUrl;
+    });
+  };
+
+  const syncCharmsToAndroid = async (isCancelled?: () => boolean) => {
     const androidBridge = (window as any).HangifyAndroid;
     if (!androidBridge) return;
-    let cancelled = false;
 
     const toAbsUrl = (p: string) =>
       p.startsWith('http') || p.startsWith('data:')
         ? p
         : `${window.location.origin}${p.startsWith('/') ? '' : '/'}${p}`;
 
-    const rawCharmUrl = toAbsUrl(activeCharm?.icon || '/charms/Evil-Eye.svg');
+    const slotIds = activeVisibleCharmIds.length > 0 ? activeVisibleCharmIds : [activeSelectedCharmId];
+    const items = await Promise.all(
+      slotIds.map(async (slotId) => {
+        const charm = findCharm(slotId);
+        const rawUrl = toAbsUrl(charm?.icon || '/charms/Evil-Eye.svg');
+        const dataUrl = await rasterizeAndroidCharmUrl(rawUrl);
+        const anchor = getCharmAnchor(charm?.id || slotId);
+        return {
+          id: charm?.id || slotId,
+          name: charm?.name || 'Hangify Charm',
+          rawUrl,
+          dataUrl,
+          anchorX: typeof anchor.anchorX === 'number' ? anchor.anchorX : 0.5,
+          anchorY: typeof anchor.anchorY === 'number' ? anchor.anchorY : 0.05,
+          exitX: typeof anchor.exitX === 'number' ? anchor.exitX : 0.5,
+          exitY: typeof anchor.exitY === 'number' ? anchor.exitY : 0.99,
+        };
+      })
+    );
+
+    if (isCancelled?.()) return;
+    if (items.length === 0) return;
+    cachedAndroidCharmRef.current = { url: items[0].rawUrl, data: items[0].dataUrl };
+
+    if (typeof androidBridge.updateCharmsJson === 'function') {
+      try {
+        androidBridge.updateCharmsJson(
+          JSON.stringify(
+            items.map(({ name, dataUrl, anchorX, anchorY, exitX, exitY }) => ({
+              name,
+              dataUrl,
+              anchorX,
+              anchorY,
+              exitX,
+              exitY,
+            }))
+          )
+        );
+        return;
+      } catch {}
+    }
+
+    // Backward-compatible fallback for older single-charm APKs
     const ropeUrl = toAbsUrl(ROPE_IMAGE_PATHS[selectedRopeStyle] || '/ropes/thread.png');
     const ropeLenDp = Math.max(55, Math.min(380, Math.round(ropeLengthPx * 0.55 + 55)));
     const ropeWidDp = Math.max(3, Math.min(24, ropeWidthPx));
     const sizePct = Math.max(60, Math.min(180, Math.round(charmSizePercent)));
-    const charmName = activeCharm?.name || 'Hangify Charm';
+    try {
+      androidBridge.updateOverlay(
+        items[0].dataUrl,
+        items[0].name,
+        ropeUrl,
+        ropeLenDp,
+        ropeWidDp,
+        sizePct
+      );
+    } catch {}
+  };
 
-    const pushCharm = (dataOrUrl: string) => {
-      if (cancelled) return;
-      cachedAndroidCharmRef.current = { url: rawCharmUrl, data: dataOrUrl };
-      try {
-        androidBridge.updateOverlay(dataOrUrl, charmName, ropeUrl, ropeLenDp, ropeWidDp, sizePct);
-      } catch {}
-    };
-
-    if (cachedAndroidCharmRef.current.url === rawCharmUrl && cachedAndroidCharmRef.current.data) {
-      pushCharm(cachedAndroidCharmRef.current.data);
-      return;
-    }
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      if (cancelled) return;
-      try {
-        const size = 320;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          pushCharm(rawCharmUrl);
-          return;
-        }
-        const iw = img.naturalWidth || img.width || size;
-        const ih = img.naturalHeight || img.height || size;
-        const scale = Math.min(size / iw, size / ih);
-        const dw = iw * scale;
-        const dh = ih * scale;
-        ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
-        pushCharm(canvas.toDataURL('image/png'));
-      } catch {
-        pushCharm(rawCharmUrl);
-      }
-    };
-    img.onerror = () => {
-      if (!cancelled) pushCharm(rawCharmUrl);
-    };
-    img.src = rawCharmUrl;
-
+  useEffect(() => {
+    const androidBridge = (window as any).HangifyAndroid;
+    if (!androidBridge) return;
+    let cancelled = false;
+    void syncCharmsToAndroid(() => cancelled);
     return () => {
       cancelled = true;
     };
-  }, [activeCharm?.id, activeCharm?.icon, activeCharm?.name]);
+  }, [activeVisibleCharmIds.join('|')]);
 
   // 2) Instant 60fps numeric sync for sliders (NO SVG re-rasterization, NO service restart!)
   useEffect(() => {
@@ -3563,11 +3613,13 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       const androidBridge = (window as any).HangifyAndroid;
                       if (androidBridge) {
                         if (next && androidBridge.showOverlay) {
-                          const iconPath = activeCharm?.icon || '/charms/evil-eye.png';
-                          const fullUrl = iconPath.startsWith('http')
-                            ? iconPath
-                            : `${window.location.origin}${iconPath.startsWith('/') ? '' : '/'}${iconPath}`;
-                          androidBridge.showOverlay(fullUrl, activeCharm?.name || 'Hangify Charm');
+                          void syncCharmsToAndroid();
+                          const fallbackSrc =
+                            cachedAndroidCharmRef.current.data ||
+                            (activeCharm?.icon?.startsWith('http')
+                              ? activeCharm.icon
+                              : `${window.location.origin}${activeCharm?.icon?.startsWith('/') ? '' : '/'}${activeCharm?.icon || '/charms/Evil-Eye.svg'}`);
+                          androidBridge.showOverlay(fallbackSrc, activeCharm?.name || 'Hangify Charm');
                         } else if (!next && androidBridge.hideOverlay) {
                           androidBridge.hideOverlay();
                         }
@@ -3603,12 +3655,14 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       onClick={() => {
                         sound.playClick();
                         const androidBridge = (window as any).HangifyAndroid;
-                        const iconPath = activeCharm?.icon || '/charms/evil-eye.png';
-                        const fullUrl = iconPath.startsWith('http')
-                          ? iconPath
-                          : `${window.location.origin}${iconPath.startsWith('/') ? '' : '/'}${iconPath}`;
                         if (androidBridge?.showOverlay) {
-                          androidBridge.showOverlay(fullUrl, activeCharm?.name || 'Hangify Charm');
+                          void syncCharmsToAndroid();
+                          const fallbackSrc =
+                            cachedAndroidCharmRef.current.data ||
+                            (activeCharm?.icon?.startsWith('http')
+                              ? activeCharm.icon
+                              : `${window.location.origin}${activeCharm?.icon?.startsWith('/') ? '' : '/'}${activeCharm?.icon || '/charms/Evil-Eye.svg'}`);
+                          androidBridge.showOverlay(fallbackSrc, activeCharm?.name || 'Hangify Charm');
                           setShowCharmOnDesktop(true);
                         } else {
                           setShowLivePreview(true);

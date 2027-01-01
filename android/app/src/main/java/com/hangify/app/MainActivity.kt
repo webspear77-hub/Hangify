@@ -22,6 +22,10 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
@@ -135,18 +139,43 @@ class MainActivity : AppCompatActivity() {
 
     private fun decodeAndCacheBitmap(dataUrl: String) {
         if (!dataUrl.startsWith("data:image/")) return
-        try {
-            val comma = dataUrl.indexOf(',')
-            val b64 = if (comma >= 0) dataUrl.substring(comma + 1) else dataUrl
-            val bytes = Base64.decode(b64, Base64.DEFAULT)
-            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            if (bmp != null) {
-                CharmOverlayService.latestCharmBitmap = bmp
-                CharmOverlayService.activeInstance?.updateCharmBitmapDirect(bmp)
+        val bmp = decodeBitmapSync(dataUrl)
+        if (bmp != null) {
+            CharmOverlayService.latestCharmBitmap = bmp
+            if (CharmOverlayService.latestCharmSlots.size <= 1) {
+                val slot = CharmOverlayService.CharmSlotData(selectedCharmName, bmp)
+                CharmOverlayService.latestCharmSlots = listOf(slot)
+                CharmOverlayService.activeInstance?.updateCharmSlotsDirect(listOf(slot))
             }
-        } catch (_: Exception) {
         }
     }
+
+    private fun decodeBitmapSync(src: String): android.graphics.Bitmap? {
+        return try {
+            if (src.startsWith("data:image/")) {
+                val comma = src.indexOf(',')
+                val b64 = if (comma >= 0) src.substring(comma + 1) else src
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            } else if (src.startsWith("http://") || src.startsWith("https://")) {
+                val conn = URL(src).openConnection() as HttpURLConnection
+                conn.connectTimeout = 6000
+                conn.readTimeout = 6000
+                conn.instanceFollowRedirects = true
+                conn.connect()
+                val bmp = BitmapFactory.decodeStream(conn.inputStream)
+                conn.disconnect()
+                bmp
+            } else {
+                null
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    @Volatile
+    private var charmsSyncSeq = 0
 
     private fun ensurePermissionAndStartOverlay() {
         if (!Settings.canDrawOverlays(this)) {
@@ -218,11 +247,51 @@ class MainActivity : AppCompatActivity() {
     inner class HangifyBridge {
         @JavascriptInterface
         fun showOverlay(charmDataOrUrl: String, charmName: String) {
+            if (charmName.isNotBlank()) selectedCharmName = charmName
             decodeAndCacheBitmap(charmDataOrUrl)
             runOnUiThread {
                 selectedCharmUrl = charmDataOrUrl
-                selectedCharmName = charmName
                 ensurePermissionAndStartOverlay()
+            }
+        }
+
+        // Sync 1, 2, or 3 charms with exact per-charm (anchorX, anchorY, exitX, exitY) geometry
+        @JavascriptInterface
+        fun updateCharmsJson(json: String) {
+            val mySeq = ++charmsSyncSeq
+            thread {
+                try {
+                    val arr = JSONArray(json)
+                    val slots = ArrayList<CharmOverlayService.CharmSlotData>()
+                    val count = arr.length().coerceAtMost(3)
+                    for (i in 0 until count) {
+                        val obj = arr.optJSONObject(i) ?: continue
+                        val name = obj.optString("name", "Hangify Charm")
+                        val src = obj.optString("dataUrl", "")
+                        if (src.isBlank()) continue
+                        val bmp = decodeBitmapSync(src) ?: continue
+                        val anchorX = obj.optDouble("anchorX", 0.5).toFloat().coerceIn(0f, 1f)
+                        val anchorY = obj.optDouble("anchorY", 0.05).toFloat().coerceIn(0f, 0.9f)
+                        val exitX = obj.optDouble("exitX", 0.5).toFloat().coerceIn(0f, 1f)
+                        val exitY = obj.optDouble("exitY", 0.99).toFloat().coerceIn(0.1f, 1f)
+                        slots.add(
+                            CharmOverlayService.CharmSlotData(
+                                name = name,
+                                bitmap = bmp,
+                                anchorX = anchorX,
+                                anchorY = anchorY,
+                                exitX = exitX,
+                                exitY = exitY
+                            )
+                        )
+                    }
+                    if (mySeq != charmsSyncSeq || slots.isEmpty()) return@thread
+                    CharmOverlayService.latestCharmSlots = slots
+                    CharmOverlayService.latestCharmBitmap = slots[0].bitmap
+                    selectedCharmName = if (slots.size > 1) "${slots.size} charms" else slots[0].name
+                    CharmOverlayService.activeInstance?.updateCharmSlotsDirect(slots)
+                } catch (_: Exception) {
+                }
             }
         }
 
