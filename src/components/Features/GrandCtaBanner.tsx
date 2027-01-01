@@ -49,34 +49,32 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
             <circle cx="75%" cy="50%" r="620" fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeOpacity="0.05" />
           </svg>
 
-          {/* Hanging Charm Rig on the Right (Desktop & Tablet: zero text overlap) */}
+          {/* Hanging Charm Rig on the Right (Desktop & Tablet: hangs down to the Windows button level) */}
           <div className="hidden sm:block absolute right-10 md:right-20 lg:right-32 top-0 w-48 sm:w-56 h-full z-20 pointer-events-auto">
             <RealisticHangingCharm
               charmId="evil-eye"
               ropeStyle="thread"
-              ropeLength={95}
+              ropeLength={255}
               scale={1.45}
               initialSwing={12}
               className="w-full h-full"
             />
           </div>
 
-          {/* Mobile: Compact Hanging Charm tucked cleanly at top-right ABOVE text */}
-          <div className="sm:hidden relative w-full h-36 -mt-8 mb-2 flex justify-center pointer-events-auto">
-            <div className="w-36 h-36">
-              <RealisticHangingCharm
-                charmId="evil-eye"
-                ropeStyle="thread"
-                ropeLength={48}
-                scale={0.95}
-                initialSwing={12}
-                className="w-full h-full"
-              />
-            </div>
+          {/* Mobile: Hanging Charm on right edge reaching right down to touch the Windows button */}
+          <div className="sm:hidden absolute right-2 top-0 w-28 h-[390px] z-20 pointer-events-auto">
+            <RealisticHangingCharm
+              charmId="evil-eye"
+              ropeStyle="thread"
+              ropeLength={235}
+              scale={0.95}
+              initialSwing={10}
+              className="w-full h-full"
+            />
           </div>
 
           {/* Left Content Area */}
-          <div className="relative z-20 max-w-2xl space-y-6 sm:space-y-7">
+          <div className="relative z-20 max-w-2xl space-y-6 sm:space-y-7 pr-16 sm:pr-0">
             
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2">
