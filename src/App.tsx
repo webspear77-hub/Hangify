@@ -187,9 +187,7 @@ export const App: React.FC = () => {
           onClose={() => {
             sound.playClick();
             setIsStandaloneApp(false);
-            if (window.location.hash === '#app' || window.location.hash === '#software') {
-              window.history.pushState(null, '', window.location.pathname);
-            }
+            window.history.replaceState(null, '', window.location.pathname);
           }}
         />
       </div>

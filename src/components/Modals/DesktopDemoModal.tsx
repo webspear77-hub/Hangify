@@ -4218,7 +4218,22 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
           {/* ================= RIGHT LIVE PREVIEW STAGE (TOGGLEABLE VIA BUTTON; HIDDEN BY DEFAULT FOR FULL BIG SCREEN) ================= */}
           {activeTab !== 'create' && showLivePreview && (
-            <div className="flex flex-col w-full md:w-80 lg:flex-1 min-h-[260px] md:min-h-0 relative bg-gradient-to-br from-[#FAFAF7] via-[#F4F6EE] to-[#EBF0DC] overflow-hidden border-t md:border-t-0 md:border-l border-neutral-200 shrink-0 animate-fadeIn">
+            <div className="fixed inset-0 z-[60] md:static md:z-auto flex flex-col w-full md:w-80 lg:flex-1 h-full md:h-auto min-h-[260px] md:min-h-0 bg-gradient-to-br from-[#FAFAF7] via-[#F4F6EE] to-[#EBF0DC] overflow-hidden md:border-l border-neutral-200 shrink-0 animate-fadeIn">
+              {/* Mobile Close Preview Bar */}
+              <div className="md:hidden flex items-center justify-between px-4 py-3 bg-[#141822] border-b border-white/10 z-30 shrink-0">
+                <span className="text-xs font-bold text-[#edeff5]">Live Charm Preview</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setShowLivePreview(false);
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-[#90B800] text-[#0B0D12] text-xs font-bold flex items-center gap-1.5"
+                >
+                  <EyeOff size={13} />
+                  <span>Hide Preview</span>
+                </button>
+              </div>
               {/* Concentric Wallpaper Rings */}
               <svg
                 className="absolute inset-0 w-full h-full pointer-events-none"
