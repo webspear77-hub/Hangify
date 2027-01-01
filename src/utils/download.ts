@@ -9,7 +9,8 @@ export type Platform =
   | 'windows-arm64'
   | 'mac'
   | 'mac-zip'
-  | 'android';
+  | 'android'
+  | 'ios';
 
 export interface DownloadOptions {
   platform?: Platform;
@@ -54,6 +55,8 @@ export const OFFICIAL_DOWNLOADS = {
   // falling back automatically to the GitHub Releases mirror if missing or mid-upload)
   androidApk: `${SITE_DOWNLOADS}/android/Hangify-Android.apk`,
   androidApkMirror: `${RELEASES}/Hangify-Android.apk`,
+  // Direct Apple Configuration Profile (Web Clip) for iPhone & iPad full-screen Home Screen install
+  iosProfile: '/ios/Hangify-iOS.mobileconfig',
   // Releases page
   releases: '/#download',
 };
@@ -119,6 +122,15 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
       fallbackUrl = OFFICIAL_DOWNLOADS.androidApkMirror;
       filename = 'Hangify-Android.apk';
       break;
+    case 'ios':
+      trackSoftwareDownload('ios', 'Hangify-iOS.mobileconfig');
+      // Navigate directly without `download` attribute so iOS/iPadOS Safari opens the native
+      // Configuration Profile ("Profile Downloaded") installer prompt instead of saving to Files.
+      window.location.href = OFFICIAL_DOWNLOADS.iosProfile;
+      if (options?.onSuccess) {
+        options.onSuccess();
+      }
+      return;
     default:
       url = OFFICIAL_DOWNLOADS.windowsInstaller;
       fallbackUrl = OFFICIAL_DOWNLOADS.windowsMirror;

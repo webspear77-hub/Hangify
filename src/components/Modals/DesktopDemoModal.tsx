@@ -2018,15 +2018,15 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       type="button"
                       onClick={() => {
                         setShowGetAppMenu(false);
-                        sound.playClick();
+                        handleDownload('ios');
                         setMobileInstallGuide('ios');
                       }}
                       className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
                     >
                       <Tablet size={14} className="text-[#b7e21e] shrink-0" />
                       <div>
-                        <div>iPad / iOS (PWA)</div>
-                        <div className="text-[10px] font-normal text-[#98a0b4]">Safari → Share → Add to Home</div>
+                        <div>iPad / iOS (.mobileconfig)</div>
+                        <div className="text-[10px] font-normal text-[#98a0b4]">Direct download • Full-screen app</div>
                       </div>
                     </button>
                   </div>
@@ -4733,10 +4733,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
               ) : (
                 <>
                   <li className="rounded-2xl bg-white/5 border border-white/10 p-3">
-                    1. Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> button.
+                    1. In <strong>Safari</strong>, tap <strong>Allow</strong> when asked to download the Hangify profile.
                   </li>
                   <li className="rounded-2xl bg-white/5 border border-white/10 p-3">
-                    2. Scroll down and tap <strong>Add to Home Screen</strong>.
+                    2. Open <strong>Settings → Profile Downloaded → Install</strong> (enter passcode once). Or use <strong>Share → Add to Home Screen</strong>.
                   </li>
                 </>
               )}

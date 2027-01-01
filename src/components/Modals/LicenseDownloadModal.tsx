@@ -17,6 +17,7 @@ const PLATFORM_LABEL: Record<Platform, string> = {
   mac: 'macOS (.dmg)',
   'mac-zip': 'macOS (.zip)',
   android: 'Android (.apk)',
+  ios: 'iPad / iOS (.mobileconfig)',
 };
 
 export const LicenseDownloadModal: React.FC<LicenseDownloadModalProps> = ({

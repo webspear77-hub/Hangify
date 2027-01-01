@@ -164,14 +164,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                 )}
               </button>
 
-              {/* Primary: Install for iPad / iOS */}
+              {/* Primary: Download for iPad / iOS (.mobileconfig Web Clip) */}
               <button
                 type="button"
-                onClick={handleIpadInstall}
+                onClick={() => {
+                  sound.playClick();
+                  setShowPlatformMenu(false);
+                  downloadOrbitKeeps({ platform: 'ios' });
+                  setShowIpadModal(true);
+                }}
                 className="group relative px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-white hover:bg-[#F7FAE8] border-2 border-[#90B800] text-[#111827] font-semibold text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 transition-all duration-300 shadow-sm active:scale-95"
               >
                 <Tablet size={18} className="text-[#7A9C00]" />
-                <span>Install for iPad / iOS</span>
+                <span>Download iPad / iOS</span>
                 <ArrowUpRight
                   size={18}
                   className="text-[#7A9C00] transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
@@ -289,10 +294,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   </button>
                   <button
                     type="button"
-                    onClick={handleIpadInstall}
+                    onClick={() => {
+                      sound.playClick();
+                      setShowPlatformMenu(false);
+                      downloadOrbitKeeps({ platform: 'ios' });
+                      setShowIpadModal(true);
+                    }}
                     className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
                   >
                     <Tablet size={15} className="text-[#7A9C00]" />
+                    <div>
+                      <div className="font-semibold text-neutral-900">iPad / iOS Profile (.mobileconfig)</div>
+                      <div className="text-[10px] text-neutral-500">Direct download • Full-screen app icon</div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleIpadInstall}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
+                  >
+                    <Tablet size={15} className="text-neutral-400" />
                     <div>
                       <div className="font-semibold text-neutral-900">iPad / iOS Web App (PWA)</div>
                       <div className="text-[10px] text-neutral-500">Safari → Share → Add to Home Screen</div>
@@ -376,8 +397,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   className="w-12 h-12 rounded-2xl border border-neutral-200 shadow-sm"
                 />
                 <div>
-                  <h3 className="text-lg font-extrabold text-[#111827]">Install Hangify on iPad</h3>
-                  <p className="text-xs text-neutral-500">Takes 5 seconds in Safari — free, no App Store</p>
+                  <h3 className="text-lg font-extrabold text-[#111827]">Install Hangify on iPhone &amp; iPad</h3>
+                  <p className="text-xs text-neutral-500">Direct Web Clip download — free, no App Store needed</p>
                 </div>
               </div>
               <button
@@ -396,7 +417,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   <Share size={16} />
                 </span>
                 <span>
-                  Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> button.
+                  In <strong>Safari</strong>, tap <strong>Allow</strong> when asked to download the Hangify profile.
                 </span>
               </li>
               <li className="flex items-center gap-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3">
@@ -404,7 +425,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   <PlusSquare size={16} />
                 </span>
                 <span>
-                  Scroll down and tap <strong>Add to Home Screen</strong>.
+                  Open <strong>Settings → Profile Downloaded</strong> (or General → VPN &amp; Device Management) and tap <strong>Install</strong>.
                 </span>
               </li>
               <li className="flex items-center gap-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3">
@@ -412,17 +433,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   <Check size={16} />
                 </span>
                 <span>
-                  Tap <strong>Add</strong> — Hangify opens full-screen from your Home Screen.
+                  Enter your passcode to confirm — <strong>Hangify</strong> appears full-screen on your Home Screen. (Or use <strong>Share → Add to Home Screen</strong> in Safari.)
                 </span>
               </li>
             </ol>
 
             <div className="flex items-center gap-2.5 pt-1">
               <a
-                href="./?app=true"
+                href="/ios/Hangify-iOS.mobileconfig"
                 className="flex-1 text-center px-4 py-3 rounded-full bg-[#90B800] hover:bg-[#7D9F00] text-white font-semibold text-sm transition-colors"
               >
-                Open Hangify App Now
+                Download Profile
               </a>
               <button
                 type="button"

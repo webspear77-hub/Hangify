@@ -18,7 +18,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
     }
   };
 
-  const handleDownload = (platform: 'windows' | 'mac' | 'android' = 'windows') => {
+  const handleDownload = (platform: 'windows' | 'mac' | 'android' | 'ios' = 'windows') => {
     downloadOrbitKeeps({ platform });
   };
 
@@ -132,7 +132,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
               <button
                 type="button"
                 onClick={() => {
-                  sound.playClick();
+                  handleDownload('ios');
                   window.dispatchEvent(
                     new CustomEvent('hangify:open-pwa-install', { detail: { platform: 'ios' } })
                   );

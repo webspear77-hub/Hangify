@@ -50,7 +50,16 @@ DirectoryIndex index.html index.php
   AddType text/javascript .js .mjs
   AddType text/css .css
   AddType application/vnd.android.package-archive .apk
+  AddType application/x-apple-aspen-config .mobileconfig
   AddEncoding gzip .svgz
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.mobileconfig$">
+    Header set Content-Type "application/x-apple-aspen-config"
+    Header set Content-Disposition "inline; filename=\"Hangify-iOS.mobileconfig\""
+    Header set X-Content-Type-Options "nosniff"
+  </FilesMatch>
 </IfModule>
 
 # Enable Browser Caching
@@ -59,4 +68,5 @@ DirectoryIndex index.html index.php
   ExpiresDefault "access plus 1 month"
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType application/json "access plus 0 seconds"
+  ExpiresByType application/x-apple-aspen-config "access plus 0 seconds"
 </IfModule>
