@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Play, Check, Apple, Monitor, Tablet, Smartphone, Share, PlusSquare, MoreVertical, X } from 'lucide-react';
 import { Hero3DScene } from './Hero3DScene';
 import { sound } from '../../utils/sound';
-import { Platform } from '../../utils/download';
+import { Platform, downloadOrbitKeeps } from '../../utils/download';
 import { LicenseDownloadModal } from '../Modals/LicenseDownloadModal';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -178,14 +178,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                 />
               </button>
 
-              {/* Primary: Install for Android */}
+              {/* Primary: Download Android APK */}
               <button
                 type="button"
-                onClick={handleAndroidInstall}
+                onClick={() => {
+                  sound.playClick();
+                  setShowPlatformMenu(false);
+                  downloadOrbitKeeps({ platform: 'android' });
+                }}
                 className="group relative px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-white hover:bg-[#F7FAE8] border-2 border-[#90B800] text-[#111827] font-semibold text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 transition-all duration-300 shadow-sm active:scale-95"
               >
                 <Smartphone size={18} className="text-[#7A9C00]" />
-                <span>Install for Android</span>
+                <span>Download Android (.apk)</span>
                 <ArrowUpRight
                   size={18}
                   className="text-[#7A9C00] transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
@@ -296,10 +300,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                   </button>
                   <button
                     type="button"
-                    onClick={handleAndroidInstall}
+                    onClick={() => {
+                      sound.playClick();
+                      setShowPlatformMenu(false);
+                      downloadOrbitKeeps({ platform: 'android' });
+                    }}
                     className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
                   >
                     <Smartphone size={15} className="text-[#7A9C00]" />
+                    <div>
+                      <div className="font-semibold text-neutral-900">Android App (.apk)</div>
+                      <div className="text-[10px] text-neutral-500">Direct install • Floating charm overlay</div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAndroidInstall}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
+                  >
+                    <Smartphone size={15} className="text-neutral-400" />
                     <div>
                       <div className="font-semibold text-neutral-900">Android Web App (PWA)</div>
                       <div className="text-[10px] text-neutral-500">Chrome → ⋮ Menu → Install app</div>

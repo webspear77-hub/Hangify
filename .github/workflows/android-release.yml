@@ -25,13 +25,36 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Cache persistent Android debug keystore (same signature across updates)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: hangify-android-debug-keystore-v1
+
+      - name: Ensure debug keystore exists
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Build Android APK (Debug signed for direct install)
+      - name: Build Android APK (Consistently signed for smooth updates)
         working-directory: android
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Rename APK
@@ -53,3 +76,25 @@ jobs:
           else
             gh release create "$TAG" Hangify-Android.apk --title "Hangify $TAG" --notes "Includes Hangify-Android.apk with floating overlay charm service."
           fi
+
+      - name: Stage APK for website downloads folder
+        run: |
+          rm -rf apk-ftp && mkdir -p apk-ftp
+          cp Hangify-Android.apk apk-ftp/Hangify-Android.apk
+          ls -lh apk-ftp
+
+      - name: Upload Hangify-Android.apk to Hostinger website (/downloads/android/)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        if: ${{ env.FTP_SERVER != '' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Dedicated subfolder so this sync NEVER touches Windows .exe files in ./downloads/
+          local-dir: ./apk-ftp/
+          server-dir: ./downloads/android/
+          timeout: 300000

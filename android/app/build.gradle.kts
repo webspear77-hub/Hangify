@@ -11,7 +11,7 @@ android {
         applicationId = "com.hangify.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
+        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "2.4.0"
     }
 

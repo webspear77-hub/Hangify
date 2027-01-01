@@ -18,7 +18,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
     }
   };
 
-  const handleDownload = (platform: 'windows' | 'mac' = 'windows') => {
+  const handleDownload = (platform: 'windows' | 'mac' | 'android' = 'windows') => {
     downloadOrbitKeeps({ platform });
   };
 
@@ -118,16 +118,11 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
 
               <button
                 type="button"
-                onClick={() => {
-                  sound.playClick();
-                  window.dispatchEvent(
-                    new CustomEvent('hangify:open-pwa-install', { detail: { platform: 'android' } })
-                  );
-                }}
+                onClick={() => handleDownload('android')}
                 className="group px-5 sm:px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
               >
                 <Smartphone size={17} className="text-[#E1E100]" />
-                <span>Android</span>
+                <span>Android (.apk)</span>
                 <ArrowUpRight
                   size={15}
                   className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"

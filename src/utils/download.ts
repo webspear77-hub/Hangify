@@ -8,7 +8,8 @@ export type Platform =
   | 'windows-portable'
   | 'windows-arm64'
   | 'mac'
-  | 'mac-zip';
+  | 'mac-zip'
+  | 'android';
 
 export interface DownloadOptions {
   platform?: Platform;
@@ -49,6 +50,10 @@ export const OFFICIAL_DOWNLOADS = {
   macZip: 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.zip',
   // Runs without installing anything (no administrator rights, leaves nothing behind)
   windowsPortable: `${SITE_DOWNLOADS}/Hangify-win-x64-Portable.exe`,
+  // Native Android APK with floating charm overlay (served from Hostinger /downloads/android/,
+  // falling back automatically to the GitHub Releases mirror if missing or mid-upload)
+  androidApk: `${SITE_DOWNLOADS}/android/Hangify-Android.apk`,
+  androidApkMirror: `${RELEASES}/Hangify-Android.apk`,
   // Releases page
   releases: '/#download',
 };
@@ -108,6 +113,11 @@ export const downloadOrbitKeeps = (options?: DownloadOptions) => {
     case 'mac-zip':
       url = OFFICIAL_DOWNLOADS.macZip;
       filename = 'Hangify-macOS.zip';
+      break;
+    case 'android':
+      url = OFFICIAL_DOWNLOADS.androidApk;
+      fallbackUrl = OFFICIAL_DOWNLOADS.androidApkMirror;
+      filename = 'Hangify-Android.apk';
       break;
     default:
       url = OFFICIAL_DOWNLOADS.windowsInstaller;

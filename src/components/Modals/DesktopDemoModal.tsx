@@ -2004,15 +2004,14 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       type="button"
                       onClick={() => {
                         setShowGetAppMenu(false);
-                        sound.playClick();
-                        setMobileInstallGuide('android');
+                        handleDownload('android');
                       }}
                       className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
                     >
                       <Smartphone size={14} className="text-[#b7e21e] shrink-0" />
                       <div>
-                        <div>Android (PWA)</div>
-                        <div className="text-[10px] font-normal text-[#98a0b4]">Chrome → ⋮ → Install app</div>
+                        <div>Android (.apk)</div>
+                        <div className="text-[10px] font-normal text-[#98a0b4]">Direct install • Floating charm</div>
                       </div>
                     </button>
                     <button

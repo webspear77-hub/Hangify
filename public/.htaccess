@@ -49,6 +49,7 @@ DirectoryIndex index.html index.php
   AddType image/webp .webp
   AddType text/javascript .js .mjs
   AddType text/css .css
+  AddType application/vnd.android.package-archive .apk
   AddEncoding gzip .svgz
 </IfModule>
 

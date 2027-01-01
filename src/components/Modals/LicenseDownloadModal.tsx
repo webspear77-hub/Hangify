@@ -16,6 +16,7 @@ const PLATFORM_LABEL: Record<Platform, string> = {
   'windows-arm64': 'Windows ARM64',
   mac: 'macOS (.dmg)',
   'mac-zip': 'macOS (.zip)',
+  android: 'Android (.apk)',
 };
 
 export const LicenseDownloadModal: React.FC<LicenseDownloadModalProps> = ({
