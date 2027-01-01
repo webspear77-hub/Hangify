@@ -254,6 +254,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const isMobileDevice =
     isAndroidApp ||
     (typeof window !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+  const maxCharmSize = isMobileDevice ? 300 : 180;
 
   // Window Maximized State (supports native desktop Electron & web fullscreen)
   const [isWindowMaximized, setIsWindowMaximized] = useState(false);
@@ -1078,7 +1079,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         try {
-          const maxDim = 320;
+          const maxDim = 640;
           const iw = img.naturalWidth || img.width || maxDim;
           const ih = img.naturalHeight || img.height || maxDim;
           const scale = maxDim / Math.max(iw, ih, 1);
@@ -1160,7 +1161,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     const ropeUrl = toAbsUrl(ROPE_IMAGE_PATHS[selectedRopeStyle] || '/ropes/thread.png');
     const ropeLenDp = Math.max(55, Math.min(380, Math.round(ropeLengthPx * 0.55 + 55)));
     const ropeWidDp = Math.max(3, Math.min(24, ropeWidthPx));
-    const sizePct = Math.max(60, Math.min(180, Math.round(charmSizePercent)));
+    const sizePct = Math.max(60, Math.min(300, Math.round(charmSizePercent)));
     try {
       androidBridge.updateOverlay(
         items[0].dataUrl,
@@ -1195,7 +1196,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     const ropeUrl = toAbsUrl(ROPE_IMAGE_PATHS[selectedRopeStyle] || '/ropes/thread.png');
     const ropeLenDp = Math.max(55, Math.min(380, Math.round(ropeLengthPx * 0.55 + 55)));
     const ropeWidDp = Math.max(3, Math.min(24, ropeWidthPx));
-    const sizePct = Math.max(60, Math.min(180, Math.round(charmSizePercent)));
+    const sizePct = Math.max(60, Math.min(300, Math.round(charmSizePercent)));
     const horizPct = Math.max(10, Math.min(92, horizontalPosPercent));
     const opacityPct = Math.max(20, Math.min(100, Math.round(charmOpacity)));
     const isElastic = ropeType === 'elastic';
@@ -2266,13 +2267,13 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                     <input
                       type="range"
                       min="60"
-                      max="180"
+                      max={maxCharmSize}
                       value={charmSizePercent}
                       onChange={(e) => setCharmSizePercent(Number(e.target.value))}
                       style={{
                         background: `linear-gradient(to right, #90B800 0%, #90B800 ${
-                          ((charmSizePercent - 60) / 120) * 100
-                        }%, #E5E7EB ${((charmSizePercent - 60) / 120) * 100}%, #E5E7EB 100%)`,
+                          ((charmSizePercent - 60) / (maxCharmSize - 60)) * 100
+                        }%, #E5E7EB ${((charmSizePercent - 60) / (maxCharmSize - 60)) * 100}%, #E5E7EB 100%)`,
                       }}
                       className="charm-size-slider w-full appearance-none cursor-pointer"
                     />
@@ -3810,11 +3811,11 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       <input
                         type="range"
                         min="60"
-                        max="180"
+                        max={maxCharmSize}
                         value={charmSizePercent}
                         onChange={(e) => setCharmSizePercent(Number(e.target.value))}
                         style={{
-                          background: `linear-gradient(to right, #90B800 0%, #90B800 ${((charmSizePercent - 60) / 120) * 100}%, #E5E7EB ${((charmSizePercent - 60) / 120) * 100}%, #E5E7EB 100%)`,
+                          background: `linear-gradient(to right, #90B800 0%, #90B800 ${((charmSizePercent - 60) / (maxCharmSize - 60)) * 100}%, #E5E7EB ${((charmSizePercent - 60) / (maxCharmSize - 60)) * 100}%, #E5E7EB 100%)`,
                         }}
                         className="appearance-purple-slider w-full cursor-pointer"
                       />

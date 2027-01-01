@@ -508,7 +508,7 @@ class CharmOverlayService : Service() {
             private set
         var ropeWidthPx = initialRopeWidthPx.coerceIn(3f * density, 24f * density)
             private set
-        var charmSizePercent = initialCharmSizePercent.coerceIn(60, 180)
+        var charmSizePercent = initialCharmSizePercent.coerceIn(60, 300)
             private set
         var horizPct = initialHorizPct.coerceIn(10f, 92f)
             private set
@@ -586,7 +586,21 @@ class CharmOverlayService : Service() {
         }
 
         private fun computeCharmDims(bmp: Bitmap): Pair<Float, Float> {
-            val baseBox = (74f * density) * (charmSizePercent / 100f)
+            val (_, screenH) = getScreenSize()
+            val maxFrac = when (slots.size) {
+                3 -> 0.25f
+                2 -> 0.34f
+                else -> 0.50f // Full slider = exact half of mobile screen height!
+            }
+            val maxTargetBox = screenH * maxFrac
+            val base100 = 76f * density
+            val baseBox = if (charmSizePercent <= 145) {
+                base100 * (charmSizePercent / 100f)
+            } else {
+                val mid = base100 * 1.45f
+                val frac = ((charmSizePercent - 145f) / (300f - 145f)).coerceIn(0f, 1f)
+                mid + (max(mid, maxTargetBox) - mid) * frac
+            }
             val bw = bmp.width.toFloat().coerceAtLeast(1f)
             val bh = bmp.height.toFloat().coerceAtLeast(1f)
             val scale = min(baseBox / bw, baseBox / bh)
@@ -608,7 +622,7 @@ class CharmOverlayService : Service() {
         ) {
             ropeLength = lengthPx.coerceIn(55f * density, 380f * density)
             ropeWidthPx = widthPx.coerceIn(3f * density, 24f * density)
-            charmSizePercent = sizePercent.coerceIn(60, 180)
+            charmSizePercent = sizePercent.coerceIn(60, 300)
             horizPct = horizontalPercent.coerceIn(10f, 92f)
             opacityFraction = (opacityPct.coerceIn(20, 100) / 100f)
             isElastic = elastic

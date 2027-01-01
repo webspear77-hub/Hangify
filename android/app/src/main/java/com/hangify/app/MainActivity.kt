@@ -309,7 +309,7 @@ class MainActivity : AppCompatActivity() {
             if (ropeUrl.isNotBlank()) selectedRopeUrl = ropeUrl
             selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 380)
             selectedRopeWidthDp = ropeWidthDp.coerceIn(3f, 24f)
-            selectedCharmSizePercent = charmSizePercent.coerceIn(60, 180)
+            selectedCharmSizePercent = charmSizePercent.coerceIn(60, 300)
             selectedHorizPct = horizPct.coerceIn(10f, 92f)
             selectedOpacityPct = opacityPct.coerceIn(20, 100)
             selectedIsElastic = isElastic
@@ -339,7 +339,7 @@ class MainActivity : AppCompatActivity() {
             if (ropeUrl.isNotBlank()) selectedRopeUrl = ropeUrl
             selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 380)
             selectedRopeWidthDp = ropeWidthDp.coerceIn(3f, 24f)
-            selectedCharmSizePercent = charmSizePercent.coerceIn(60, 180)
+            selectedCharmSizePercent = charmSizePercent.coerceIn(60, 300)
             CharmOverlayService.activeInstance?.updateConfigDirect(
                 selectedRopeUrl,
                 selectedRopeLengthDp,
