@@ -248,6 +248,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   // Live Preview Stage visibility (Hidden by default on startup for full big screen attractive view)
   const [showLivePreview, setShowLivePreview] = useState(false);
   const [showGetAppMenu, setShowGetAppMenu] = useState(false);
+  const [mobileInstallGuide, setMobileInstallGuide] = useState<null | 'android' | 'ios'>(null);
 
   // Window Maximized State (supports native desktop Electron & web fullscreen)
   const [isWindowMaximized, setIsWindowMaximized] = useState(false);
@@ -1814,7 +1815,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       onClick={() => {
                         setShowGetAppMenu(false);
                         sound.playClick();
-                        alert('To install on Android: open Chrome menu (⋮) → Install app / Add to Home screen.');
+                        setMobileInstallGuide('android');
                       }}
                       className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
                     >
@@ -1829,7 +1830,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       onClick={() => {
                         setShowGetAppMenu(false);
                         sound.playClick();
-                        alert('To install on iPad / iOS: open Safari → tap Share → Add to Home Screen.');
+                        setMobileInstallGuide('ios');
                       }}
                       className="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-xs font-semibold text-[#edeff5]"
                     >
@@ -4432,6 +4433,77 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         isOpen={isSupportSheetOpen}
         onClose={() => setIsSupportSheetOpen(false)}
       />
+
+      {/* In-modal Android / iOS Install Guide (never blocked by alert popups) */}
+      {mobileInstallGuide && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => setMobileInstallGuide(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl border p-5 shadow-2xl space-y-4"
+            style={{
+              backgroundColor: '#141822',
+              borderColor: 'rgba(144, 184, 0, 0.35)',
+              color: '#EDEFF5',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {mobileInstallGuide === 'android' ? (
+                  <Smartphone size={22} className="text-[#b7e21e] shrink-0" />
+                ) : (
+                  <Tablet size={22} className="text-[#b7e21e] shrink-0" />
+                )}
+                <div>
+                  <h4 className="text-base font-extrabold text-white">
+                    {mobileInstallGuide === 'android' ? 'Install Hangify on Android' : 'Install Hangify on iPad / iOS'}
+                  </h4>
+                  <p className="text-xs text-[#98a0b4]">
+                    {mobileInstallGuide === 'android' ? 'Takes 5 seconds in Chrome' : 'Takes 5 seconds in Safari'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileInstallGuide(null)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-[#98a0b4]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <ol className="space-y-2.5 text-xs text-[#EDEFF5]">
+              {mobileInstallGuide === 'android' ? (
+                <>
+                  <li className="rounded-2xl bg-white/5 border border-white/10 p-3">
+                    1. Tap the <strong>⋮ Menu</strong> button at the top right of Google Chrome.
+                  </li>
+                  <li className="rounded-2xl bg-white/5 border border-white/10 p-3">
+                    2. Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>) and confirm.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="rounded-2xl bg-white/5 border border-white/10 p-3">
+                    1. Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> button.
+                  </li>
+                  <li className="rounded-2xl bg-white/5 border border-white/10 p-3">
+                    2. Scroll down and tap <strong>Add to Home Screen</strong>.
+                  </li>
+                </>
+              )}
+            </ol>
+            <button
+              type="button"
+              onClick={() => setMobileInstallGuide(null)}
+              className="w-full py-2.5 rounded-full bg-[#90B800] hover:bg-[#7D9F00] font-bold text-xs text-[#0B0D12]"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

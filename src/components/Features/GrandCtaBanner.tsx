@@ -116,9 +116,14 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
                 />
               </button>
 
-              <a
-                href="./?app=true"
-                onClick={() => sound.playClick()}
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  window.dispatchEvent(
+                    new CustomEvent('hangify:open-pwa-install', { detail: { platform: 'android' } })
+                  );
+                }}
                 className="group px-5 sm:px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
               >
                 <Smartphone size={17} className="text-[#E1E100]" />
@@ -127,11 +132,16 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
                   size={15}
                   className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                 />
-              </a>
+              </button>
 
-              <a
-                href="./?app=true"
-                onClick={() => sound.playClick()}
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  window.dispatchEvent(
+                    new CustomEvent('hangify:open-pwa-install', { detail: { platform: 'ios' } })
+                  );
+                }}
                 className="group px-5 sm:px-6 py-3.5 rounded-2xl bg-[#182600] hover:bg-black text-white text-sm sm:text-base font-bold shadow-2xl flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-[0_15px_30px_rgba(0,0,0,0.4)] active:scale-95"
               >
                 <Tablet size={17} className="text-[#E1E100]" />
@@ -140,7 +150,7 @@ export const GrandCtaBanner: React.FC<GrandCtaBannerProps> = ({ onOpenDemo }) =>
                   size={15}
                   className="transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
                 />
-              </a>
+              </button>
 
               <button
                 onClick={() => {

@@ -28,8 +28,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
       e.preventDefault();
       setInstallPrompt(e as BeforeInstallPromptEvent);
     };
+    const onOpenPwaGuide = (e: Event) => {
+      const platform = (e as CustomEvent<{ platform?: 'android' | 'ios' }>).detail?.platform;
+      if (platform === 'android') {
+        setShowAndroidModal(true);
+      } else {
+        setShowIpadModal(true);
+      }
+    };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('hangify:open-pwa-install', onOpenPwaGuide);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('hangify:open-pwa-install', onOpenPwaGuide);
+    };
   }, []);
 
   const handleIpadInstall = async () => {
