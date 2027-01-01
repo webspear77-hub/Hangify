@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, Play, Check, Apple, Monitor, Tablet, Share, PlusSquare, X } from 'lucide-react';
+import { ArrowUpRight, Play, Check, Apple, Monitor, Tablet, Smartphone, Share, PlusSquare, MoreVertical, X } from 'lucide-react';
 import { Hero3DScene } from './Hero3DScene';
 import { sound } from '../../utils/sound';
 import { Platform } from '../../utils/download';
@@ -19,6 +19,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
   const [downloadedPlatform, setDownloadedPlatform] = useState<Platform | null>(null);
   const [showPlatformMenu, setShowPlatformMenu] = useState(false);
   const [showIpadModal, setShowIpadModal] = useState(false);
+  const [showAndroidModal, setShowAndroidModal] = useState(false);
   const [licenseModalPlatform, setLicenseModalPlatform] = useState<Platform | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
@@ -41,6 +42,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
       return;
     }
     setShowIpadModal(true);
+  };
+
+  const handleAndroidInstall = async () => {
+    sound.playClick();
+    setShowPlatformMenu(false);
+    if (installPrompt) {
+      await installPrompt.prompt();
+      await installPrompt.userChoice.catch(() => undefined);
+      setInstallPrompt(null);
+      return;
+    }
+    setShowAndroidModal(true);
   };
 
   const handleDownload = (platform: Platform = 'windows') => {
@@ -153,6 +166,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                 />
               </button>
 
+              {/* Primary: Install for Android */}
+              <button
+                type="button"
+                onClick={handleAndroidInstall}
+                className="group relative px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-white hover:bg-[#F7FAE8] border-2 border-[#90B800] text-[#111827] font-semibold text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 transition-all duration-300 shadow-sm active:scale-95"
+              >
+                <Smartphone size={18} className="text-[#7A9C00]" />
+                <span>Install for Android</span>
+                <ArrowUpRight
+                  size={18}
+                  className="text-[#7A9C00] transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                />
+              </button>
+
               {/* Secondary: Try the demo */}
               <button
                 onClick={() => {
@@ -253,6 +280,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
                     <div>
                       <div className="font-semibold text-neutral-900">iPad / iOS Web App (PWA)</div>
                       <div className="text-[10px] text-neutral-500">Safari → Share → Add to Home Screen</div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAndroidInstall}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-neutral-100 flex items-center gap-3 text-neutral-800 transition-colors text-xs font-semibold"
+                  >
+                    <Smartphone size={15} className="text-[#7A9C00]" />
+                    <div>
+                      <div className="font-semibold text-neutral-900">Android Web App (PWA)</div>
+                      <div className="text-[10px] text-neutral-500">Chrome → ⋮ Menu → Install app</div>
                     </div>
                   </button>
                 </div>
@@ -366,6 +404,80 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
           </div>
         </div>
       )}
+      {/* Android Install Guide Modal */}
+      {showAndroidModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          onClick={() => setShowAndroidModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white border border-neutral-200 p-6 shadow-2xl space-y-5 text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <img
+                  src="./pwa-192x192.png"
+                  alt="Hangify"
+                  className="w-12 h-12 rounded-2xl border border-neutral-200 shadow-sm"
+                />
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#111827]">Install Hangify on Android</h3>
+                  <p className="text-xs text-neutral-500">Takes 5 seconds in Chrome — free, no Play Store needed</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close Android install guide"
+                onClick={() => setShowAndroidModal(false)}
+                className="p-1.5 rounded-full text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <ol className="space-y-3 text-sm text-neutral-700">
+              <li className="flex items-center gap-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3">
+                <span className="w-8 h-8 rounded-full bg-[#90B800]/15 text-[#7A9C00] flex items-center justify-center shrink-0">
+                  <MoreVertical size={16} />
+                </span>
+                <span>
+                  Open this page in <strong>Google Chrome</strong> and tap the <strong>⋮ Menu</strong> button at the top right.
+                </span>
+              </li>
+              <li className="flex items-center gap-3 rounded-2xl bg-neutral-50 border border-neutral-200/80 p-3">
+                <span className="w-8 h-8 rounded-full bg-[#90B800]/15 text-[#7A9C00] flex items-center justify-center shrink-0">
+                  <PlusSquare size={16} />
+                </span>
+                <span>
+                  Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>) and confirm <strong>Install</strong>.
+                </span>
+              </li>
+            </ol>
+
+            <p className="text-xs text-neutral-500">
+              Hangify will open full-screen like a native app from your home screen. A native floating-overlay Play Store app is coming next after beta testing!
+            </p>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <a
+                href="./?standalone=true"
+                className="px-4 py-3 rounded-full bg-[#90B800] hover:bg-[#7A9C00] text-white font-semibold text-sm transition-colors"
+              >
+                Open App View
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowAndroidModal(false)}
+                className="px-4 py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-semibold text-sm transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Website Free 1-PC Key & Download Modal */}
       <LicenseDownloadModal
         isOpen={licenseModalPlatform !== null}
