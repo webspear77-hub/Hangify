@@ -1065,11 +1065,12 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const activeSelectedCharmId = slotCharmIds[activeSlotIndex] || 'spiderManSwinging';
   const activeCharm = findCharm(activeSelectedCharmId);
 
-  // Live-sync selected charm (rasterized from SVG to crisp 320x320 transparent PNG so Android renders ALL 161+ charms!),
-  // real photographic rope texture, rope length, rope thickness, and charm size to the native Android overlay.
+  // 1) Rasterize selected SVG/PNG charm to 320x320 transparent PNG ONLY when the charm changes
+  const cachedAndroidCharmRef = useRef<{ url: string; data: string }>({ url: '', data: '' });
+
   useEffect(() => {
     const androidBridge = (window as any).HangifyAndroid;
-    if (!androidBridge?.updateOverlay) return;
+    if (!androidBridge) return;
     let cancelled = false;
 
     const toAbsUrl = (p: string) =>
@@ -1079,31 +1080,24 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
     const rawCharmUrl = toAbsUrl(activeCharm?.icon || '/charms/Evil-Eye.svg');
     const ropeUrl = toAbsUrl(ROPE_IMAGE_PATHS[selectedRopeStyle] || '/ropes/thread.png');
-    const ropeLenDp = Math.max(55, Math.min(260, Math.round(ropeLengthPx * 0.45 + 60)));
-    const ropeWidDp = Math.max(3, Math.min(18, ropeWidthPx));
-    const sizePct = Math.max(50, Math.min(220, Math.round(charmSizePercent)));
+    const ropeLenDp = Math.max(55, Math.min(380, Math.round(ropeLengthPx * 0.55 + 55)));
+    const ropeWidDp = Math.max(3, Math.min(24, ropeWidthPx));
+    const sizePct = Math.max(60, Math.min(180, Math.round(charmSizePercent)));
     const charmName = activeCharm?.name || 'Hangify Charm';
 
-    const pushToAndroid = (charmDataOrUrl: string) => {
+    const pushCharm = (dataOrUrl: string) => {
       if (cancelled) return;
+      cachedAndroidCharmRef.current = { url: rawCharmUrl, data: dataOrUrl };
       try {
-        androidBridge.updateOverlay(
-          charmDataOrUrl,
-          charmName,
-          ropeUrl,
-          ropeLenDp,
-          ropeWidDp,
-          sizePct
-        );
-      } catch {
-        // Fallback for older APK without 6-arg signature
-        try {
-          androidBridge.updateOverlay(charmDataOrUrl, charmName, ropeUrl, ropeLenDp, ropeWidDp);
-        } catch {}
-      }
+        androidBridge.updateOverlay(dataOrUrl, charmName, ropeUrl, ropeLenDp, ropeWidDp, sizePct);
+      } catch {}
     };
 
-    // Rasterize SVG/image onto offscreen 320x320 transparent PNG canvas for Android BitmapFactory
+    if (cachedAndroidCharmRef.current.url === rawCharmUrl && cachedAndroidCharmRef.current.data) {
+      pushCharm(cachedAndroidCharmRef.current.data);
+      return;
+    }
+
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -1115,7 +1109,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         canvas.height = size;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          pushToAndroid(rawCharmUrl);
+          pushCharm(rawCharmUrl);
           return;
         }
         const iw = img.naturalWidth || img.width || size;
@@ -1124,28 +1118,74 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         const dw = iw * scale;
         const dh = ih * scale;
         ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
-        const pngDataUrl = canvas.toDataURL('image/png');
-        pushToAndroid(pngDataUrl);
+        pushCharm(canvas.toDataURL('image/png'));
       } catch {
-        pushToAndroid(rawCharmUrl);
+        pushCharm(rawCharmUrl);
       }
     };
     img.onerror = () => {
-      if (!cancelled) pushToAndroid(rawCharmUrl);
+      if (!cancelled) pushCharm(rawCharmUrl);
     };
     img.src = rawCharmUrl;
 
     return () => {
       cancelled = true;
     };
+  }, [activeCharm?.id, activeCharm?.icon, activeCharm?.name]);
+
+  // 2) Instant 60fps numeric sync for sliders (NO SVG re-rasterization, NO service restart!)
+  useEffect(() => {
+    const androidBridge = (window as any).HangifyAndroid;
+    if (!androidBridge) return;
+    const toAbsUrl = (p: string) =>
+      p.startsWith('http') || p.startsWith('data:')
+        ? p
+        : `${window.location.origin}${p.startsWith('/') ? '' : '/'}${p}`;
+
+    const ropeUrl = toAbsUrl(ROPE_IMAGE_PATHS[selectedRopeStyle] || '/ropes/thread.png');
+    const ropeLenDp = Math.max(55, Math.min(380, Math.round(ropeLengthPx * 0.55 + 55)));
+    const ropeWidDp = Math.max(3, Math.min(24, ropeWidthPx));
+    const sizePct = Math.max(60, Math.min(180, Math.round(charmSizePercent)));
+    const horizPct = Math.max(10, Math.min(92, horizontalPosPercent));
+    const opacityPct = Math.max(20, Math.min(100, Math.round(charmOpacity)));
+    const isElastic = ropeType === 'elastic';
+
+    if (typeof androidBridge.updateConfig === 'function') {
+      try {
+        androidBridge.updateConfig(
+          ropeUrl,
+          ropeLenDp,
+          ropeWidDp,
+          sizePct,
+          horizPct,
+          opacityPct,
+          isElastic
+        );
+        return;
+      } catch {}
+    }
+
+    // Backward-compatible fallback for older APKs
+    if (typeof androidBridge.updateOverlay === 'function' && cachedAndroidCharmRef.current.data) {
+      try {
+        androidBridge.updateOverlay(
+          cachedAndroidCharmRef.current.data,
+          activeCharm?.name || 'Hangify Charm',
+          ropeUrl,
+          ropeLenDp,
+          ropeWidDp,
+          sizePct
+        );
+      } catch {}
+    }
   }, [
-    activeCharm?.id,
-    activeCharm?.icon,
-    activeCharm?.name,
     selectedRopeStyle,
     ropeLengthPx,
     ropeWidthPx,
     charmSizePercent,
+    horizontalPosPercent,
+    charmOpacity,
+    ropeType,
   ]);
 
   // Filter charms

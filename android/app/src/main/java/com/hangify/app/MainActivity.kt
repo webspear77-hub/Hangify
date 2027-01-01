@@ -21,7 +21,6 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
@@ -37,6 +36,9 @@ class MainActivity : AppCompatActivity() {
     private var selectedRopeLengthDp = 125
     private var selectedRopeWidthDp = 8.5f
     private var selectedCharmSizePercent = 145
+    private var selectedHorizPct = 82f
+    private var selectedOpacityPct = 100
+    private var selectedIsElastic = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -140,6 +142,7 @@ class MainActivity : AppCompatActivity() {
             val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
             if (bmp != null) {
                 CharmOverlayService.latestCharmBitmap = bmp
+                CharmOverlayService.activeInstance?.updateCharmBitmapDirect(bmp)
             }
         } catch (_: Exception) {
         }
@@ -175,7 +178,9 @@ class MainActivity : AppCompatActivity() {
             putExtra(CharmOverlayService.EXTRA_ROPE_PX, selectedRopeLengthDp)
             putExtra(CharmOverlayService.EXTRA_ROPE_WIDTH, selectedRopeWidthDp)
             putExtra(CharmOverlayService.EXTRA_CHARM_SIZE, selectedCharmSizePercent)
-            putExtra(CharmOverlayService.EXTRA_X_OFFSET, 85)
+            putExtra(CharmOverlayService.EXTRA_HORIZ_PCT, selectedHorizPct)
+            putExtra(CharmOverlayService.EXTRA_OPACITY, selectedOpacityPct)
+            putExtra(CharmOverlayService.EXTRA_ELASTIC, selectedIsElastic)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent)
@@ -221,6 +226,35 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Fast zero-latency numeric update (NO service restart, NO dropped slider frames!)
+        @JavascriptInterface
+        fun updateConfig(
+            ropeUrl: String,
+            ropeLengthDp: Int,
+            ropeWidthDp: Float,
+            charmSizePercent: Int,
+            horizPct: Float,
+            opacityPct: Int,
+            isElastic: Boolean
+        ) {
+            if (ropeUrl.isNotBlank()) selectedRopeUrl = ropeUrl
+            selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 380)
+            selectedRopeWidthDp = ropeWidthDp.coerceIn(3f, 24f)
+            selectedCharmSizePercent = charmSizePercent.coerceIn(60, 180)
+            selectedHorizPct = horizPct.coerceIn(10f, 92f)
+            selectedOpacityPct = opacityPct.coerceIn(20, 100)
+            selectedIsElastic = isElastic
+            CharmOverlayService.activeInstance?.updateConfigDirect(
+                selectedRopeUrl,
+                selectedRopeLengthDp,
+                selectedRopeWidthDp,
+                selectedCharmSizePercent,
+                selectedHorizPct,
+                selectedOpacityPct,
+                selectedIsElastic
+            )
+        }
+
         @JavascriptInterface
         fun updateOverlay(
             charmDataOrUrl: String,
@@ -231,17 +265,21 @@ class MainActivity : AppCompatActivity() {
             charmSizePercent: Int
         ) {
             decodeAndCacheBitmap(charmDataOrUrl)
-            runOnUiThread {
-                if (charmDataOrUrl.isNotBlank()) selectedCharmUrl = charmDataOrUrl
-                if (charmName.isNotBlank()) selectedCharmName = charmName
-                if (ropeUrl.isNotBlank()) selectedRopeUrl = ropeUrl
-                selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 260)
-                selectedRopeWidthDp = ropeWidthDp.coerceIn(3f, 18f)
-                selectedCharmSizePercent = charmSizePercent.coerceIn(50, 220)
-                if (CharmOverlayService.isRunning) {
-                    startCharmOverlay()
-                }
-            }
+            if (charmDataOrUrl.isNotBlank()) selectedCharmUrl = charmDataOrUrl
+            if (charmName.isNotBlank()) selectedCharmName = charmName
+            if (ropeUrl.isNotBlank()) selectedRopeUrl = ropeUrl
+            selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 380)
+            selectedRopeWidthDp = ropeWidthDp.coerceIn(3f, 24f)
+            selectedCharmSizePercent = charmSizePercent.coerceIn(60, 180)
+            CharmOverlayService.activeInstance?.updateConfigDirect(
+                selectedRopeUrl,
+                selectedRopeLengthDp,
+                selectedRopeWidthDp,
+                selectedCharmSizePercent,
+                selectedHorizPct,
+                selectedOpacityPct,
+                selectedIsElastic
+            )
         }
 
         @JavascriptInterface
