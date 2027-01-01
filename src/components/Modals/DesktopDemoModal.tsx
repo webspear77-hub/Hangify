@@ -1065,6 +1065,25 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const activeSelectedCharmId = slotCharmIds[activeSlotIndex] || 'spiderManSwinging';
   const activeCharm = findCharm(activeSelectedCharmId);
 
+  // Live-sync selected charm, real rope texture, rope length, and rope thickness to native Android overlay
+  useEffect(() => {
+    const androidBridge = (window as any).HangifyAndroid;
+    if (!androidBridge?.updateOverlay) return;
+    const toAbsUrl = (p: string) =>
+      p.startsWith('http') ? p : `${window.location.origin}${p.startsWith('/') ? '' : '/'}${p}`;
+    const charmUrl = toAbsUrl(activeCharm?.icon || '/charms/evil-eye.png');
+    const ropeUrl = toAbsUrl(ROPE_IMAGE_PATHS[selectedRopeStyle] || '/ropes/thread.png');
+    const ropeLenDp = Math.max(55, Math.min(240, Math.round(ropeLengthPx * 0.45 + 60)));
+    const ropeWidDp = Math.max(3, Math.min(18, ropeWidthPx));
+    androidBridge.updateOverlay(
+      charmUrl,
+      activeCharm?.name || 'Hangify Charm',
+      ropeUrl,
+      ropeLenDp,
+      ropeWidDp
+    );
+  }, [activeCharm?.id, activeCharm?.icon, activeCharm?.name, selectedRopeStyle, ropeLengthPx, ropeWidthPx]);
+
   // Filter charms
   const filteredCharms = charmsCatalog.filter((charm) => {
     const matchesSearch =
@@ -3424,10 +3443,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                   <h3 className="text-2xl font-bold text-neutral-900 tracking-tight">Appearance</h3>
                 </div>
 
-                {/* Section: Desktop charm visibility */}
+                {/* Section: Desktop / Mobile charm visibility */}
                 <div className="space-y-3 pb-5 border-b border-neutral-200">
                   <h4 className="text-base sm:text-lg font-bold text-neutral-900 tracking-tight">
-                    Desktop charm
+                    {isMobileDevice ? 'Mobile charm' : 'Desktop charm'}
                   </h4>
                   <button
                     type="button"

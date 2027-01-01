@@ -31,6 +31,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var toggleBtn: Button
     private var selectedCharmName = "Nazar Evil Eye"
     private var selectedCharmUrl = "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/evil-eye.png"
+    private var selectedRopeUrl = "https://dainty-lightskyblue-gull-75.hostingersite.com/ropes/thread.png"
+    private var selectedRopeLengthDp = 130
+    private var selectedRopeWidthDp = 7f
 
     private val builtInCharms = listOf(
         "Nazar Evil Eye" to "https://dainty-lightskyblue-gull-75.hostingersite.com/charms/evil-eye.png",
@@ -70,7 +73,6 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
-        // Bottom floating native bar to Hang / Switch Charm over other Android apps
         val density = resources.displayMetrics.density
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -163,7 +165,7 @@ class MainActivity : AppCompatActivity() {
                 selectedCharmUrl = url
                 Toast.makeText(this, "Selected: $name", Toast.LENGTH_SHORT).show()
                 if (CharmOverlayService.isRunning) {
-                    startCharmOverlay(url, name)
+                    startCharmOverlay()
                 } else {
                     ensurePermissionAndStartOverlay()
                 }
@@ -187,23 +189,24 @@ class MainActivity : AppCompatActivity() {
                 .show()
             return
         }
-        startCharmOverlay(selectedCharmUrl, selectedCharmName)
+        startCharmOverlay()
     }
 
-    private fun startCharmOverlay(charmUrl: String, charmName: String) {
+    private fun startCharmOverlay() {
         val intent = Intent(this, CharmOverlayService::class.java).apply {
             action = CharmOverlayService.ACTION_SHOW
-            putExtra(CharmOverlayService.EXTRA_CHARM_URL, charmUrl)
-            putExtra(CharmOverlayService.EXTRA_CHARM_NAME, charmName)
-            putExtra(CharmOverlayService.EXTRA_ROPE_PX, 130)
-            putExtra(CharmOverlayService.EXTRA_X_OFFSET, 110)
+            putExtra(CharmOverlayService.EXTRA_CHARM_URL, selectedCharmUrl)
+            putExtra(CharmOverlayService.EXTRA_CHARM_NAME, selectedCharmName)
+            putExtra(CharmOverlayService.EXTRA_ROPE_URL, selectedRopeUrl)
+            putExtra(CharmOverlayService.EXTRA_ROPE_PX, selectedRopeLengthDp)
+            putExtra(CharmOverlayService.EXTRA_ROPE_WIDTH, selectedRopeWidthDp)
+            putExtra(CharmOverlayService.EXTRA_X_OFFSET, 95)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent)
         } else {
             startService(intent)
         }
-        Toast.makeText(this, "$charmName is hanging over your screen!", Toast.LENGTH_SHORT).show()
         toggleBtn.postDelayed({ updateToggleLabel() }, 250)
     }
 
@@ -219,7 +222,7 @@ class MainActivity : AppCompatActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_OVERLAY && Settings.canDrawOverlays(this)) {
-            startCharmOverlay(selectedCharmUrl, selectedCharmName)
+            startCharmOverlay()
         }
     }
 
@@ -239,6 +242,26 @@ class MainActivity : AppCompatActivity() {
                 selectedCharmUrl = charmUrl
                 selectedCharmName = charmName
                 ensurePermissionAndStartOverlay()
+            }
+        }
+
+        @JavascriptInterface
+        fun updateOverlay(
+            charmUrl: String,
+            charmName: String,
+            ropeUrl: String,
+            ropeLengthDp: Int,
+            ropeWidthDp: Float
+        ) {
+            runOnUiThread {
+                if (charmUrl.isNotBlank()) selectedCharmUrl = charmUrl
+                if (charmName.isNotBlank()) selectedCharmName = charmName
+                if (ropeUrl.isNotBlank()) selectedRopeUrl = ropeUrl
+                selectedRopeLengthDp = ropeLengthDp.coerceIn(55, 240)
+                selectedRopeWidthDp = ropeWidthDp.coerceIn(3f, 18f)
+                if (CharmOverlayService.isRunning) {
+                    startCharmOverlay()
+                }
             }
         }
 
