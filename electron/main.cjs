@@ -9,10 +9,76 @@
 //  - Single Instance Lock
 //
 
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, globalShortcut, session, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, globalShortcut, session, nativeImage, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const url = require('url');
+const crypto = require('crypto');
+const os = require('os');
+const { execSync } = require('child_process');
+
+const LICENSE_API_BASE = 'https://dainty-lightskyblue-gull-75.hostingersite.com/api/license.php';
+
+function getRawMachineId() {
+  try {
+    if (process.platform === 'win32') {
+      const out = execSync('reg query "HKLM\\SOFTWARE\\Microsoft\\Cryptography" /v MachineGuid', {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      const m = out.match(/MachineGuid\s+REG_SZ\s+([^\r\n]+)/i);
+      if (m && m[1]) return m[1].trim();
+    } else if (process.platform === 'darwin') {
+      const out = execSync('ioreg -rd1 -c IOPlatformExpertDevice', {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      const m = out.match(/"IOPlatformUUID"\s*=\s*"([^"]+)"/);
+      if (m && m[1]) return m[1].trim();
+    }
+  } catch {}
+  return `${os.hostname()}|${os.platform()}|${os.arch()}|${os.cpus().length}`;
+}
+
+let cachedDeviceIdHash = null;
+function getDeviceIdHash() {
+  if (!cachedDeviceIdHash) {
+    cachedDeviceIdHash = crypto.createHash('sha256').update('hangify-device:' + getRawMachineId()).digest('hex');
+  }
+  return cachedDeviceIdHash;
+}
+
+function getLicenseFile() {
+  try {
+    return path.join(app.getPath('userData'), 'license.json');
+  } catch {
+    return path.join(process.env.APPDATA || '', 'HANGIFY', 'license.json');
+  }
+}
+
+function getSavedLicense() {
+  try {
+    const file = getLicenseFile();
+    if (!fs.existsSync(file)) return null;
+    const parsed = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    if (parsed && typeof parsed.key === 'string' && typeof parsed.deviceIdHash === 'string') {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+function saveLicense(record) {
+  const file = getLicenseFile();
+  const dir = path.dirname(file);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(record, null, 2), 'utf-8');
+}
+
+function isLicenseActivatedLocally() {
+  const saved = getSavedLicense();
+  return Boolean(saved && saved.deviceIdHash === getDeviceIdHash());
+}
 
 function debugLog(...args) {
   try {
@@ -588,9 +654,69 @@ app.whenReady().then(() => {
     });
   }
 
-  createOverlayWindow();
+  if (isLicenseActivatedLocally()) {
+    createOverlayWindow();
+  }
   createCompanionWindow();
   createTray();
+
+  ipcMain.handle('get-activation-status', () => {
+    const saved = getSavedLicense();
+    const active = Boolean(saved && saved.deviceIdHash === getDeviceIdHash());
+    return {
+      activated: active,
+      key: active && saved ? saved.key : null,
+      error: saved && !active ? 'This copy was activated on a different PC. Please get your own free key from the Hangify website.' : '',
+    };
+  });
+
+  ipcMain.handle('activate-license', async (event, rawKey) => {
+    const key = String(rawKey || '').trim().toUpperCase();
+    if (!key) {
+      return { success: false, error: 'Please enter your activation key.' };
+    }
+    const deviceIdHash = getDeviceIdHash();
+    try {
+      const response = await fetch(`${LICENSE_API_BASE}?action=activate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key, deviceId: deviceIdHash }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data || !data.success) {
+        return {
+          success: false,
+          error: (data && data.error) || 'Invalid activation key. Please download Hangify from the official website.',
+        };
+      }
+      saveLicense({
+        key,
+        email: data.email || '',
+        deviceIdHash,
+        activatedAt: new Date().toISOString(),
+      });
+      if (!overlayWindow || overlayWindow.isDestroyed()) {
+        createOverlayWindow();
+      } else {
+        overlayWindow.show();
+      }
+      return { success: true, key };
+    } catch (err) {
+      debugLog('Activation request failed:', err && (err.message || err));
+      return {
+        success: false,
+        error: 'Could not reach the Hangify activation server. Check your internet connection and try again.',
+      };
+    }
+  });
+
+  ipcMain.on('open-external', (event, targetUrl) => {
+    try {
+      if (typeof targetUrl === 'string' && /^https?:\/\//i.test(targetUrl)) {
+        shell.openExternal(targetUrl);
+      }
+    } catch {}
+  });
 
   globalShortcut.register('CommandOrControl+Shift+O', () => {
     if (overlayWindow && !overlayWindow.isDestroyed()) {

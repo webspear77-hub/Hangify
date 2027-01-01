@@ -81,4 +81,17 @@ contextBridge.exposeInMainWorld('orbitkeepsNative', {
       callback(isMaximized);
     });
   },
+
+  // 1-PC website activation key bridge
+  getActivationStatus: () => {
+    return ipcRenderer.invoke('get-activation-status');
+  },
+
+  activateLicense: (key) => {
+    return ipcRenderer.invoke('activate-license', key);
+  },
+
+  openExternal: (url) => {
+    ipcRenderer.send('open-external', url);
+  },
 });

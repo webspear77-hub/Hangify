@@ -53,6 +53,8 @@ jobs:
             **/node_modules/**
             downloads/**
             **/downloads/**
+            api/data/**
+            **/api/data/**
             cgi-bin/**
             stats/**
             .well-known/**

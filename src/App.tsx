@@ -16,10 +16,65 @@ import { Footer } from './components/Footer/Footer';
 import { DesktopDemoModal } from './components/Modals/DesktopDemoModal';
 import { CustomCharmModal } from './components/Modals/CustomCharmModal';
 import { DesktopOverlay } from './components/DesktopOverlay/DesktopOverlay';
+import { ActivationScreen } from './components/Activation/ActivationScreen';
 import { AdminPanelModal } from './components/Admin/AdminPanelModal';
 import { Monitor, Sparkles, ShieldCheck } from 'lucide-react';
 import { sound } from './utils/sound';
 import { trackPageView } from './utils/analytics';
+
+const NativeCompanionGate: React.FC = () => {
+  const [status, setStatus] = useState<'checking' | 'locked' | 'active'>('checking');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const native = (window as any).orbitkeepsNative;
+    if (!native?.getActivationStatus) {
+      setStatus('active');
+      return;
+    }
+    native
+      .getActivationStatus()
+      .then((res: any) => {
+        if (res && res.activated) {
+          setStatus('active');
+        } else {
+          setError(res?.error || '');
+          setStatus('locked');
+        }
+      })
+      .catch(() => setStatus('locked'));
+  }, []);
+
+  if (status === 'checking') {
+    return (
+      <div className="site-theme-bs min-h-screen flex items-center justify-center text-[#98a0b4] text-sm">
+        Checking Hangify activation...
+      </div>
+    );
+  }
+
+  if (status === 'locked') {
+    return (
+      <ActivationScreen
+        initialError={error}
+        onActivated={() => setStatus('active')}
+      />
+    );
+  }
+
+  return (
+    <div className="site-theme-bs min-h-screen text-[#edeff5] selection:bg-[#90b800] selection:text-[#0b0d12]">
+      <DesktopDemoModal
+        isOpen={true}
+        isStandalone={true}
+        isNativeApp={true}
+        onClose={() => {
+          (window as any).orbitkeepsNative?.closeCompanionWindow?.();
+        }}
+      />
+    </div>
+  );
+};
 
 export const App: React.FC = () => {
   const isNative = typeof window !== 'undefined' && Boolean((window as any).orbitkeepsNative?.isNative);
@@ -37,18 +92,7 @@ export const App: React.FC = () => {
       return <DesktopOverlay />;
     }
 
-    return (
-      <div className="site-theme-bs min-h-screen text-[#edeff5] selection:bg-[#90b800] selection:text-[#0b0d12]">
-        <DesktopDemoModal
-          isOpen={true}
-          isStandalone={true}
-          isNativeApp={true}
-          onClose={() => {
-            (window as any).orbitkeepsNative?.closeCompanionWindow?.();
-          }}
-        />
-      </div>
-    );
+    return <NativeCompanionGate />;
   }
 
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, Play, Check, Apple, Monitor, Tablet, Share, PlusSquare, X } from 'lucide-react';
 import { Hero3DScene } from './Hero3DScene';
 import { sound } from '../../utils/sound';
-import { downloadOrbitKeeps, Platform } from '../../utils/download';
+import { Platform } from '../../utils/download';
+import { LicenseDownloadModal } from '../Modals/LicenseDownloadModal';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -18,6 +19,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
   const [downloadedPlatform, setDownloadedPlatform] = useState<Platform | null>(null);
   const [showPlatformMenu, setShowPlatformMenu] = useState(false);
   const [showIpadModal, setShowIpadModal] = useState(false);
+  const [licenseModalPlatform, setLicenseModalPlatform] = useState<Platform | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -42,19 +44,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
   };
 
   const handleDownload = (platform: Platform = 'windows') => {
-    setDownloadingPlatform(platform);
+    sound.playClick();
     setShowPlatformMenu(false);
-
-    downloadOrbitKeeps({
-      platform,
-      onSuccess: () => {
-        setTimeout(() => {
-          setDownloadingPlatform(null);
-          setDownloadedPlatform(platform);
-          setTimeout(() => setDownloadedPlatform(null), 4500);
-        }, 800);
-      },
-    });
+    setDownloadingPlatform(null);
+    setDownloadedPlatform(null);
+    setLicenseModalPlatform(platform);
   };
 
   return (
@@ -372,6 +366,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
           </div>
         </div>
       )}
+      {/* Website Free 1-PC Key & Download Modal */}
+      <LicenseDownloadModal
+        isOpen={licenseModalPlatform !== null}
+        platform={licenseModalPlatform || 'windows'}
+        onClose={() => setLicenseModalPlatform(null)}
+      />
     </section>
   );
 };
