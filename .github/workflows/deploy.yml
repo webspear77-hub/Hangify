@@ -47,6 +47,7 @@ jobs:
           # Hence ./ = the website's own root folder.
           local-dir: ./dist/
           server-dir: ./
+          timeout: 180000
           exclude: |
             **/.git*
             **/.git*/**
