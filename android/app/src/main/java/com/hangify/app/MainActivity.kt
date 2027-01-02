@@ -47,6 +47,7 @@ class MainActivity : AppCompatActivity() {
     private var selectedOpacityPct = 100
     private var selectedIsElastic = false
     private var selectedSoundVolume = CharmSoundEngine.DEFAULT_VOLUME_PCT
+    private var exitedViaBack = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -283,11 +284,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (exitedViaBack || !(webView.url ?: "").contains("app=true")) {
+            exitedViaBack = false
+            webView.clearHistory()
+            webView.loadUrl(APP_URL)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (exitedViaBack) {
+            exitedViaBack = false
+            webView.clearHistory()
+            webView.loadUrl(APP_URL)
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (webView.canGoBack()) {
             webView.goBack()
         } else {
+            // Ensure reopening Hangify always lands directly on the App, never stuck on the website
+            exitedViaBack = true
+            if (!(webView.url ?: "").contains("app=true")) {
+                webView.clearHistory()
+                webView.loadUrl(APP_URL)
+            }
+            @Suppress("DEPRECATION")
             super.onBackPressed()
         }
     }

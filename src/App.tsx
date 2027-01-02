@@ -100,6 +100,14 @@ export const App: React.FC = () => {
   const [isStandaloneApp, setIsStandaloneApp] = useState(false);
   const [isOverlayMode, setIsOverlayMode] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const isAndroidApp = typeof window !== 'undefined' && Boolean((window as any).HangifyAndroid);
+  const openAppView = () => {
+    sound.playClick();
+    setIsStandaloneApp(true);
+    try {
+      window.history.replaceState(null, '', '/?app=true');
+    } catch {}
+  };
 
   // Track page view on first visit
   useEffect(() => {
@@ -202,7 +210,7 @@ export const App: React.FC = () => {
       <Navbar
         onOpenDemo={() => setIsDemoModalOpen(true)}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
-        onOpenStandalone={() => setIsStandaloneApp(true)}
+        onOpenStandalone={openAppView}
       />
 
       {/* Main Content Sections */}
@@ -257,23 +265,33 @@ export const App: React.FC = () => {
         onOpenDemo={() => setIsDemoModalOpen(true)}
       />
 
-      {/* Floating Bottom-Right Direct Software UI Test Badge */}
-      <div className="fixed bottom-6 right-6 z-40">
-        <button
-          onClick={() => {
-            sound.playClick();
-            setIsStandaloneApp(true);
-          }}
-          className="group px-4 py-2.5 rounded-full bg-white/95 hover:bg-neutral-50 border border-[#90B800] hover:border-[#7A9C00] text-[#111827] text-xs font-semibold shadow-[0_10px_30px_rgba(144,184,0,0.25)] backdrop-blur-md flex items-center gap-2.5 transition-all hover:scale-105"
-        >
-          <div className="w-2 h-2 rounded-full bg-[#90B800] animate-ping" />
-          <Monitor size={14} className="text-[#90B800]" />
-          <span>Direct Software UI Test</span>
-          <span className="text-[10px] text-neutral-600 bg-neutral-100 px-1.5 py-0.5 rounded-md">
-            No Download
-          </span>
-        </button>
-      </div>
+      {/* Floating Back-to-App pill (above Hide Charm button on Android) / Direct Software UI Test badge on web */}
+      {isAndroidApp ? (
+        <div className="fixed bottom-[76px] left-1/2 -translate-x-1/2 z-40">
+          <button
+            type="button"
+            onClick={openAppView}
+            className="px-4 py-2 rounded-full bg-[#141822]/95 hover:bg-[#1d2332] border border-[#90B800] text-[#edeff5] text-xs font-bold shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md flex items-center gap-2 whitespace-nowrap transition-all active:scale-95"
+          >
+            <Sparkles size={13} className="text-[#b7e21e] shrink-0" />
+            <span>← Back to Hangify App</span>
+          </button>
+        </div>
+      ) : (
+        <div className="fixed bottom-6 right-6 z-40">
+          <button
+            onClick={openAppView}
+            className="group px-4 py-2.5 rounded-full bg-white/95 hover:bg-neutral-50 border border-[#90B800] hover:border-[#7A9C00] text-[#111827] text-xs font-semibold shadow-[0_10px_30px_rgba(144,184,0,0.25)] backdrop-blur-md flex items-center gap-2.5 transition-all hover:scale-105"
+          >
+            <div className="w-2 h-2 rounded-full bg-[#90B800] animate-ping" />
+            <Monitor size={14} className="text-[#90B800]" />
+            <span>Direct Software UI Test</span>
+            <span className="text-[10px] text-neutral-600 bg-neutral-100 px-1.5 py-0.5 rounded-md">
+              No Download
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Admin Panel Modal */}
       <AdminPanelModal

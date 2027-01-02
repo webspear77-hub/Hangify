@@ -1930,40 +1930,44 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
         >
           {/* Left: Window Control Dots & Brand Title */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="hidden sm:flex items-center gap-1.5">
-              <button
-                onClick={() => {
-                  if (isNative && (window as any).orbitkeepsNative?.closeCompanionWindow) {
-                    (window as any).orbitkeepsNative.closeCompanionWindow();
-                  } else {
-                    onClose();
-                  }
-                }}
-                aria-label="Close"
-                className="w-3 h-3 rounded-full bg-[#FF5F56] hover:brightness-125 transition-all flex items-center justify-center group"
-              >
-                <X size={8} className="text-black opacity-0 group-hover:opacity-100" />
-              </button>
-              <button
-                onClick={() => {
-                  if (isNative && (window as any).orbitkeepsNative?.minimizeCompanionWindow) {
-                    (window as any).orbitkeepsNative.minimizeCompanionWindow();
-                  }
-                }}
-                aria-label="Minimize"
-                className="w-3 h-3 rounded-full bg-[#FFBD2E] hover:brightness-125 transition-all"
-              />
-              <button
-                onClick={handleMaximize}
-                aria-label="Maximize"
-                title={isWindowMaximized ? "Restore Window (Make Smaller)" : "Maximize Window (Make Big Screen)"}
-                className="w-3 h-3 rounded-full bg-[#27C93F] hover:brightness-125 transition-all flex items-center justify-center group"
-              >
-                <Maximize2 size={8} className="text-black opacity-0 group-hover:opacity-100" />
-              </button>
-            </div>
+            {!isAndroidApp && !(isStandalone && !isNative) && (
+              <>
+                <div className="hidden sm:flex items-center gap-1.5">
+                  <button
+                    onClick={() => {
+                      if (isNative && (window as any).orbitkeepsNative?.closeCompanionWindow) {
+                        (window as any).orbitkeepsNative.closeCompanionWindow();
+                      } else {
+                        onClose();
+                      }
+                    }}
+                    aria-label="Close"
+                    className="w-3 h-3 rounded-full bg-[#FF5F56] hover:brightness-125 transition-all flex items-center justify-center group"
+                  >
+                    <X size={8} className="text-black opacity-0 group-hover:opacity-100" />
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (isNative && (window as any).orbitkeepsNative?.minimizeCompanionWindow) {
+                        (window as any).orbitkeepsNative.minimizeCompanionWindow();
+                      }
+                    }}
+                    aria-label="Minimize"
+                    className="w-3 h-3 rounded-full bg-[#FFBD2E] hover:brightness-125 transition-all"
+                  />
+                  <button
+                    onClick={handleMaximize}
+                    aria-label="Maximize"
+                    title={isWindowMaximized ? "Restore Window (Make Smaller)" : "Maximize Window (Make Big Screen)"}
+                    className="w-3 h-3 rounded-full bg-[#27C93F] hover:brightness-125 transition-all flex items-center justify-center group"
+                  >
+                    <Maximize2 size={8} className="text-black opacity-0 group-hover:opacity-100" />
+                  </button>
+                </div>
 
-            <div className="hidden sm:block h-4 w-[1px] bg-neutral-200 mx-1" />
+                <div className="hidden sm:block h-4 w-[1px] bg-neutral-200 mx-1" />
+              </>
+            )}
 
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-2 h-2 rounded-full bg-[#90B800] shadow-[0_0_8px_#E1E100] animate-pulse shrink-0" />
@@ -1991,12 +1995,14 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
           {/* Right: Action Buttons & Close */}
           <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-            {/* ONLY show "Back to Website" if running on WEB browser test */}
+            {/* ONLY show "Back" / "Back to Website" in standalone/web app view (not native desktop companion) */}
             {isStandalone && !isNative && (
               <button
+                type="button"
                 onClick={onClose}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-200 transition-colors whitespace-nowrap"
+                className="flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-200 transition-colors whitespace-nowrap"
               >
+                <ChevronLeft size={13} className="text-[#90B800] shrink-0" />
                 <span className="hidden sm:inline">Back to Website</span>
                 <span className="sm:hidden">Back</span>
               </button>
@@ -2141,27 +2147,32 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
               </button>
             )}
 
-            <button
-              onClick={handleMaximize}
-              title={isWindowMaximized ? "Restore Window (Make Smaller)" : "Maximize Window (Make Big Screen)"}
-              className="w-7 h-7 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors border border-neutral-200"
-            >
-              {isWindowMaximized ? <Minimize2 size={13} /> : <Square size={12} />}
-            </button>
+            {/* Hide Box/Maximize and X/Close inside standalone mobile/Android app view — use Back button instead */}
+            {!isAndroidApp && !(isStandalone && !isNative) && (
+              <>
+                <button
+                  onClick={handleMaximize}
+                  title={isWindowMaximized ? "Restore Window (Make Smaller)" : "Maximize Window (Make Big Screen)"}
+                  className="w-7 h-7 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors border border-neutral-200"
+                >
+                  {isWindowMaximized ? <Minimize2 size={13} /> : <Square size={12} />}
+                </button>
 
-            <button
-              onClick={() => {
-                if (isNative && (window as any).orbitkeepsNative?.closeCompanionWindow) {
-                  (window as any).orbitkeepsNative.closeCompanionWindow();
-                } else {
-                  onClose();
-                }
-              }}
-              title={isNative ? "Hide to System Tray (Charm continues hanging on desktop)" : "Close"}
-              className="w-7 h-7 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors border border-neutral-200"
-            >
-              <X size={14} />
-            </button>
+                <button
+                  onClick={() => {
+                    if (isNative && (window as any).orbitkeepsNative?.closeCompanionWindow) {
+                      (window as any).orbitkeepsNative.closeCompanionWindow();
+                    } else {
+                      onClose();
+                    }
+                  }}
+                  title={isNative ? "Hide to System Tray (Charm continues hanging on desktop)" : "Close"}
+                  className="w-7 h-7 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 flex items-center justify-center transition-colors border border-neutral-200"
+                >
+                  <X size={14} />
+                </button>
+              </>
+            )}
           </div>
         </div>
 
