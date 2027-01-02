@@ -246,4 +246,25 @@ export const CATEGORY_FEED_CARDS: CategoryFeedCardItem[] = [
       '/charms/The Weeknd.svg',
     ],
   },
+  {
+    id: 'zodiac',
+    name: 'Zodiac',
+    categoryKey: 'Zodiac',
+    description: 'The twelve zodiac signs as gold pendant charms.',
+    icons: [
+      '/charms/Zodiac Aries.svg',
+      '/charms/Zodiac Leo.svg',
+      '/charms/Zodiac Pisces.svg',
+    ],
+  },
+  {
+    id: 'watch',
+    name: 'Watch',
+    categoryKey: 'Watch',
+    description: 'Analog clock pendants that show the real time, hands and all.',
+    icons: [
+      '/charms/Watch Gold Clock.svg',
+      '/charms/Watch Purple Clock.svg',
+    ],
+  },
 ];

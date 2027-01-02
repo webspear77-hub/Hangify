@@ -8,6 +8,7 @@
 import { LibraryCharmItem } from '../data/charmsCatalog';
 import { ImageSvgPicture } from './imageSvgPicture';
 import { getAssetUrl } from './assetUrl';
+import { clockFaceFor, type ClockFace, type ClockHand } from '../data/clockCharms';
 
 /**
  * Rasterises each charm once, to a high-DPI thumbnail (256x256), for the picker to show.
@@ -123,6 +124,10 @@ export class CharmThumbnails {
           ctx.translate(offsetX, offsetY);
           ctx.scale(scale, scale);
           const drawn = await ImageSvgPicture.drawToCanvas(ctx, doc);
+          // Still inside the artwork's own coordinates, so the dial can be drawn in its own pixels.
+          if (drawn) {
+            this.drawHands(ctx, clockFaceFor(entry.id) || clockFaceFor(entry.icon));
+          }
           ctx.restore();
 
           if (drawn) {
@@ -158,7 +163,53 @@ export class CharmThumbnails {
     const offsetY = (this.Pixels - drawH) / 2;
 
     ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+    this.drawHands(ctx, clockFaceFor(entry.id) || clockFaceFor(entry.icon));
+    ctx.restore();
     return canvas.toDataURL('image/png', 1.0);
+  }
+
+  /**
+   * The dial hands of a clock charm, on top of its artwork.
+   *
+   * A clock pendant ships with its printed hands removed, so a thumbnail of the bare dial would read
+   * as a blank face. Called while the canvas is still scaled to the artwork's own pixel box, which is
+   * the box the dial was measured in. The set is the current wall-clock time: a thumbnail is a still,
+   * and the charm itself is where the hands actually move.
+   */
+  private static drawHands(ctx: CanvasRenderingContext2D, face: ClockFace | null): void {
+    if (!face) {
+      return;
+    }
+    const now = new Date();
+    const minutes = now.getMinutes() + now.getSeconds() / 60;
+    const hours = (now.getHours() % 12) + minutes / 60;
+    const hands: [ClockHand, number][] = [[face.hour, hours * 30], [face.minute, minutes * 6]];
+    if (face.second) {
+      hands.push([face.second, now.getSeconds() * 6]);
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    hands.forEach(([hand, deg]) => {
+      ctx.save();
+      ctx.translate(face.cx, face.cy);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.strokeStyle = hand.color;
+      ctx.lineWidth = hand.width * face.r;
+      ctx.beginPath();
+      ctx.moveTo(0, hand.tail * face.r);
+      ctx.lineTo(0, -hand.len * face.r);
+      ctx.stroke();
+      ctx.restore();
+    });
+    ctx.fillStyle = face.hub.color;
+    ctx.beginPath();
+    ctx.arc(face.cx, face.cy, face.hub.r * face.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   /**

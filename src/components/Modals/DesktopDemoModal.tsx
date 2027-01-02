@@ -58,6 +58,7 @@ import {
   deleteCustomCharm,
 } from '../../data/charmsCatalog';
 import { getCharmAnchor } from '../../data/charmAnchors';
+import { clockFaceFor } from '../../data/clockCharms';
 import { CATEGORY_FEED_CARDS, CategoryFeedCardItem } from '../../data/categoryCardsData';
 import { processCharmImage, IsolationMode } from '../../utils/backgroundRemoval';
 import { CharmThumbnails } from '../../utils/charmThumbnails';
@@ -1071,8 +1072,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const cachedAndroidCharmsRef = useRef<Map<string, string>>(new Map());
   const cachedAndroidCharmRef = useRef<{ url: string; data: string }>({ url: '', data: '' });
 
-  const rasterizeAndroidCharmUrl = (rawCharmUrl: string): Promise<string> => {
-    const existing = cachedAndroidCharmsRef.current.get(rawCharmUrl);
+  const rasterizeAndroidCharmUrl = (rawCharmUrl: string, charmId = ''): Promise<string> => {
+    const face = clockFaceFor(charmId) || clockFaceFor(rawCharmUrl);
+    const cacheKey = face ? `${rawCharmUrl}#${new Date().getHours()}:${new Date().getMinutes()}` : rawCharmUrl;
+    const existing = cachedAndroidCharmsRef.current.get(cacheKey);
     if (existing) return Promise.resolve(existing);
     return new Promise((resolve) => {
       const img = new Image();
@@ -1094,8 +1097,40 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
             return;
           }
           ctx.drawImage(img, 0, 0, cw, ch);
+          if (face) {
+            const now = new Date();
+            const minutes = now.getMinutes() + now.getSeconds() / 60;
+            const hours = (now.getHours() % 12) + minutes / 60;
+            const handScaleX = cw / face.vbWidth;
+            const handScaleY = ch / face.vbHeight;
+            ctx.save();
+            ctx.scale(handScaleX, handScaleY);
+            ctx.lineCap = 'round';
+            const hands: [typeof face.hour, number][] = [
+              [face.hour, hours * 30],
+              [face.minute, minutes * 6],
+            ];
+            if (face.second) hands.push([face.second, now.getSeconds() * 6]);
+            hands.forEach(([hand, deg]) => {
+              ctx.save();
+              ctx.translate(face.cx, face.cy);
+              ctx.rotate((deg * Math.PI) / 180);
+              ctx.strokeStyle = hand.color;
+              ctx.lineWidth = hand.width * face.r;
+              ctx.beginPath();
+              ctx.moveTo(0, hand.tail * face.r);
+              ctx.lineTo(0, -hand.len * face.r);
+              ctx.stroke();
+              ctx.restore();
+            });
+            ctx.fillStyle = face.hub.color;
+            ctx.beginPath();
+            ctx.arc(face.cx, face.cy, face.hub.r * face.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
           const dataUrl = canvas.toDataURL('image/png');
-          cachedAndroidCharmsRef.current.set(rawCharmUrl, dataUrl);
+          cachedAndroidCharmsRef.current.set(cacheKey, dataUrl);
           resolve(dataUrl);
         } catch {
           resolve(rawCharmUrl);
@@ -1120,7 +1155,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       slotIds.map(async (slotId) => {
         const charm = findCharm(slotId);
         const rawUrl = toAbsUrl(charm?.icon || '/charms/Evil-Eye.svg');
-        const dataUrl = await rasterizeAndroidCharmUrl(rawUrl);
+        const dataUrl = await rasterizeAndroidCharmUrl(rawUrl, charm?.id || slotId);
         const anchor = getCharmAnchor(charm?.id || slotId);
         return {
           id: charm?.id || slotId,

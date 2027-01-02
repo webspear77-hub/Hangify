@@ -11,6 +11,8 @@ import {
 import { globalFrameAudit, LiveObjects } from '../../utils/frameAudit';
 import { DisplayTiming } from '../../utils/displayTiming';
 import { getAssetUrl } from '../../utils/assetUrl';
+import { clockFaceFor } from '../../data/clockCharms';
+import ClockHandsOverlay from './ClockHandsOverlay';
 
 export type RopeStyle =
   | 'thread'
@@ -2251,6 +2253,7 @@ export const RealisticHangingCharm: React.FC<RealisticHangingCharmProps> = ({
 
         const anchorX = c.width * (c.anchorXRatio ?? 0.5);
         const anchorY = c.height * (c.anchorYRatio ?? 0.0);
+        const clockFace = clockFaceFor(c.name) || clockFaceFor(c.src);
 
         return (
           <div
@@ -2291,6 +2294,9 @@ export const RealisticHangingCharm: React.FC<RealisticHangingCharmProps> = ({
               style={{ objectFit: 'contain' }}
               draggable={false}
             />
+
+            {/* Live hands for clock charms */}
+            {clockFace && <ClockHandsOverlay face={clockFace} />}
 
             {/* 2b. Solid Complete Golden Jump Ring (Intact, uncut, full oval loop through charm loop) */}
             {hasHook && placement && (

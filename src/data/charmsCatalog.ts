@@ -38,6 +38,8 @@ export const CHARM_CATEGORIES = [
   'Game of Thrones',
   'Air Jordan',
   'Pokémon',
+  'Zodiac',
+  'Watch',
 ] as const;
 
 export type CharmCategoryType = typeof CHARM_CATEGORIES[number];
@@ -65,7 +67,9 @@ export const CATEGORY_SECTION_TITLES: Record<string, string> = {
   "Protection": "Protection",
   "Luck & Fortune": "Luck & Fortune",
   "Ritual & Home": "Ritual & Home",
-  "Classic": "Classic"
+  "Classic": "Classic",
+  "Zodiac": "Zodiac",
+  "Watch": "Watch"
 };
 
 const CUSTOM_CHARMS_STORAGE_KEY = 'orbitkeeps_custom_charms';
@@ -2591,6 +2595,232 @@ export const ALL_CHARMS_CATALOG: LibraryCharmItem[] = [
     ],
     "width": 80,
     "height": 112,
+    "cordDrawn": false
+  },
+  {
+    "id": "aries",
+    "name": "Aries",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Aries.svg",
+    "tags": [
+      "aries",
+      "ram",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 899,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "taurus",
+    "name": "Taurus",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Taurus.svg",
+    "tags": [
+      "taurus",
+      "bull",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 638,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Gemini.svg",
+    "tags": [
+      "gemini",
+      "twins",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 832,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "cancer",
+    "name": "Cancer",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Cancer.svg",
+    "tags": [
+      "cancer",
+      "crab",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 610,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "leo",
+    "name": "Leo",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Leo.svg",
+    "tags": [
+      "leo",
+      "lion",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 683,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "virgo",
+    "name": "Virgo",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Virgo.svg",
+    "tags": [
+      "virgo",
+      "maiden",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 531,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "libra",
+    "name": "Libra",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Libra.svg",
+    "tags": [
+      "libra",
+      "scales",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 520,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "scorpio",
+    "name": "Scorpio",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Scorpio.svg",
+    "tags": [
+      "scorpio",
+      "scorpion",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 683,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "sagittarius",
+    "name": "Sagittarius",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Sagittarius.svg",
+    "tags": [
+      "sagittarius",
+      "archer",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 683,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "capricorn",
+    "name": "Capricorn",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Capricorn.svg",
+    "tags": [
+      "capricorn",
+      "sea goat",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 615,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "aquarius",
+    "name": "Aquarius",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Aquarius.svg",
+    "tags": [
+      "aquarius",
+      "water bearer",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 624,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "pisces",
+    "name": "Pisces",
+    "category": "Zodiac",
+    "icon": "/charms/Zodiac Pisces.svg",
+    "tags": [
+      "pisces",
+      "fish",
+      "gold pendant",
+      "horoscope",
+      "zodiac"
+    ],
+    "width": 714,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "watch-gold",
+    "name": "Gold Clock",
+    "category": "Watch",
+    "icon": "/charms/Watch Gold Clock.svg",
+    "tags": [
+      "watch",
+      "clock",
+      "analog",
+      "real time",
+      "gold",
+      "roman numerals"
+    ],
+    "width": 915,
+    "height": 900,
+    "cordDrawn": false
+  },
+  {
+    "id": "watch-purple",
+    "name": "Purple Clock",
+    "category": "Watch",
+    "icon": "/charms/Watch Purple Clock.svg",
+    "tags": [
+      "watch",
+      "clock",
+      "analog",
+      "real time",
+      "purple",
+      "gears"
+    ],
+    "width": 910,
+    "height": 900,
     "cordDrawn": false
   }
 ];
