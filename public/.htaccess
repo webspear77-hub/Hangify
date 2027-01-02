@@ -60,6 +60,12 @@ DirectoryIndex index.html index.php
     Header set Content-Disposition "inline; filename=Hangify-iOS.mobileconfig"
     Header set X-Content-Type-Options "nosniff"
   </FilesMatch>
+  <FilesMatch "^(sw\.js|manifest\.webmanifest|favicon\.(svg|ico|png)|app-icon\.png|apple-touch-icon\.png|pwa-\d+x\d+\.png)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(apk|exe)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
 </IfModule>
 
 # Enable Browser Caching
@@ -69,4 +75,7 @@ DirectoryIndex index.html index.php
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType application/json "access plus 0 seconds"
   ExpiresByType application/x-apple-aspen-config "access plus 0 seconds"
+  ExpiresByType application/vnd.android.package-archive "access plus 0 seconds"
+  ExpiresByType image/x-icon "access plus 0 seconds"
+  ExpiresByType image/vnd.microsoft.icon "access plus 0 seconds"
 </IfModule>

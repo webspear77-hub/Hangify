@@ -392,7 +392,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <img
-                  src="./apple-touch-icon.png"
+                  src="./apple-touch-icon.png?v=2"
                   alt="Hangify"
                   className="w-12 h-12 rounded-2xl border border-neutral-200 shadow-sm"
                 />
@@ -469,7 +469,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo }) => {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <img
-                  src="./pwa-192x192.png"
+                  src="./pwa-192x192.png?v=2"
                   alt="Hangify"
                   className="w-12 h-12 rounded-2xl border border-neutral-200 shadow-sm"
                 />

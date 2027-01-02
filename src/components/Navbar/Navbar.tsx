@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onOpenCustomModal, o
         >
           {/* Hangify Official App Icon */}
           <img
-            src="./app-icon.png"
+            src="./app-icon.png?v=2"
             alt="Hangify logo"
             className="w-9 h-9 rounded-xl object-cover shadow-[0_6px_18px_rgba(144,184,0,0.28)] ring-1 ring-[#90B800]/30 transition-transform duration-300 group-hover:scale-105"
           />

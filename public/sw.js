@@ -1,11 +1,11 @@
-const CACHE_NAME = 'hangify-pwa-v1';
+const CACHE_NAME = 'hangify-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './apple-touch-icon.png',
-  './pwa-192x192.png',
-  './pwa-512x512.png',
+  './manifest.webmanifest?v=2',
+  './apple-touch-icon.png?v=2',
+  './pwa-192x192.png?v=2',
+  './pwa-512x512.png?v=2',
 ];
 
 self.addEventListener('install', (event) => {
@@ -36,11 +36,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API calls, downloads, or video byte-range requests.
+  // Never cache API calls, downloads, video byte-range requests, or brand icons/favicons.
   if (
     url.pathname.includes('/api/') ||
     url.pathname.includes('/downloads/') ||
-    /\.(webm|mp4|mov|exe|dmg|zip)$/i.test(url.pathname) ||
+    url.pathname.endsWith('/sw.js') ||
+    url.pathname.endsWith('/manifest.webmanifest') ||
+    /(app-icon|favicon|apple-touch-icon|pwa-\d+x\d+)\.(png|ico|svg)$/i.test(url.pathname) ||
+    /\.(webm|mp4|mov|exe|dmg|zip|apk|mobileconfig)$/i.test(url.pathname) ||
     req.headers.has('range')
   ) {
     return;

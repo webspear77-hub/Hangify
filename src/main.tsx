@@ -14,6 +14,9 @@ if (
   window.location.protocol === 'https:'
 ) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => undefined)
+    navigator.serviceWorker
+      .register('./sw.js?v=2', { updateViaCache: 'none' })
+      .then((reg) => reg.update().catch(() => undefined))
+      .catch(() => undefined)
   })
 }

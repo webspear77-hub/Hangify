@@ -126,7 +126,7 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="space-y-2 shrink-0">
             <div className="flex items-center gap-3">
               <img
-                src="./app-icon.png"
+                src="./app-icon.png?v=2"
                 alt="Hangify logo"
                 className="w-9 h-9 rounded-xl object-cover shadow-[0_6px_18px_rgba(144,184,0,0.24)] ring-1 ring-[#90B800]/30"
               />
