@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -26,13 +26,130 @@ jobs:
       - name: Build Project
         run: npm run build
 
-      # FTP-Deploy-Action deploys by difference: anything on the server that is not in the
-      # local folder gets deleted. The Windows installers in public_html/downloads/ are built
-      # by windows-release.yml and are deliberately NOT in dist/, so without this exclude every
-      # website deploy deleted them - which is how the download link came to point at a file
-      # that no longer existed. Overwriting `exclude` replaces the action's defaults, so the
-      # default patterns are repeated here.
+      - name: Upload built site artifact (including .htaccess)
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist/
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy-1:
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      deployed: ${{ steps.ftp.outcome == 'success' && 'true' || 'false' }}
+    steps:
+      - name: Download built site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist/
+
+      - name: Quick port-21 reachability check
+        id: probe
+        continue-on-error: true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -z "$FTP_SERVER" ]; then
+            echo "FTP_SERVER missing"
+            exit 0
+          fi
+          timeout 8 bash -c "</dev/tcp/${FTP_SERVER}/21"
+
+      # FTP-Deploy-Action deploys by difference: keep downloads/ and api/data/ excluded.
       - name: Deploy via FTP to Hostinger
+        id: ftp
+        if: ${{ steps.probe.outcome == 'success' && env.FTP_SERVER != '' }}
+        continue-on-error: true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./
+          timeout: 180000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            downloads/**
+            **/downloads/**
+            api/data/**
+            **/api/data/**
+            cgi-bin/**
+            stats/**
+            .well-known/**
+            .user.ini
+
+  deploy-2:
+    needs: [build, deploy-1]
+    if: ${{ always() && needs.build.result == 'success' && needs.deploy-1.outputs.deployed != 'true' }}
+    runs-on: ubuntu-latest
+    outputs:
+      deployed: ${{ steps.ftp.outcome == 'success' && 'true' || 'false' }}
+    steps:
+      - name: Download built site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist/
+
+      - name: Quick port-21 reachability check (retry on fresh runner)
+        id: probe
+        continue-on-error: true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: timeout 8 bash -c "</dev/tcp/${FTP_SERVER}/21"
+
+      - name: Deploy via FTP to Hostinger (attempt 2)
+        id: ftp
+        if: ${{ steps.probe.outcome == 'success' && env.FTP_SERVER != '' }}
+        continue-on-error: true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./
+          timeout: 180000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            downloads/**
+            **/downloads/**
+            api/data/**
+            **/api/data/**
+            cgi-bin/**
+            stats/**
+            .well-known/**
+            .user.ini
+
+  deploy-3:
+    needs: [build, deploy-1, deploy-2]
+    if: ${{ always() && needs.build.result == 'success' && needs.deploy-1.outputs.deployed != 'true' && needs.deploy-2.outputs.deployed != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download built site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: ./dist/
+
+      - name: Quick port-21 reachability check (final attempt)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: timeout 12 bash -c "</dev/tcp/${FTP_SERVER}/21"
+
+      - name: Deploy via FTP to Hostinger (final attempt)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         if: ${{ env.FTP_SERVER != '' }}
         env:
@@ -41,10 +158,6 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          # This FTP account is already rooted *inside* the domain's public_html (proved by the
-          # run on 2026-12-17: server-dir ./public_html/ published to public_html/public_html/,
-          # so the live site kept serving the old bundle while /public_html/ served the new one).
-          # Hence ./ = the website's own root folder.
           local-dir: ./dist/
           server-dir: ./
           timeout: 180000

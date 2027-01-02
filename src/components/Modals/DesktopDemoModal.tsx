@@ -2394,7 +2394,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           <div className={`flex-1 min-w-0 max-w-full bg-white flex flex-col overflow-y-auto overflow-x-hidden min-h-[420px] md:min-h-0 transition-all ${(!showLivePreview || activeTab === 'create') ? 'w-full border-r-0' : 'md:border-r border-neutral-200'}`}>
             {/* ================= TAB 1: LIBRARY VIEW ================= */}
             {activeTab === 'library' && (
-              <div className="p-4 sm:p-6 space-y-5 bg-white">
+              <div className="p-4 pb-28 sm:p-6 sm:pb-6 space-y-5 bg-white">
                 {/* Header Row: Library Subtabs & Charm Slots Radio */}
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -3211,7 +3211,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
             {/* ================= TAB 2: CREATE VIEW (CREATOR STUDIO) ================= */}
             {activeTab === 'create' && (
-              <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FAFAF7]">
+              <div className="flex-1 flex flex-col h-full overflow-y-auto md:overflow-hidden bg-[#FAFAF7]">
                 {/* Hidden native file input triggered by Choose Image button or folder icon */}
                 <input
                   ref={fileInputRef}
@@ -3228,10 +3228,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                   }}
                 />
 
-                {/* Top Action Header (Matching Reference Images 2, 3, 4, 5) */}
-                <div className="flex items-center justify-between px-5 py-3 border-b border-neutral-200 bg-[#F8FAF2] shrink-0">
+                {/* Top Action Header (Responsive: clean two-row bar on mobile, single row on desktop) */}
+                <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-neutral-200 bg-[#F8FAF2] shrink-0">
                   {/* Left: Charm Name / Title with pen */}
-                  <div className="flex items-center gap-2 max-w-[50%] min-w-0">
+                  <div className="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial sm:max-w-[45%]">
                     <Edit3 size={15} className="text-[#90B800] shrink-0" />
                     {createdImageUrl ? (
                       <input
@@ -3242,53 +3242,61 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         placeholder="Charm name..."
                       />
                     ) : (
-                      <span className="text-neutral-900 font-semibold text-sm">Create</span>
+                      <span className="text-neutral-900 font-semibold text-sm whitespace-nowrap">Create</span>
                     )}
                   </div>
 
-                  {/* Right Action Icons: Folder, Close, Undo, Redo, Use on rope, Save */}
-                  <div className="flex items-center gap-1.5 sm:gap-2">
+                  {/* Mobile-compact utility icons (always on row 1 next to title on narrow phones) */}
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 sm:ml-auto">
                     <button
+                      type="button"
                       onClick={() => fileInputRef.current?.click()}
                       title="Open Image (Ctrl+O)"
-                      className="p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors"
+                      className="p-2 sm:p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors shrink-0"
                     >
                       <Folder size={14} />
                     </button>
 
                     {createdImageUrl && (
                       <button
+                        type="button"
                         onClick={handleClearImage}
                         title="Clear Image"
-                        className="p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors"
+                        className="p-2 sm:p-1.5 rounded-lg bg-white hover:bg-neutral-100 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors shrink-0"
                       >
                         <X size={14} />
                       </button>
                     )}
 
                     <button
+                      type="button"
                       onClick={handleUndo}
                       disabled={historyIndex <= 0}
                       title="Undo"
-                      className="p-1.5 rounded-lg bg-white hover:bg-neutral-100 disabled:opacity-30 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors"
+                      className="p-2 sm:p-1.5 rounded-lg bg-white hover:bg-neutral-100 disabled:opacity-30 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors shrink-0"
                     >
                       <Undo2 size={14} />
                     </button>
 
                     <button
+                      type="button"
                       onClick={handleRedo}
                       disabled={historyIndex >= historyStack.length - 1}
                       title="Redo"
-                      className="p-1.5 rounded-lg bg-white hover:bg-neutral-100 disabled:opacity-30 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors"
+                      className="p-2 sm:p-1.5 rounded-lg bg-white hover:bg-neutral-100 disabled:opacity-30 text-neutral-600 hover:text-neutral-900 border border-neutral-200 transition-colors shrink-0"
                     >
                       <Redo2 size={14} />
                     </button>
+                  </div>
 
+                  {/* Primary Action Buttons: cleanly full-row on mobile, inline right on desktop */}
+                  <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
                     {/* Use on rope toggle */}
                     <button
+                      type="button"
                       onClick={handleEquipCreatedCharm}
                       disabled={!createdImageUrl}
-                      className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all border ${
+                      className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 h-8 sm:h-auto px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition-all border whitespace-nowrap shrink-0 ${
                         isUsedOnRope
                           ? 'bg-[#90B800] text-white border-[#90B800] shadow-sm'
                           : 'bg-white text-neutral-700 border-neutral-200 hover:text-neutral-900 hover:bg-neutral-50 disabled:opacity-40'
@@ -3300,16 +3308,17 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
                     {/* Save button (Primary accent #90B800) */}
                     <button
+                      type="button"
                       onClick={handleSaveCharm}
                       disabled={!createdImageUrl}
-                      className="px-4 py-1 rounded-lg bg-[#90B800] hover:bg-[#7D9E00] disabled:opacity-40 text-white font-bold text-xs transition-colors shadow-sm"
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center h-8 sm:h-auto px-4 py-1.5 sm:py-1 rounded-lg bg-[#90B800] hover:bg-[#7D9E00] disabled:opacity-40 text-white font-bold text-xs transition-colors shadow-sm whitespace-nowrap shrink-0"
                     >
                       Save
                     </button>
                   </div>
                 </div>
 
-                {/* State A: EMPTY DROP ZONE (Matching Reference Image 2) */}
+                {/* State A: EMPTY DROP ZONE (Positioned cleanly above the Android floating pill) */}
                 {!createdImageUrl ? (
                   <div
                     onDragOver={(e) => {
@@ -3335,7 +3344,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         handleProcessFile(e.dataTransfer.files[0]);
                       }
                     }}
-                    className="p-6 sm:p-12 flex-1 flex flex-col items-center justify-center min-h-[440px] relative"
+                    className="px-4 pt-4 pb-28 sm:p-12 flex-1 flex flex-col items-center justify-start sm:justify-center min-h-0 sm:min-h-[440px] relative"
                   >
                     {isProcessingBg && (
                       <div className="absolute inset-0 bg-white/85 backdrop-blur-xs flex flex-col items-center justify-center z-30">
@@ -3345,35 +3354,36 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       </div>
                     )}
                     <div
-                      className={`w-full max-w-xl border-2 border-dashed rounded-3xl p-10 sm:p-14 flex flex-col items-center justify-center text-center transition-all ${
+                      className={`w-full max-w-xl border-2 border-dashed rounded-3xl px-5 py-7 sm:p-14 flex flex-col items-center justify-center text-center transition-all ${
                         isDraggingFile
                           ? 'border-[#90B800] bg-[#90B800]/5 scale-[1.01]'
                           : 'border-neutral-300 hover:border-[#90B800]/50 bg-neutral-50/70'
                       }`}
                     >
-                      <div className="w-16 h-16 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center text-neutral-600 mb-5 shadow-sm">
-                        <ImageIcon size={30} strokeWidth={1.5} />
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center text-neutral-600 mb-4 sm:mb-5 shadow-sm">
+                        <ImageIcon size={28} strokeWidth={1.5} />
                       </div>
 
-                      <h3 className="text-lg sm:text-xl font-bold text-neutral-900 tracking-tight mb-2">
+                      <h3 className="text-base sm:text-xl font-bold text-neutral-900 tracking-tight mb-2">
                         Drop an image to make a charm
                       </h3>
 
-                      <p className="text-xs sm:text-sm text-neutral-500 max-w-md mb-6 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-neutral-500 max-w-md mb-5 sm:mb-6 leading-relaxed">
                         PNG, JPEG, WebP or HEIC. The background is removed and the subject found for you. You can also paste an image.
                       </p>
 
                       <button
+                        type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-5 py-2.5 rounded-xl bg-[#90B800] hover:bg-[#7D9E00] text-white text-xs sm:text-sm font-semibold border border-[#90B800] transition-all shadow-sm hover:scale-[1.02]"
+                        className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#90B800] hover:bg-[#7D9E00] text-white text-sm font-bold border border-[#90B800] transition-all shadow-sm hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
                       >
                         Choose Image...
                       </button>
                     </div>
                   </div>
                 ) : (
-                  /* State B: ACTIVE 3-COLUMN STUDIO (Matching Reference Images 3, 4, 5, 6) */
-                  <div className="flex-1 flex overflow-hidden">
+                  /* State B: ACTIVE 3-COLUMN STUDIO (Stacks cleanly on mobile!) */
+                  <div className="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden pb-28 md:pb-0">
                     {/* Column 1: Original Image Thumbnail Card */}
                     <div className="hidden md:flex w-48 sm:w-56 p-4 border-r border-neutral-200 bg-[#F9FAF6] flex-col shrink-0 overflow-y-auto">
                       <div className="text-[11px] font-semibold text-neutral-500 mb-2 uppercase tracking-wider">
@@ -3397,7 +3407,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                     </div>
 
                     {/* Column 2: Center Main Preview with Subtabs (Cut-out, Charm, On the Rope) */}
-                    <div className="flex-1 min-w-[320px] flex flex-col p-4 overflow-y-auto">
+                    <div className="flex-1 min-w-0 md:min-w-[320px] flex flex-col p-3 sm:p-4 md:overflow-y-auto">
                       {/* Subtabs matching Hangly: Cut-out | Charm | On the Rope */}
                       <div className="flex items-center justify-center gap-6 mb-3 shrink-0">
                         {[
@@ -3517,7 +3527,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                     </div>
 
                     {/* Column 3: Right Controls Panel */}
-                    <div className="w-72 sm:w-80 p-4 border-l border-neutral-200 bg-[#F9FAF6] flex flex-col overflow-y-auto space-y-4 shrink-0">
+                    <div className="w-full md:w-72 lg:w-80 p-4 border-t md:border-t-0 md:border-l border-neutral-200 bg-[#F9FAF6] flex flex-col md:overflow-y-auto space-y-4 shrink-0">
                       {/* Section: Background */}
                       <div className="space-y-2">
                         <div className="text-xs font-semibold text-neutral-900 tracking-tight">Background</div>
@@ -3681,7 +3691,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
             {/* ================= TAB 3: APPEARANCE VIEW (Matching Hangly Image 2) ================= */}
             {activeTab === 'appearance' && (
-              <div className="p-4 sm:p-7 space-y-6 max-w-2xl bg-white text-neutral-900">
+              <div className="p-4 pb-28 sm:p-7 sm:pb-7 space-y-6 max-w-2xl bg-white text-neutral-900">
                 <div>
                   <h3 className="text-2xl font-bold text-neutral-900 tracking-tight">Appearance</h3>
                 </div>
@@ -3830,62 +3840,54 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                       <span>Top</span>
                       <span>Lower</span>
                     </div>
-                    <div className="flex items-center justify-between pt-1">
-                      <div className="flex items-center gap-1.5 text-xs text-neutral-500">
-                        <span>Presets:</span>
+                    <div className="pt-2 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                          Quick presets
+                        </span>
                         <button
                           type="button"
-                          onClick={() => {
-                            sound.playClick();
-                            setVerticalOffsetPx(0);
-                            try { localStorage.setItem('orbitkeeps_vertical_offset', '0'); } catch {}
-                          }}
-                          className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                            verticalOffsetPx === 0
-                              ? 'bg-[#90B800]/15 text-[#6B8A00] border border-[#90B800]/50 font-semibold'
-                              : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900 border border-neutral-200'
-                          }`}
+                          onClick={handleResetPosition}
+                          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 hover:text-neutral-900 text-[11px] font-semibold border border-neutral-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          Top (0 pt)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            sound.playClick();
-                            setVerticalOffsetPx(180);
-                            try { localStorage.setItem('orbitkeeps_vertical_offset', '180'); } catch {}
-                          }}
-                          className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                            verticalOffsetPx === 180
-                              ? 'bg-[#90B800]/15 text-[#6B8A00] border border-[#90B800]/50 font-semibold'
-                              : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900 border border-neutral-200'
-                          }`}
-                        >
-                          Medium (180 pt)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            sound.playClick();
-                            setVerticalOffsetPx(420);
-                            try { localStorage.setItem('orbitkeeps_vertical_offset', '420'); } catch {}
-                          }}
-                          className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
-                            verticalOffsetPx === 420
-                              ? 'bg-[#90B800]/15 text-[#6B8A00] border border-[#90B800]/50 font-semibold'
-                              : 'bg-neutral-100 text-neutral-600 hover:text-neutral-900 border border-neutral-200'
-                          }`}
-                        >
-                          Lower (420 pt)
+                          <RotateCcw size={12} />
+                          <span>Reset position</span>
                         </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleResetPosition}
-                        className="px-3 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-medium border border-neutral-200 transition-colors"
-                      >
-                        Reset position
-                      </button>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { label: 'Top', sub: '0 pt', val: 0 },
+                          { label: 'Medium', sub: '180 pt', val: 180 },
+                          { label: 'Lower', sub: '420 pt', val: 420 },
+                        ].map((preset) => {
+                          const isActive = verticalOffsetPx === preset.val;
+                          return (
+                            <button
+                              key={preset.val}
+                              type="button"
+                              onClick={() => {
+                                sound.playClick();
+                                setVerticalOffsetPx(preset.val);
+                                try { localStorage.setItem('orbitkeeps_vertical_offset', String(preset.val)); } catch {}
+                              }}
+                              className={`flex flex-col items-center justify-center h-12 px-2 rounded-xl border transition-all cursor-pointer select-none ${
+                                isActive
+                                  ? 'bg-[#90B800]/15 border-[#90B800] text-[#6B8A00] shadow-[0_0_0_1px_rgba(144,184,0,0.2)]'
+                                  : 'bg-neutral-50 hover:bg-neutral-100 border-neutral-200 text-neutral-800 hover:border-neutral-300'
+                              }`}
+                            >
+                              <span className="text-xs font-bold leading-tight whitespace-nowrap">{preset.label}</span>
+                              <span
+                                className={`text-[10px] font-medium leading-tight mt-0.5 tabular-nums whitespace-nowrap ${
+                                  isActive ? 'text-[#6B8A00] opacity-80' : 'text-neutral-500'
+                                }`}
+                              >
+                                {preset.sub}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
@@ -4227,7 +4229,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
             {/* ================= TAB 4: ABOUT VIEW ================= */}
             {activeTab === 'about' && (
-              <div className="p-4 sm:p-6 space-y-6 text-neutral-900">
+              <div className="p-4 pb-28 sm:p-6 sm:pb-6 space-y-6 text-neutral-900">
                 <div className="flex items-center gap-4">
                   {AppIconImage.path() && (
                     <img

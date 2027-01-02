@@ -14,6 +14,7 @@ import android.util.Base64
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -31,9 +32,11 @@ class MainActivity : AppCompatActivity() {
 
     private val APP_URL = "https://hangify.co.in/?app=true"
     private val REQ_OVERLAY = 9001
+    private val REQ_FILE_CHOOSER = 9002
 
     private lateinit var webView: WebView
     private lateinit var toggleBtn: Button
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var selectedCharmName = "Hangify Charm"
     private var selectedCharmUrl = ""
     private var selectedRopeUrl = "https://hangify.co.in/ropes/thread.png"
@@ -66,7 +69,30 @@ class MainActivity : AppCompatActivity() {
             settings.useWideViewPort = true
             settings.mediaPlaybackRequiresUserGesture = false
             webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    callback: ValueCallback<Array<Uri>>?,
+                    params: FileChooserParams?
+                ): Boolean {
+                    filePathCallback?.onReceiveValue(null)
+                    filePathCallback = callback
+                    return try {
+                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+                        val chooser = Intent.createChooser(intent, "Choose charm image")
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(chooser, REQ_FILE_CHOOSER)
+                        true
+                    } catch (_: Exception) {
+                        filePathCallback?.onReceiveValue(null)
+                        filePathCallback = null
+                        false
+                    }
+                }
+            }
             addJavascriptInterface(HangifyBridge(), "HangifyAndroid")
             loadUrl(APP_URL)
         }
@@ -236,6 +262,22 @@ class MainActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_FILE_CHOOSER) {
+            val cb = filePathCallback
+            filePathCallback = null
+            if (cb != null) {
+                val results: Array<Uri>? = when {
+                    resultCode != RESULT_OK || data == null -> null
+                    data.clipData != null && data.clipData!!.itemCount > 0 -> {
+                        Array(data.clipData!!.itemCount) { i -> data.clipData!!.getItemAt(i).uri }
+                    }
+                    else -> WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+                        ?: data.data?.let { arrayOf(it) }
+                }
+                cb.onReceiveValue(results)
+            }
+            return
+        }
         if (requestCode == REQ_OVERLAY && Settings.canDrawOverlays(this)) {
             startCharmOverlay()
         }
