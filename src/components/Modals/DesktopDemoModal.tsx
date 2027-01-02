@@ -4272,14 +4272,35 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
                         </div>
                       )}
 
-                      <div className="pt-1">
+                      <div className="pt-1 space-y-2">
                         <button
-                          onClick={() => handleDownload('windows-installer')}
+                          onClick={async () => {
+                            sound.playClick();
+                            const native = (window as any).orbitkeepsNative;
+                            if (native && typeof native.refreshLiveApp === 'function') {
+                              await native.refreshLiveApp();
+                              return;
+                            }
+                            if (isNative) {
+                              window.location.replace(`https://hangify.co.in/?app=true&v=${Date.now()}`);
+                              return;
+                            }
+                            window.location.replace(`${window.location.origin}/?app=true&v=${Date.now()}`);
+                          }}
                           className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#90B800] to-[#E1E100] text-black font-extrabold text-xs hover:brightness-105 active:scale-95 transition-all shadow flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <Download size={14} className="text-black" />
-                          <span>Download & Update Now{updateInfo.fileSize ? ` (${updateInfo.fileSize})` : ''}</span>
+                          <RefreshCw size={14} className="text-black" />
+                          <span>Apply Update Inside App (No Reinstall)</span>
                         </button>
+                        <div className="text-center">
+                          <button
+                            type="button"
+                            onClick={() => handleDownload('windows-installer')}
+                            className="text-[10px] text-neutral-600 hover:text-black underline cursor-pointer"
+                          >
+                            Optional: download desktop installer ({updateInfo.fileSize || '~195 MB'})
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}

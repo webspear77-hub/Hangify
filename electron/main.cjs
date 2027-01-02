@@ -18,6 +18,46 @@ const os = require('os');
 const { execSync } = require('child_process');
 
 const LICENSE_API_BASE = 'https://hangify.co.in/api/license.php';
+const LIVE_APP_ORIGIN = 'https://hangify.co.in';
+
+function loadHangifyView(win, queryObj, bustCache = false) {
+  if (!win || win.isDestroyed()) return;
+  if (isDev && process.env.VITE_DEV_SERVER_URL) {
+    const qs = new URLSearchParams(queryObj).toString();
+    win.loadURL(`${process.env.VITE_DEV_SERVER_URL}?${qs}`);
+    return;
+  }
+
+  const indexPath = path.join(__dirname, '..', 'dist', 'index.html');
+  const params = { ...queryObj };
+  if (bustCache) params.v = String(Date.now());
+  const qs = new URLSearchParams(params).toString();
+  const liveUrl = `${LIVE_APP_ORIGIN}/?${qs}`;
+
+  let fellBack = false;
+  const handleFail = (_event, errorCode, _errorDesc, _validatedURL, isMainFrame) => {
+    if (!isMainFrame || errorCode === -3 || fellBack) return;
+    fellBack = true;
+    debugLog('Live URL unreachable, falling back to local bundle:', liveUrl, errorCode);
+    if (!win.isDestroyed() && fs.existsSync(indexPath)) {
+      win.loadFile(indexPath, { query: queryObj });
+    }
+  };
+
+  win.webContents.removeAllListeners('did-fail-load');
+  win.webContents.on('did-fail-load', handleFail);
+  win.webContents.setWindowOpenHandler(({ url: targetUrl }) => {
+    if (/^https?:\/\//i.test(targetUrl) && !targetUrl.startsWith(LIVE_APP_ORIGIN)) {
+      try {
+        shell.openExternal(targetUrl);
+      } catch {}
+      return { action: 'deny' };
+    }
+    return { action: 'allow' };
+  });
+
+  win.loadURL(liveUrl);
+}
 
 function getRawMachineId() {
   try {
@@ -313,6 +353,21 @@ ipcMain.handle('get-initial-charm-config', () => {
   return getSavedCharmConfig();
 });
 
+// In-place live update: clears cached web files and reloads both windows directly from hangify.co.in
+// so new charms, categories, logos, and UI updates appear inside the existing app (no .exe reinstall!).
+ipcMain.handle('refresh-live-app', async () => {
+  try {
+    await session.defaultSession.clearCache();
+  } catch {}
+  if (companionWindow && !companionWindow.isDestroyed()) {
+    loadHangifyView(companionWindow, { app: 'true' }, true);
+  }
+  if (overlayWindow && !overlayWindow.isDestroyed()) {
+    loadHangifyView(overlayWindow, { overlay: 'true', floating: 'true' }, true);
+  }
+  return { ok: true };
+});
+
 ipcMain.on('toggle-overlay', (event, show) => {
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     if (show === undefined) {
@@ -446,16 +501,7 @@ function createCompanionWindow() {
     }
   });
 
-  if (isDev && process.env.VITE_DEV_SERVER_URL) {
-    companionWindow.loadURL(`${process.env.VITE_DEV_SERVER_URL}?app=true`);
-  } else {
-    const indexPath = path.join(__dirname, '..', 'dist', 'index.html');
-    if (fs.existsSync(indexPath)) {
-      companionWindow.loadFile(indexPath, { query: { app: 'true' } });
-    } else {
-      companionWindow.loadURL('http://localhost:5173/?app=true');
-    }
-  }
+  loadHangifyView(companionWindow, { app: 'true' });
 
   companionWindow.on('closed', () => {
     debugLog('companionWindow closed event fired');
@@ -535,24 +581,15 @@ function createOverlayWindow() {
   overlayWindow.setAlwaysOnTop(shouldBeAlwaysOnTop, shouldBeAlwaysOnTop ? 'screen-saver' : 'normal');
   overlayWindow.setIgnoreMouseEvents(true, { forward: true });
 
-  // On load, send any previously saved charm configuration from disk immediately
-  overlayWindow.webContents.once('did-finish-load', () => {
+  // On every load (including live in-place updates), push saved charm config from disk
+  overlayWindow.webContents.on('did-finish-load', () => {
     const saved = getSavedCharmConfig();
     if (saved && overlayWindow && !overlayWindow.isDestroyed()) {
       overlayWindow.webContents.send('desktop-charm-updated', saved);
     }
   });
 
-  if (isDev && process.env.VITE_DEV_SERVER_URL) {
-    overlayWindow.loadURL(`${process.env.VITE_DEV_SERVER_URL}?overlay=true&floating=true`);
-  } else {
-    const indexPath = path.join(__dirname, '..', 'dist', 'index.html');
-    if (fs.existsSync(indexPath)) {
-      overlayWindow.loadFile(indexPath, { query: { overlay: 'true', floating: 'true' } });
-    } else {
-      overlayWindow.loadURL('http://localhost:5173/?overlay=true&floating=true');
-    }
-  }
+  loadHangifyView(overlayWindow, { overlay: 'true', floating: 'true' });
 }
 
 function createTray() {

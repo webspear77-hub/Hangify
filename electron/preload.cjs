@@ -94,4 +94,9 @@ contextBridge.exposeInMainWorld('orbitkeepsNative', {
   openExternal: (url) => {
     ipcRenderer.send('open-external', url);
   },
+
+  // In-place live update (reloads latest charms & UI from hangify.co.in inside the existing app)
+  refreshLiveApp: () => {
+    return ipcRenderer.invoke('refresh-live-app');
+  },
 });
