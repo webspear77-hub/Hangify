@@ -1,8 +1,8 @@
 {
   "name": "Hangify",
-  "version": "2.4.0",
-  "buildNumber": 8,
-  "releaseDate": "2026-11-20",
+  "version": "2.4.1",
+  "buildNumber": 9,
+  "releaseDate": "2027-01-02",
   "minRequiredVersion": "2.0.0",
   "_windowsUrlsNote": "Fallback only. version.php answers with this site's own /downloads/ links built from the request host (faster for visitors than GitHub); these GitHub URLs are used when the host cannot be worked out, and the Release always keeps a copy of the same files.",
   "downloadUrl": "https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe",
@@ -12,12 +12,12 @@
   "macDownloadUrl": "https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg",
   "macInstallerName": "Hangify-macOS.dmg",
   "macFileSize": "461 MB",
-  "notes": "Official stable release with 160+ 3D digital charms, real-time rope swinging physics, and instant AI background removal.",
+  "notes": "Major update: Zodiac (12 gold pendant charms), Watch (2 live analog clock charms), new Luxury Lucky-Eye logo, hangify.co.in domain, and smoother Android & iOS support.",
   "changelog": [
-    "160+ interactive 3D digital charms with dynamic swinging physics",
-    "Instant AI background removal Creator Studio with custom charms",
-    "Hardware-accelerated desktop overlay window (Ctrl+Shift+O toggle)",
-    "Live cloud synchronization for newly released charms & categories",
-    "Multi-monitor support and automatic hide on fullscreen gaming/apps"
+    "Added Zodiac collection — 12 gold pendant sign charms",
+    "Added Watch collection — Gold & Purple analog clocks with live ticking hands",
+    "Refreshed official Hangify brand logo across app, tray, and website",
+    "Migrated official backend & downloads to https://hangify.co.in",
+    "Direct Android APK & iPhone/iPad Web Clip installers + multi-charm overlay"
   ]
 }

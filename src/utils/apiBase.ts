@@ -6,7 +6,7 @@
  * when running in the browser.
  */
 
-export const HANGIFY_REMOTE_ORIGIN = 'https://dainty-lightskyblue-gull-75.hostingersite.com';
+export const HANGIFY_REMOTE_ORIGIN = 'https://hangify.co.in';
 
 export function getApiUrl(path: string): string {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;

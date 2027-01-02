@@ -43,8 +43,8 @@ export class AppIconImage {
  */
 export const AppInfo = {
   name: 'Hangify',
-  version: '2.4.0',
-  buildNumber: '8',
+  version: '2.4.1',
+  buildNumber: '9',
   copyright: 'Copyright © 2026 Hangify. All rights reserved.',
   websiteUrl: 'https://hangify.com',
   gitHubUrl: 'https://github.com/webspear77-hub/Hangify',

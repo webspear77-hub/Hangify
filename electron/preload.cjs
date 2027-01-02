@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('orbitkeepsNative', {
   isNative: true,
   isOverlay: process.argv.includes('--is-overlay'),
   platform: process.platform,
-  version: '2.4.0',
+  version: '2.4.1',
 
   // Mouse event forward / click-through toggle
   setIgnoreMouseEvents: (ignore, options) => {

@@ -29,14 +29,14 @@ import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
 
-    private val APP_URL = "https://dainty-lightskyblue-gull-75.hostingersite.com/?app=true"
+    private val APP_URL = "https://hangify.co.in/?app=true"
     private val REQ_OVERLAY = 9001
 
     private lateinit var webView: WebView
     private lateinit var toggleBtn: Button
     private var selectedCharmName = "Hangify Charm"
     private var selectedCharmUrl = ""
-    private var selectedRopeUrl = "https://dainty-lightskyblue-gull-75.hostingersite.com/ropes/thread.png"
+    private var selectedRopeUrl = "https://hangify.co.in/ropes/thread.png"
     private var selectedRopeLengthDp = 125
     private var selectedRopeWidthDp = 8.5f
     private var selectedCharmSizePercent = 145

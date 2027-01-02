@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { KeyRound, ShieldCheck, ExternalLink, AlertCircle, Loader2 } from 'lucide-react';
 
-const OFFICIAL_SITE = 'https://dainty-lightskyblue-gull-75.hostingersite.com/';
+const OFFICIAL_SITE = 'https://hangify.co.in/';
 
 interface ActivationScreenProps {
   initialError?: string;

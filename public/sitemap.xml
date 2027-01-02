@@ -6,7 +6,7 @@
 
   <!-- 1. Hangify Official Homepage -->
   <url>
-    <loc>https://dainty-lightskyblue-gull-75.hostingersite.com/</loc>
+    <loc>https://hangify.co.in/</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -14,7 +14,7 @@
 
   <!-- 2. Software Download Page -->
   <url>
-    <loc>https://dainty-lightskyblue-gull-75.hostingersite.com/#download</loc>
+    <loc>https://hangify.co.in/#download</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -22,7 +22,7 @@
 
   <!-- 3. 3D Charms Collections & Catalog -->
   <url>
-    <loc>https://dainty-lightskyblue-gull-75.hostingersite.com/#collections</loc>
+    <loc>https://hangify.co.in/#collections</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
@@ -30,7 +30,7 @@
 
   <!-- 4. Features & Physics Engine -->
   <url>
-    <loc>https://dainty-lightskyblue-gull-75.hostingersite.com/#features</loc>
+    <loc>https://hangify.co.in/#features</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -38,7 +38,7 @@
 
   <!-- 5. Rope Studio & Customization -->
   <url>
-    <loc>https://dainty-lightskyblue-gull-75.hostingersite.com/#rope-studio</loc>
+    <loc>https://hangify.co.in/#rope-studio</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -46,7 +46,7 @@
 
   <!-- 6. Creator Studio (Custom Charms) -->
   <url>
-    <loc>https://dainty-lightskyblue-gull-75.hostingersite.com/#creator-studio</loc>
+    <loc>https://hangify.co.in/#creator-studio</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -54,7 +54,7 @@
 
   <!-- 7. Community & Releases -->
   <url>
-    <loc>https://dainty-lightskyblue-gull-75.hostingersite.com/#community</loc>
+    <loc>https://hangify.co.in/#community</loc>
     <lastmod>2026-11-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

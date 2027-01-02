@@ -1662,10 +1662,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     }
 
     if (data && data.version) {
-      const serverVersion = String(data.version || '2.4.0').trim();
-      const serverBuild = parseInt(String(data.buildNumber || '8'), 10);
-      const currentVersion = String(AppInfo.version || '2.4.0').trim();
-      const currentBuild = parseInt(String(AppInfo.buildNumber || '8'), 10);
+      const serverVersion = String(data.version || '2.4.1').trim();
+      const serverBuild = parseInt(String(data.buildNumber || '9'), 10);
+      const currentVersion = String(AppInfo.version || '2.4.1').trim();
+      const currentBuild = parseInt(String(AppInfo.buildNumber || '9'), 10);
 
       const hasUpdate = serverBuild > currentBuild || (serverBuild === currentBuild && serverVersion > currentVersion);
 
@@ -1947,10 +1947,10 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
               </span>
               <span className="text-[10px] text-neutral-500 font-mono hidden sm:inline">
                 {isAndroidApp
-                  ? 'v2.4.0 (Android)'
+                  ? 'v2.4.1 (Android)'
                   : isMobileDevice
-                  ? 'v2.4.0 (Mobile App)'
-                  : 'v2.4.0 (Windows & macOS Native)'}
+                  ? 'v2.4.1 (Mobile App)'
+                  : 'v2.4.1 (Windows & macOS Native)'}
               </span>
             </div>
           </div>

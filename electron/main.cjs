@@ -17,7 +17,7 @@ const crypto = require('crypto');
 const os = require('os');
 const { execSync } = require('child_process');
 
-const LICENSE_API_BASE = 'https://dainty-lightskyblue-gull-75.hostingersite.com/api/license.php';
+const LICENSE_API_BASE = 'https://hangify.co.in/api/license.php';
 
 function getRawMachineId() {
   try {

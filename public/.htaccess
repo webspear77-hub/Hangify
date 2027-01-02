@@ -57,7 +57,7 @@ DirectoryIndex index.html index.php
 <IfModule mod_headers.c>
   <FilesMatch "\.mobileconfig$">
     Header set Content-Type "application/x-apple-aspen-config"
-    Header set Content-Disposition "inline; filename=\"Hangify-iOS.mobileconfig\""
+    Header set Content-Disposition "inline; filename=Hangify-iOS.mobileconfig"
     Header set X-Content-Type-Options "nosniff"
   </FilesMatch>
 </IfModule>

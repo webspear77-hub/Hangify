@@ -148,7 +148,7 @@ class CharmOverlayService : Service() {
         val charmUrl = intent?.getStringExtra(EXTRA_CHARM_URL) ?: ""
         val charmName = intent?.getStringExtra(EXTRA_CHARM_NAME) ?: "Hangify Charm"
         val ropeUrl = intent?.getStringExtra(EXTRA_ROPE_URL)
-            ?: "https://dainty-lightskyblue-gull-75.hostingersite.com/ropes/thread.png"
+            ?: "https://hangify.co.in/ropes/thread.png"
         val ropeDp = intent?.getIntExtra(EXTRA_ROPE_PX, 125) ?: 125
         val ropeWidthDp = intent?.getFloatExtra(EXTRA_ROPE_WIDTH, 8.5f) ?: 8.5f
         val charmSizePercent = intent?.getIntExtra(EXTRA_CHARM_SIZE, 145) ?: 145

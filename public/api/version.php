@@ -71,8 +71,8 @@ if (file_exists($jsonPath)) {
     if ($data) {
         jsonResponse([
             'success' => true,
-            'version' => $data['version'] ?? '2.4.0',
-            'buildNumber' => intval($data['buildNumber'] ?? 8),
+            'version' => $data['version'] ?? '2.4.1',
+            'buildNumber' => intval($data['buildNumber'] ?? 9),
             'releaseDate' => $data['releaseDate'] ?? date('Y-m-d'),
             'downloadUrl' => $winSetup ?: ($data['downloadUrl'] ?? 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe'),
             'installerName' => $data['installerName'] ?? 'Hangify-win-x64-Setup.exe',
@@ -91,15 +91,15 @@ if (file_exists($jsonPath)) {
 // Fallback response if version.json is missing
 jsonResponse([
     'success' => true,
-    'version' => '2.4.0',
-    'buildNumber' => 8,
+    'version' => '2.4.1',
+    'buildNumber' => 9,
     'releaseDate' => date('Y-m-d'),
     'downloadUrl' => $winSetup ?: 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-win-x64-Setup.exe',
     'installerName' => 'Hangify-win-x64-Setup.exe',
     'fileSize' => $winSize ?? 'See the GitHub Release page',
     'macDownloadUrl' => 'https://github.com/webspear77-hub/Hangify/releases/latest/download/Hangify-macOS.dmg',
     'macFileSize' => $macSize ?? 'See the GitHub Release page',
-    'notes' => 'Hangify v2.4.0 (Build 8)',
+    'notes' => 'Hangify v2.4.1 (Build 9)',
     'changelog' => [
         '160+ interactive 3D digital charms with dynamic swinging physics',
         'Instant AI background removal Creator Studio',

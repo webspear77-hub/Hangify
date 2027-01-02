@@ -169,7 +169,7 @@ export const FooterInfoModal: React.FC<FooterInfoModalProps> = ({
             <div className="hidden md:block mt-auto p-3 rounded-2xl bg-black/40 border border-[#90B800]/20">
               <div className="flex items-center gap-2 mb-1">
                 <span className="w-2 h-2 rounded-full bg-[#90B800] animate-pulse" />
-                <span className="text-[11px] font-bold text-white">Hangify v2.4.0</span>
+                <span className="text-[11px] font-bold text-white">Hangify v2.4.1</span>
               </div>
               <p className="text-[10px] text-neutral-400">60 FPS Verlet Physics Engine</p>
             </div>
@@ -347,7 +347,7 @@ export const FooterInfoModal: React.FC<FooterInfoModalProps> = ({
                         onClick={() => downloadOrbitKeeps({ platform: 'windows' })}
                         className="px-4 py-2 rounded-xl bg-[#90B800] text-black font-extrabold text-xs hover:brightness-110 transition-all flex items-center gap-2 cursor-pointer shadow-md"
                       >
-                        <Download size={14} /> Download Windows Setup (v2.4.0)
+                        <Download size={14} /> Download Windows Setup (v2.4.1)
                       </button>
                     </div>
                   </div>
@@ -483,7 +483,7 @@ export const FooterInfoModal: React.FC<FooterInfoModalProps> = ({
                 <div className="space-y-4">
                   <div className="p-5 rounded-2xl bg-[#141C0C] border border-[#90B800]/40 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold text-[#E1E100]">v2.4.0 (Latest Release)</span>
+                      <span className="text-sm font-extrabold text-[#E1E100]">v2.4.1 (Latest Release)</span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#90B800]/20 text-[#B2DC10]">Current</span>
                     </div>
                     <ul className="text-xs text-neutral-300 space-y-1.5 list-disc list-inside leading-relaxed">

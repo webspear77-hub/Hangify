@@ -1,6 +1,6 @@
 # ========================================================
 # HANGIFY™ Official Search Engine Robots Policy
-# https://dainty-lightskyblue-gull-75.hostingersite.com/
+# https://hangify.co.in/
 # ========================================================
 
 User-agent: *
@@ -27,4 +27,4 @@ User-agent: Bingbot
 Allow: /
 
 # Canonical XML Sitemap
-Sitemap: https://dainty-lightskyblue-gull-75.hostingersite.com/sitemap.xml
+Sitemap: https://hangify.co.in/sitemap.xml

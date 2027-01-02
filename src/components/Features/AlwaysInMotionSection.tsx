@@ -9,7 +9,7 @@ export const AlwaysInMotionSection: React.FC = () => {
       os: 'macOS',
       date: 'OCTOBER 2026',
       badge: 'STABLE RELEASE',
-      version: 'Hangify 2.4.0 for Mac',
+      version: 'Hangify 2.4.1 for Mac',
       description:
         '161 curated charms, all 9 photographic rope textures, interactive Creator Studio with automated subject cut-out, and subtle physical haptics.',
       chips: ['Apple Silicon (M1–M4)', 'Intel 64-bit', 'Metal 3 GPU Acceleration'],
@@ -19,7 +19,7 @@ export const AlwaysInMotionSection: React.FC = () => {
       os: 'WINDOWS',
       date: 'OCTOBER 2026',
       badge: 'STABLE RELEASE',
-      version: 'Hangify 2.4.0 for Windows',
+      version: 'Hangify 2.4.1 for Windows',
       description:
         'The identical 161 charm library, all 9 rope styles, transparent drag-and-drop studio, and real-time pendulum physics with native high-DPI scaling.',
       chips: ['Windows 10 / 11 x64', 'Snapdragon ARM64', 'DirectX 12 Pipeline'],
@@ -103,7 +103,7 @@ export const AlwaysInMotionSection: React.FC = () => {
               <div className="mt-8 pt-6 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
                 <div className="flex items-center gap-2">
                   <GitCommit size={13} className="text-[#90B800]" />
-                  <span className="font-mono text-[11px]">Build v2.4.0 verified</span>
+                  <span className="font-mono text-[11px]">Build v2.4.1 verified</span>
                 </div>
 
                 <span className="text-neutral-600 group-hover:text-neutral-900 transition-colors">Auto-updates ready</span>
