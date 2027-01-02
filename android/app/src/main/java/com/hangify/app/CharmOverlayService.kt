@@ -31,6 +31,7 @@ import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Calendar
 import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -63,13 +64,34 @@ import kotlin.math.sqrt
  */
 class CharmOverlayService : Service() {
 
+    data class ClockHandData(
+        val len: Float,
+        val tail: Float,
+        val width: Float,
+        val color: Int = Color.BLACK
+    )
+
+    data class ClockFaceData(
+        val vbWidth: Float,
+        val vbHeight: Float,
+        val cx: Float,
+        val cy: Float,
+        val r: Float,
+        val hour: ClockHandData,
+        val minute: ClockHandData,
+        val second: ClockHandData? = null,
+        val hubR: Float = 0.05f,
+        val hubColor: Int = Color.BLACK
+    )
+
     data class CharmSlotData(
         val name: String,
         val bitmap: Bitmap,
         val anchorX: Float = 0.5f,
         val anchorY: Float = 0.05f,
         val exitX: Float = 0.5f,
-        val exitY: Float = 0.99f
+        val exitY: Float = 0.99f,
+        val clockFace: ClockFaceData? = null
     )
 
     companion object {
@@ -84,6 +106,7 @@ class CharmOverlayService : Service() {
         const val EXTRA_HORIZ_PCT = "horiz_pct"
         const val EXTRA_OPACITY = "opacity"
         const val EXTRA_ELASTIC = "elastic"
+        const val EXTRA_SOUND_VOLUME = "sound_volume"
         private const val CHANNEL_ID = "hangify_overlay_channel"
         private const val NOTIFICATION_ID = 1001
         private const val MAX_SLOTS = 3
@@ -110,6 +133,7 @@ class CharmOverlayService : Service() {
     private val charmViews = arrayOfNulls<CharmCanvasView>(MAX_SLOTS)
     private val charmParams = arrayOfNulls<WindowManager.LayoutParams>(MAX_SLOTS)
     private var engine: OverlayPhysicsEngine? = null
+    private var soundEngine: CharmSoundEngine? = null
     private var currentRopeUrl = ""
 
     private var lastRopeX = Int.MIN_VALUE
@@ -130,6 +154,7 @@ class CharmOverlayService : Service() {
         super.onCreate()
         isRunning = true
         activeInstance = this
+        soundEngine = CharmSoundEngine(this)
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification("Hangify Charm Active"))
     }
@@ -155,6 +180,10 @@ class CharmOverlayService : Service() {
         val horizPct = intent?.getFloatExtra(EXTRA_HORIZ_PCT, 82f) ?: 82f
         val opacityPct = intent?.getIntExtra(EXTRA_OPACITY, 100) ?: 100
         val isElastic = intent?.getBooleanExtra(EXTRA_ELASTIC, false) ?: false
+        if (intent != null && intent.hasExtra(EXTRA_SOUND_VOLUME)) {
+            val volPct = intent.getIntExtra(EXTRA_SOUND_VOLUME, CharmSoundEngine.DEFAULT_VOLUME_PCT)
+            soundEngine?.setVolumePercent(volPct)
+        }
 
         ensureWindowsCreated(ropeDp, ropeWidthDp, charmSizePercent, horizPct, opacityPct, isElastic)
 
@@ -315,6 +344,12 @@ class CharmOverlayService : Service() {
         }
     }
 
+    fun updateSoundVolumeDirect(volumePct: Int) {
+        mainHandler.post {
+            soundEngine?.setVolumePercent(volumePct)
+        }
+    }
+
     fun updateConfigDirect(
         ropeUrl: String,
         ropeDp: Int,
@@ -417,6 +452,8 @@ class CharmOverlayService : Service() {
     override fun onDestroy() {
         isRunning = false
         activeInstance = null
+        soundEngine?.release()
+        soundEngine = null
         engine?.stop()
         engine = null
         for (i in 0 until MAX_SLOTS) {
@@ -532,6 +569,8 @@ class CharmOverlayService : Service() {
         private var stretch = 0f
         private var stretchVel = 0f
         private var idleTime = 0f
+        private var prevDiff01 = 0f
+        private var prevDiff12 = 0f
 
         private var isDragging = false
         private var draggedIndex = 0
@@ -764,6 +803,7 @@ class CharmOverlayService : Service() {
                         states[i].angularVel = 0f
                     }
                     stretchVel = 0f
+                    soundEngine?.playTap(slots[slotIndex].name)
                     return true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -802,6 +842,9 @@ class CharmOverlayService : Service() {
                         states[0].angularVel = relVel
                         if (slots.size >= 2) states[1].angularVel = relVel * 1.12f
                         if (slots.size >= 3) states[2].angularVel = relVel * 1.24f
+                        if (now - lastDragTimeMs <= 120L) {
+                            soundEngine?.playThrow(slots[slotIndex].name, abs(dragVelX))
+                        }
                         dragVelX = 0f
                     }
                     syncAllWindows()
@@ -990,6 +1033,12 @@ class CharmOverlayService : Service() {
                     s1.angularVel = ((s1.angularVel + acc1 * dt) * 0.965f.pow(dt * 60f)).coerceIn(-9f, 9f)
                     s1.angle = (s1.angle + s1.angularVel * dt).coerceIn(-1.05f, 1.05f)
 
+                    if ((prevDiff01 > 0f && diff10 <= 0f) || (prevDiff01 < 0f && diff10 >= 0f)) {
+                        val relSpeed = abs(s1.angularVel - s0.angularVel) * 350f
+                        soundEngine?.playCollision(slots[0].name, slots[1].name, relSpeed)
+                    }
+                    prevDiff01 = diff10
+
                     val targetSway1 = (-(s1.angularVel - s0.angularVel) * 3.5f * density - s1.angularVel * 2.0f * density)
                         .coerceIn(-10f * density, 10f * density)
                     s1.swayVelX += (targetSway1 - s1.swayX) * 14f * dt
@@ -1004,6 +1053,12 @@ class CharmOverlayService : Service() {
                     val acc2 = -gravity * sin(s2.angle.toDouble()).toFloat() + diff21 * coupling
                     s2.angularVel = ((s2.angularVel + acc2 * dt) * 0.96f.pow(dt * 60f)).coerceIn(-9f, 9f)
                     s2.angle = (s2.angle + s2.angularVel * dt).coerceIn(-1.12f, 1.12f)
+
+                    if ((prevDiff12 > 0f && diff21 <= 0f) || (prevDiff12 < 0f && diff21 >= 0f)) {
+                        val relSpeed = abs(s2.angularVel - s1.angularVel) * 350f
+                        soundEngine?.playCollision(slots[1].name, slots[2].name, relSpeed)
+                    }
+                    prevDiff12 = diff21
 
                     val targetSway2 = (-(s2.angularVel - s1.angularVel) * 3.5f * density - s2.angularVel * 2f * density)
                         .coerceIn(-9f * density, 9f * density)
@@ -1218,6 +1273,9 @@ class CharmOverlayService : Service() {
         private val slotIndex: Int
     ) : View(context) {
         private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        private val clockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            strokeCap = Paint.Cap.ROUND
+        }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
@@ -1236,13 +1294,52 @@ class CharmOverlayService : Service() {
             val left = -cw * slot.anchorX
             val top = -ch * slot.anchorY
             val angleDeg = -Math.toDegrees(st.angle.toDouble()).toFloat()
-            bitmapPaint.alpha = (eng.opacityFraction * 255).toInt().coerceIn(0, 255)
+            val alphaInt = (eng.opacityFraction * 255).toInt().coerceIn(0, 255)
+            bitmapPaint.alpha = alphaInt
 
             // Crisp charm rendered at its exact anchor point with ZERO shadow
             canvas.save()
             canvas.translate(st.attachX - originX, st.attachY - originY)
             canvas.rotate(angleDeg)
             canvas.drawBitmap(bmp, null, RectF(left, top, left + cw, top + ch), bitmapPaint)
+
+            // Live real-time watch hands read from the device clock on every frame
+            val cf = slot.clockFace
+            if (cf != null && cf.vbWidth > 0f && cf.vbHeight > 0f) {
+                val cal = Calendar.getInstance()
+                val seconds = cal.get(Calendar.SECOND).toFloat()
+                val minutes = cal.get(Calendar.MINUTE).toFloat() + seconds / 60f
+                val hours = (cal.get(Calendar.HOUR) % 12).toFloat() + minutes / 60f
+
+                val scaleX = cw / cf.vbWidth
+                val scaleY = ch / cf.vbHeight
+                val rPx = cf.r * min(scaleX, scaleY)
+                val cxPx = left + cf.cx * scaleX
+                val cyPx = top + cf.cy * scaleY
+
+                fun drawHand(hand: ClockHandData, deg: Float) {
+                    canvas.save()
+                    canvas.translate(cxPx, cyPx)
+                    canvas.rotate(deg)
+                    clockPaint.style = Paint.Style.STROKE
+                    clockPaint.strokeCap = Paint.Cap.ROUND
+                    clockPaint.color = hand.color
+                    clockPaint.alpha = alphaInt
+                    clockPaint.strokeWidth = (hand.width * rPx).coerceAtLeast(1.2f)
+                    canvas.drawLine(0f, hand.tail * rPx, 0f, -hand.len * rPx, clockPaint)
+                    canvas.restore()
+                }
+
+                drawHand(cf.hour, hours * 30f)
+                drawHand(cf.minute, minutes * 6f)
+                cf.second?.let { drawHand(it, seconds * 6f) }
+
+                clockPaint.style = Paint.Style.FILL
+                clockPaint.color = cf.hubColor
+                clockPaint.alpha = alphaInt
+                canvas.drawCircle(cxPx, cyPx, (cf.hubR * rPx).coerceAtLeast(2f), clockPaint)
+            }
+
             canvas.restore()
         }
     }

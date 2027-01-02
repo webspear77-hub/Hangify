@@ -43,10 +43,15 @@ class MainActivity : AppCompatActivity() {
     private var selectedHorizPct = 82f
     private var selectedOpacityPct = 100
     private var selectedIsElastic = false
+    private var selectedSoundVolume = CharmSoundEngine.DEFAULT_VOLUME_PCT
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        selectedSoundVolume = getSharedPreferences(CharmSoundEngine.PREFS_NAME, MODE_PRIVATE)
+            .getInt(CharmSoundEngine.KEY_SOUND_VOLUME, CharmSoundEngine.DEFAULT_VOLUME_PCT)
+            .coerceIn(0, 100)
 
         val root = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#0B0D12"))
@@ -142,7 +147,7 @@ class MainActivity : AppCompatActivity() {
         val bmp = decodeBitmapSync(dataUrl)
         if (bmp != null) {
             CharmOverlayService.latestCharmBitmap = bmp
-            if (CharmOverlayService.latestCharmSlots.size <= 1) {
+            if (CharmOverlayService.latestCharmSlots.isEmpty()) {
                 val slot = CharmOverlayService.CharmSlotData(selectedCharmName, bmp)
                 CharmOverlayService.latestCharmSlots = listOf(slot)
                 CharmOverlayService.activeInstance?.updateCharmSlotsDirect(listOf(slot))
@@ -210,6 +215,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(CharmOverlayService.EXTRA_HORIZ_PCT, selectedHorizPct)
             putExtra(CharmOverlayService.EXTRA_OPACITY, selectedOpacityPct)
             putExtra(CharmOverlayService.EXTRA_ELASTIC, selectedIsElastic)
+            putExtra(CharmOverlayService.EXTRA_SOUND_VOLUME, selectedSoundVolume)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent)
@@ -255,7 +261,52 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Sync 1, 2, or 3 charms with exact per-charm (anchorX, anchorY, exitX, exitY) geometry
+        private fun parseColorSafe(hex: String?, fallback: Int): Int {
+            if (hex.isNullOrBlank()) return fallback
+            return try {
+                Color.parseColor(hex)
+            } catch (_: Exception) {
+                fallback
+            }
+        }
+
+        private fun parseClockHand(obj: org.json.JSONObject?): CharmOverlayService.ClockHandData? {
+            if (obj == null) return null
+            return CharmOverlayService.ClockHandData(
+                len = obj.optDouble("len", 0.5).toFloat(),
+                tail = obj.optDouble("tail", 0.1).toFloat(),
+                width = obj.optDouble("width", 0.04).toFloat(),
+                color = parseColorSafe(obj.optString("color", "#000000"), Color.BLACK)
+            )
+        }
+
+        private fun parseClockFace(obj: org.json.JSONObject?): CharmOverlayService.ClockFaceData? {
+            if (obj == null) return null
+            val vbW = obj.optDouble("vbWidth", 0.0).toFloat()
+            val vbH = obj.optDouble("vbHeight", 0.0).toFloat()
+            val r = obj.optDouble("r", 0.0).toFloat()
+            if (vbW <= 0f || vbH <= 0f || r <= 0f) return null
+            val hour = parseClockHand(obj.optJSONObject("hour")) ?: return null
+            val minute = parseClockHand(obj.optJSONObject("minute")) ?: return null
+            val second = parseClockHand(obj.optJSONObject("second"))
+            val hubObj = obj.optJSONObject("hub")
+            val hubR = hubObj?.optDouble("r", 0.05)?.toFloat() ?: 0.05f
+            val hubColor = parseColorSafe(hubObj?.optString("color", "#000000"), Color.BLACK)
+            return CharmOverlayService.ClockFaceData(
+                vbWidth = vbW,
+                vbHeight = vbH,
+                cx = obj.optDouble("cx", (vbW / 2f).toDouble()).toFloat(),
+                cy = obj.optDouble("cy", (vbH / 2f).toDouble()).toFloat(),
+                r = r,
+                hour = hour,
+                minute = minute,
+                second = second,
+                hubR = hubR,
+                hubColor = hubColor
+            )
+        }
+
+        // Sync 1, 2, or 3 charms with exact per-charm (anchorX, anchorY, exitX, exitY) & live clockFace
         @JavascriptInterface
         fun updateCharmsJson(json: String) {
             val mySeq = ++charmsSyncSeq
@@ -274,6 +325,7 @@ class MainActivity : AppCompatActivity() {
                         val anchorY = obj.optDouble("anchorY", 0.05).toFloat().coerceIn(0f, 0.9f)
                         val exitX = obj.optDouble("exitX", 0.5).toFloat().coerceIn(0f, 1f)
                         val exitY = obj.optDouble("exitY", 0.99).toFloat().coerceIn(0.1f, 1f)
+                        val clockFace = parseClockFace(obj.optJSONObject("clockFace"))
                         slots.add(
                             CharmOverlayService.CharmSlotData(
                                 name = name,
@@ -281,7 +333,8 @@ class MainActivity : AppCompatActivity() {
                                 anchorX = anchorX,
                                 anchorY = anchorY,
                                 exitX = exitX,
-                                exitY = exitY
+                                exitY = exitY,
+                                clockFace = clockFace
                             )
                         )
                     }
@@ -293,6 +346,20 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {
                 }
             }
+        }
+
+        @JavascriptInterface
+        fun supportsLiveClock(): Boolean = true
+
+        @JavascriptInterface
+        fun setSoundVolume(volumePct: Int) {
+            val clamped = volumePct.coerceIn(0, 100)
+            selectedSoundVolume = clamped
+            getSharedPreferences(CharmSoundEngine.PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putInt(CharmSoundEngine.KEY_SOUND_VOLUME, clamped)
+                .apply()
+            CharmOverlayService.activeInstance?.updateSoundVolumeDirect(clamped)
         }
 
         // Fast zero-latency numeric update (NO service restart, NO dropped slider frames!)

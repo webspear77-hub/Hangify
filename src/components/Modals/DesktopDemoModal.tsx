@@ -59,6 +59,7 @@ import {
 } from '../../data/charmsCatalog';
 import { getCharmAnchor } from '../../data/charmAnchors';
 import { clockFaceFor } from '../../data/clockCharms';
+import ClockHandsOverlay from '../Physics/ClockHandsOverlay';
 import { CATEGORY_FEED_CARDS, CategoryFeedCardItem } from '../../data/categoryCardsData';
 import { processCharmImage, IsolationMode } from '../../utils/backgroundRemoval';
 import { CharmThumbnails } from '../../utils/charmThumbnails';
@@ -100,17 +101,18 @@ const CharmThumbnailImage = React.memo<{
 }) => {
   const [src, setSrc] = useState<string>(() => getAssetUrl(charm.icon));
   const [attempt, setAttempt] = useState(0);
+  const clockFace = clockFaceFor(charm.id) || clockFaceFor(charm.icon);
 
   useEffect(() => {
     setSrc(getAssetUrl(charm.icon));
     setAttempt(0);
   }, [charm.id, charm.icon]);
 
-  return (
+  const imgEl = (
     <img
       src={src}
       alt={charm.name}
-      className={className}
+      className={clockFace ? 'w-full h-full object-contain filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.7)]' : className}
       loading="lazy"
       decoding="async"
       onError={() => {
@@ -127,6 +129,18 @@ const CharmThumbnailImage = React.memo<{
         }
       }}
     />
+  );
+
+  if (!clockFace) return imgEl;
+
+  return (
+    <div
+      className="relative max-h-full max-w-full h-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200"
+      style={{ aspectRatio: `${clockFace.vbWidth} / ${clockFace.vbHeight}` }}
+    >
+      {imgEl}
+      <ClockHandsOverlay face={clockFace} />
+    </div>
   );
 });
 
@@ -534,9 +548,15 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     autoHideFullscreen,
   ]);
 
-  // Sync AudioService volume with Settings slider
+  // Sync AudioService volume with Settings slider (and native Android floating overlay)
   useEffect(() => {
     sound.userVolume = soundVolume / 100;
+    const androidBridge = (window as any).HangifyAndroid;
+    if (typeof androidBridge?.setSoundVolume === 'function') {
+      try {
+        androidBridge.setSoundVolume(Math.round(soundVolume));
+      } catch {}
+    }
   }, [soundVolume]);
 
   // About Tab State
@@ -1072,8 +1092,12 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
   const cachedAndroidCharmsRef = useRef<Map<string, string>>(new Map());
   const cachedAndroidCharmRef = useRef<{ url: string; data: string }>({ url: '', data: '' });
 
-  const rasterizeAndroidCharmUrl = (rawCharmUrl: string, charmId = ''): Promise<string> => {
-    const face = clockFaceFor(charmId) || clockFaceFor(rawCharmUrl);
+  const rasterizeAndroidCharmUrl = (
+    rawCharmUrl: string,
+    charmId = '',
+    bakeClockHands = false
+  ): Promise<string> => {
+    const face = bakeClockHands ? clockFaceFor(charmId) || clockFaceFor(rawCharmUrl) : null;
     const cacheKey = face ? `${rawCharmUrl}#${new Date().getHours()}:${new Date().getMinutes()}` : rawCharmUrl;
     const existing = cachedAndroidCharmsRef.current.get(cacheKey);
     if (existing) return Promise.resolve(existing);
@@ -1145,6 +1169,13 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
     const androidBridge = (window as any).HangifyAndroid;
     if (!androidBridge) return;
 
+    // Newer APKs draw ticking watch hands natively from the device clock every frame!
+    let hasNativeLiveClock = false;
+    try {
+      hasNativeLiveClock =
+        typeof androidBridge.supportsLiveClock === 'function' && Boolean(androidBridge.supportsLiveClock());
+    } catch {}
+
     const toAbsUrl = (p: string) =>
       p.startsWith('http') || p.startsWith('data:')
         ? p
@@ -1155,7 +1186,8 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       slotIds.map(async (slotId) => {
         const charm = findCharm(slotId);
         const rawUrl = toAbsUrl(charm?.icon || '/charms/Evil-Eye.svg');
-        const dataUrl = await rasterizeAndroidCharmUrl(rawUrl, charm?.id || slotId);
+        const clockFace = clockFaceFor(charm?.id || slotId) || clockFaceFor(rawUrl);
+        const dataUrl = await rasterizeAndroidCharmUrl(rawUrl, charm?.id || slotId, !hasNativeLiveClock);
         const anchor = getCharmAnchor(charm?.id || slotId);
         return {
           id: charm?.id || slotId,
@@ -1166,6 +1198,7 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
           anchorY: typeof anchor.anchorY === 'number' ? anchor.anchorY : 0.05,
           exitX: typeof anchor.exitX === 'number' ? anchor.exitX : 0.5,
           exitY: typeof anchor.exitY === 'number' ? anchor.exitY : 0.99,
+          clockFace: hasNativeLiveClock ? clockFace : null,
         };
       })
     );
@@ -1178,13 +1211,14 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
       try {
         androidBridge.updateCharmsJson(
           JSON.stringify(
-            items.map(({ name, dataUrl, anchorX, anchorY, exitX, exitY }) => ({
+            items.map(({ name, dataUrl, anchorX, anchorY, exitX, exitY, clockFace }) => ({
               name,
               dataUrl,
               anchorX,
               anchorY,
               exitX,
               exitY,
+              ...(clockFace ? { clockFace } : {}),
             }))
           )
         );
@@ -2321,11 +2355,31 @@ export const DesktopDemoModal: React.FC<DesktopDemoModalProps> = ({
 
                 {/* Artwork Box */}
                 <div className="w-full h-24 rounded-xl bg-white border border-neutral-200 p-2 flex items-center justify-center relative overflow-hidden group shadow-2xs">
-                  <img
-                    src={activeCharm.icon}
-                    alt={activeCharm.name}
-                    className="h-16 object-contain transform group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_4px_10px_rgba(0,0,0,0.15)]"
-                  />
+                  {(() => {
+                    const activeClockFace = clockFaceFor(activeCharm.id) || clockFaceFor(activeCharm.icon);
+                    if (activeClockFace) {
+                      return (
+                        <div
+                          className="relative h-16 max-w-full flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300"
+                          style={{ aspectRatio: `${activeClockFace.vbWidth} / ${activeClockFace.vbHeight}` }}
+                        >
+                          <img
+                            src={activeCharm.icon}
+                            alt={activeCharm.name}
+                            className="w-full h-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.15)]"
+                          />
+                          <ClockHandsOverlay face={activeClockFace} />
+                        </div>
+                      );
+                    }
+                    return (
+                      <img
+                        src={activeCharm.icon}
+                        alt={activeCharm.name}
+                        className="h-16 object-contain transform group-hover:scale-110 transition-transform duration-300 drop-shadow-[0_4px_10px_rgba(0,0,0,0.15)]"
+                      />
+                    );
+                  })()}
                 </div>
 
                 {/* Footer Credit */}
